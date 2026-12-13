@@ -185,3 +185,63 @@ test('accountsPg handles auth, progress, encrypted personal keys, quota, and tru
   const afterLogout = await fetch(`${base}/api/account/me`, { headers: { Cookie: cookie } });
   assert.deepEqual(await afterLogout.json(), { user: null, progress: null });
 });
+
+test('accounts and accountsPg decode split multi-byte UTF-8 chunks without U+FFFD corruption', async t => {
+  const { mkdtemp, rm } = require('node:fs/promises');
+  const { tmpdir } = require('node:os');
+  const { join } = require('node:path');
+  const { Readable } = require('node:stream');
+  const { accounts } = require('../accounts.cjs');
+
+  const dir = await mkdtemp(join(tmpdir(), 'wf-utf8-'));
+  const sqliteStore = accounts({ file: join(dir, 'test.sqlite'), secure: false });
+  t.after(async () => {
+    sqliteStore.close();
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  });
+
+  const pgPool = createMockPool();
+  const pgStore = accountsPg({ secure: false, pool: pgPool });
+  await pgStore.init();
+
+  const text = 'Они настаивают на том, чтобы заплатить за еду.';
+  const payload = Buffer.from(JSON.stringify({ progress: { sample: text } }), 'utf8');
+  const splitAt = payload.indexOf(Buffer.from('том', 'utf8')) + 3; // mid-character inside 'о'
+
+  async function runSplitSave(store, cookieHeader) {
+    const req = Readable.from([payload.subarray(0, splitAt), payload.subarray(splitAt)]);
+    req.method = 'POST';
+    req.headers = {
+      'sec-fetch-site': 'same-origin',
+      'content-type': 'application/json',
+      cookie: cookieHeader
+    };
+    req.socket = { remoteAddress: '127.0.0.1' };
+    let status = 0;
+    const res = {
+      writeHead(s) { status = s; },
+      end() {}
+    };
+    await store.handle(req, res, '/api/account/progress');
+    assert.equal(status, 200);
+  }
+
+  for (const store of [sqliteStore, pgStore]) {
+    const regReq = Readable.from([Buffer.from(JSON.stringify({ name: 'utf8_user', password: 'strongpassword123' }), 'utf8')]);
+    regReq.method = 'POST';
+    regReq.headers = { 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' };
+    regReq.socket = { remoteAddress: '127.0.0.1' };
+    let setCookie = '';
+    await store.handle(regReq, {
+      writeHead(_s, h) { setCookie = h['Set-Cookie']; },
+      end() {}
+    }, '/api/account/register');
+    const cookie = setCookie.split(';')[0];
+
+    await runSplitSave(store, cookie);
+    const sess = await store.session({ headers: { cookie } });
+    const parsed = JSON.parse(sess.progress);
+    assert.equal(parsed.sample, text);
+    assert.ok(!parsed.sample.includes('\uFFFD'));
+  }
+});

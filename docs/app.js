@@ -298,7 +298,30 @@ function practiceControls(){
 const head=(title,extra='')=>'<div class="rowhead"><h2>'+title+'</h2>'+extra+'</div>';
 const bar=n=>'<div class="meter"><b style="width:'+Math.min(100,n)+'%"></b></div>';
 const escapeText=value=>String(value).replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
-function themeSettings(){return '<section class="panel theme-settings"><div class="theme-heading"><span class="theme-icon">'+icon('moon')+'</span><div><h3>Оформление</h3><p>Тема сохраняется на этом устройстве</p></div></div><div class="theme-switch" role="group" aria-label="Тема оформления">'+selectionButtons(new Map([['light',icon('sun')+' Светлая'],['dark',icon('moon')+' Тёмная']]),'theme',document.documentElement.dataset.theme||'light','quietbtn')+'</div></section>'}
+const accentPresets=[['#c4ef78','Лайм'],['#60b6ff','Небо'],['#9b8cff','Индиго'],['#ff8a6b','Коралл'],['#f6c453','Янтарь'],['#5ce0b8','Мята']];
+const defaultAccent='#c4ef78';
+function currentAccent(){
+  try{const a=localStorage.getItem('wordframe-accent');if(a&&/^#[0-9a-f]{6}$/i.test(a))return a.toLowerCase();}catch{}
+  return defaultAccent;
+}
+function applyAccent(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex))return;
+  const norm=hex.toLowerCase();
+  const r=parseInt(norm.slice(1,3),16),g=parseInt(norm.slice(3,5),16),b=parseInt(norm.slice(5,7),16);
+  const ink=0.2126*r+0.7152*g+0.0722*b>140?'#1c2318':'#ffffff';
+  document.documentElement.style.setProperty('--accent',norm);
+  document.documentElement.style.setProperty('--accent-ink',ink);
+  try{if(norm===defaultAccent)localStorage.removeItem('wordframe-accent');else localStorage.setItem('wordframe-accent',norm);}catch{}
+}
+function themeSettings(){
+  const acc=currentAccent();
+  const swatches=accentPresets.map(([hex,label])=>'<button type="button" class="accent-swatch" data-act="accent" data-val="'+hex+'" style="--swatch:'+hex+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(acc===hex)+'"></button>').join('');
+  return '<section class="panel theme-panel"><div class="theme-settings-row"><div class="theme-heading"><span class="theme-icon">'+icon('moon')+'</span><div><h3>Оформление</h3><p>Тема и акцент сохраняются на этом устройстве</p></div></div><div class="theme-switch" role="group" aria-label="Тема оформления">'+selectionButtons(new Map([['light',icon('sun')+' Светлая'],['dark',icon('moon')+' Тёмная']]),'theme',document.documentElement.dataset.theme||'light','quietbtn')+'</div></div>'
+    +'<div class="accent-settings"><span class="accent-label">Акцентный цвет</span><div class="accent-controls"><div class="accent-swatches" role="group" aria-label="Акцентный цвет">'+swatches
+    +'<label class="accent-custom" title="Свой цвет" aria-label="Выбрать свой цвет"><input id="accent-picker" type="color" value="'+acc+'"></label></div>'
+    +(acc!==defaultAccent?'<button type="button" class="quietbtn accent-reset" data-act="accent" data-val="'+defaultAccent+'">Сбросить</button>':'')
+    +'</div></div></section>';
+}
 function customAISettings(){
   if(!customAIAvailable)return '';
   const settings=customAI??{};
@@ -1624,6 +1647,11 @@ if(a==='theme'&&['light','dark'].includes(val)){
   view.querySelectorAll('.theme-switch button[data-act="theme"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===val)));
   return;
 }
+if(a==='accent'&&/^#[0-9a-f]{6}$/i.test(val)){
+  applyAccent(val);
+  render();
+  return;
+}
 if(a==='speech-rate'){state.speechRate=state.speechRate<0.8?0.9:0.68;writeState();render();return}
 if(a==='daily-goal'){const goal=Number(val);if([10,20,30,50].includes(goal)){state.dailyGoal=goal;writeState();render()}return}
 if(a==='dict-filter'&&['all','due','weak'].includes(val)){
@@ -1846,6 +1874,7 @@ if(a==='next'&&phoneLayout.matches){
 view.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)action(b.dataset.act,b.dataset.val,b)});
 view.addEventListener('input',e=>{if(e.target.id==='search'){q=e.target.value;document.getElementById('entries').innerHTML=entries()}
   if(e.target.id==='thinking-answer'){const s=thinkingSession(),card=s.items[s.pos];if(card)s.responses[card.id]=e.target.value;const c=document.getElementById('thinking-char-count');if(c)c.textContent=e.target.value.length+' / 500'}
+  if(e.target.id==='accent-picker'){applyAccent(e.target.value);view.querySelectorAll('.accent-swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===e.target.value.toLowerCase())))}
   if(e.target.id==='thinking-ai-theme'){thinkingAiTheme=e.target.value.slice(0,200)}
   if(['translation-answer-form','listen-answer-form'].includes(e.target.form?.id))session().draft=e.target.value;
   if(e.target.id==='ai-count')aiCount=e.target.value===''?NaN:Number(e.target.value);

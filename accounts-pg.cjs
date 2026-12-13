@@ -83,19 +83,23 @@ function accountsPg({ connectionString, secure = true, encryptionKey, trustProxy
       json(res, 403, { error: 'Недопустимый запрос.' });
       return true;
     }
-    let raw = '';
+    const chunks = [];
+    let size = 0;
     try {
       for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 2_000_000) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        size += buf.length;
+        if (size > 2_000_000) {
           json(res, 413, { error: 'Слишком много данных.' });
           return true;
         }
+        chunks.push(buf);
       }
     } catch {
       json(res, 400, { error: 'Ошибка запроса.' });
       return true;
     }
+    const raw = Buffer.concat(chunks).toString('utf8');
     let data;
     try {
       data = JSON.parse(raw);
