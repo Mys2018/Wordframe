@@ -64,6 +64,8 @@ state=Object.assign({level:'A2',part:allParts,mode:'en-ru',answerFormat:'choice'
 if(!['standard','complex'].includes(state.sentenceStyle))state.sentenceStyle='standard';
 if(typeof state.aiTheme!=='string')state.aiTheme='';else state.aiTheme=state.aiTheme.slice(0,200);
 const activeTheme=()=>state.aiTheme.trim();
+const aiThemePresets=['Аэропорт','Кафе','Работа','Путешествия','Повседневность'];
+const aiThemePresetsHtml=()=>'<div class="ai-theme-presets" role="group" aria-label="Быстрые темы">'+aiThemePresets.map(preset=>'<button type="button" data-act="ai-theme-preset" data-val="'+preset+'" aria-pressed="'+(activeTheme().toLowerCase()===preset.toLowerCase())+'">'+preset+'</button>').join('')+'</div>';
 if(!Array.isArray(state.aiGapHistory))state.aiGapHistory=[];
 if(!Number.isInteger(state.gapCount)||state.gapCount<1||state.gapCount>20)state.gapCount=6;
 if(![10,20,30,50].includes(state.dailyGoal))state.dailyGoal=10;
@@ -218,7 +220,7 @@ let quotaWrap,quotaButton,quotaPopover;
 if(account&&quotaCapable){
   const nav=document.querySelector('#main-nav'),settings=nav.querySelector('.settings-link'),exit=nav.querySelector('.account-logout');
   quotaWrap=document.createElement('div');quotaWrap.className='quota-wrap';
-  quotaWrap.innerHTML='<button class="quota-button" type="button" aria-label="Лимит ИИ" aria-expanded="false"><span class="quota-ring" aria-hidden="true"></span><span class="quota-mobile-label">Лимит ИИ</span></button><div class="quota-popover" role="status" hidden></div>';
+  quotaWrap.innerHTML='<button class="quota-button" type="button" aria-label="Лимит ИИ" aria-expanded="false"><svg class="quota-ring" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle class="quota-ring-track" cx="12" cy="12" r="8.5" fill="none" stroke-width="3"/><circle class="quota-ring-fill" cx="12" cy="12" r="8.5" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 12 12)"/></svg><span class="quota-mobile-label">Лимит ИИ</span></button><div class="quota-popover" role="status" hidden></div>';
   nav.insertBefore(quotaWrap,settings);if(exit)nav.append(exit);
   quotaButton=quotaWrap.querySelector('button');quotaPopover=quotaWrap.querySelector('.quota-popover');
   quotaButton.addEventListener('click',()=>{const open=quotaPopover.hidden;quotaPopover.hidden=!open;quotaButton.setAttribute('aria-expanded',String(open));if(open){void refreshQuota();updateQuotaDisplay()}});
@@ -234,7 +236,9 @@ function updateQuotaDisplay(){
     if(!q.resetsAt||q.resetsAt<=Date.now()){percent=100;message='Доступно '+q.limit+' карточек.\nОсталось 100%.\nПериод начнётся при генерации.';}
     else {const mins=Math.max(1,Math.ceil((q.resetsAt-Date.now())/60000));const hours=Math.floor(mins/60),minutes=mins%60;message='Осталось '+q.remaining+' из '+q.limit+' карточек.\nОсталось '+(Math.round(percent*10)/10)+'%.\nОбновится через '+(hours?hours+' ч ':'')+minutes+' мин.'}
   }
-  quotaButton.style.setProperty('--quota-percent',percent+'%');quotaButton.setAttribute('aria-label','Лимит ИИ. '+message);quotaPopover.textContent=message;
+  const clamped=Math.max(0,Math.min(100,percent));
+  quotaButton.querySelector('.quota-ring-fill')?.setAttribute('stroke-dashoffset',String(100-clamped));
+  quotaButton.setAttribute('aria-label','Лимит ИИ. '+message);quotaPopover.textContent=message;
 }
 async function refreshQuota(){
   if(!quotaCapable||!account)return;
@@ -618,7 +622,7 @@ function gapCard(s,exercise){
   const aiBatchBtn=state.activeAiDeck?aiButton('gap','Новая подборка · ИИ',true):'';
   const actions='<div class="gap-actions-left">'+ruleBtn+aiBatchBtn+'</div>';
   return '<section class="panel exercise"><div class="cardtop"><span class="counter"><strong>'+topic.level
-    +'</strong> Карточка '+(s.pos+1)+' / '+s.ids.length+'</span><div class="tools"><span class="meta">'+topic.title+(exercise.topicId?' · ИИ':'')+'</span>'+reportButton(s,exercise,true)+'</div></div>'
+    +'</strong> Карточка '+(s.pos+1)+' / '+s.ids.length+'</span><div class="tools"><span class="meta">'+topic.title+(exercise.topicId?' · ИИ':'')+'</span>'+(answered?iconBtn('sound',id,'Прослушать фразу','volume'):'')+reportButton(s,exercise,true)+'</div></div>'
     +'<div class="prompt"><p class="phrase" lang="en">'+phrase+'</p></div>'
     +'<h3 class="ask">Заполни пропуск <span class="gap-cue" lang="en">'+escapeText(cue)+'</span></h3>'
     +response+ruleBox+'<div class="actions">'+actions+next+'</div></section>';
@@ -685,7 +689,7 @@ function listeningCard(s,w){
     +(answered?btn('next',endsWorkout(s)?'Итоги':'Дальше','primary'):btn('skip','Пропустить '+icon('skip'),'textbtn'))+'</div></section>';
 }
 function shortcutsHint(){
-  if(state.mode==='gap')return 'Клавиши: Enter проверить и дальше · H правило';
+  if(state.mode==='gap')return 'Клавиши: Enter проверить и дальше · H правило · R озвучка';
   if(state.mode==='flash')return 'Клавиши: Space переворот · 1 не помню · 2 помню · R озвучка · S в словарь';
   if(state.mode==='listen')return 'Клавиши: Space / R озвучка · Enter проверить и дальше · S в словарь';
   if(practiceFormat()==='typed')return 'Клавиши: Enter проверить и дальше · H подсказка · R озвучка · S в словарь';
@@ -701,7 +705,7 @@ function training(s){
   if(item){
     card=gap?gapCard(s,item):state.mode==='flash'?flashCard(s,item):state.mode==='listen'?listeningCard(s,item):trainingCard(s,item);
   }else if(!s.ids.length){
-    const themeInput=generated?'<form id="ai-theme-empty-form" class="ai-theme-empty-form"><div class="ai-theme-input-wrap"><input id="ai-theme-empty" type="text" maxlength="200" autocomplete="off" placeholder="Тема предложений, например: аэропорт или кафе" aria-label="Тема предложений" value="'+escapeText(state.aiTheme).replace(/"/g,'&quot;')+'"><button type="button" class="iconbtn ai-theme-clear" data-act="clear-ai-theme" aria-label="Очистить тему" title="Очистить тему"'+(state.aiTheme?'':' hidden')+'>'+icon('cross')+'</button></div></form>':'';
+    const themeInput=generated?'<form id="ai-theme-empty-form" class="ai-theme-empty-form"><div class="ai-theme-input-wrap"><input id="ai-theme-empty" type="text" maxlength="200" autocomplete="off" placeholder="Тема предложений, например: аэропорт или кафе" aria-label="Тема предложений" value="'+escapeText(state.aiTheme).replace(/"/g,'&quot;')+'"><button type="button" class="iconbtn ai-theme-clear" data-act="clear-ai-theme" aria-label="Очистить тему" title="Очистить тему"'+(state.aiTheme?'':' hidden')+'>'+icon('cross')+'</button></div>'+aiThemePresetsHtml()+'</form>':'';
     card=generated?'<section class="panel finish"><h3>Создай новую подборку</h3><p>'
       +(gap?'Выбери тему грамматики и количество, затем создай подборку. При желании задай тему предложений.':'Выбери уровень и часть речи, затем создай новые карточки. При желании задай тему предложений.')+'</p>'
       +themeInput
@@ -766,7 +770,7 @@ function trainingSetup(gap){
     +'<label class="filter-select count-select" title="Размер следующей подборки">Карточек<input id="gap-count" type="number" min="1" max="20" step="1" value="'+state.gapCount+'" aria-label="Количество карточек в следующей подборке"></label></div>':practiceControls();
   const themeField=state.activeAiDeck&&!state.review?'<div class="ai-theme-row"><label class="filter-select ai-theme-field">Тема предложений (необязательно)'
     +'<div class="ai-theme-input-wrap"><input id="ai-theme" type="text" maxlength="200" autocomplete="off" placeholder="Например: аэропорт, кафе, собеседование" value="'+escapeText(state.aiTheme).replace(/"/g,'&quot;')+'">'
-    +'<button type="button" class="iconbtn ai-theme-clear" data-act="clear-ai-theme" aria-label="Очистить тему" title="Очистить тему"'+(state.aiTheme?'':' hidden')+'>'+icon('cross')+'</button></div></label></div>':'';
+    +'<button type="button" class="iconbtn ai-theme-clear" data-act="clear-ai-theme" aria-label="Очистить тему" title="Очистить тему"'+(state.aiTheme?'':' hidden')+'>'+icon('cross')+'</button></div></label>'+aiThemePresetsHtml()+'</div>':'';
   const extras='<div class="training-options" role="group" aria-label="Настройки тренировки">'
     +'<button type="button" data-act="infinite" aria-pressed="'+Boolean(state.infinite)+'" title="'+(state.activeAiDeck?'После каждой подборки ИИ создаст новую и спишет лимит':'Автоматически начинать следующую подборку')+'">'+icon('infinity')+' Бесконечно</button>'
     +(state.activeAiDeck&&!state.review?'<button type="button" data-act="sentence-style" aria-pressed="'+(state.sentenceStyle==='complex')+'" title="Более длинные и сложные предложения для новых подборок ИИ">'+icon('pencil')+' Сложные предложения</button>':'')
@@ -865,14 +869,18 @@ function statistics(){
   const correct=records.reduce((total,record)=>total+record.ok,0);
   const streaks=computeStreaks(),weakIds=weakWordIds();
   const summary=[['Ответов',count,''],['Точность',count?Math.round(100*correct/count)+'%':'—',''],['Серия дней',streaks.current,'Лучшая: '+streaks.best],['Дней практики',Object.keys(state.days).length,'']];
-  const sections=[...levels,gameCollection].map(level=>[level,cardsAtLevel(level).map(card=>card.id)]);
-  if(state.aiCards.length)sections.push(['Слова от ИИ',state.aiCards.map(card=>card.id)]);
-  sections.push(['Пропуски',[...gapBank.keys()]]);
-  const totals=sections.map(([label,ids])=>{
+  const levelSections=levels.map(level=>[level,cardsAtLevel(level).map(card=>card.id)]);
+  const extraSections=[['Сюжетная подборка: '+gameCollection,cardsAtLevel(gameCollection).map(card=>card.id)]];
+  if(state.aiCards.length)extraSections.push(['Слова от ИИ',state.aiCards.map(card=>card.id)]);
+  extraSections.push(['Пропуски',[...gapBank.keys()]]);
+  const renderStatRow=([label,ids],isLevel)=>{
     const seen=ids.filter(id=>state.records[id]).length;
-    return '<div class="levelstat'+(levels.includes(label)?'':' game-stat')+'"><b>'+label+'</b>'
+    return '<div class="levelstat'+(isLevel?'':' game-stat')+'"><b>'+label+'</b>'
       +bar(100*seen/ids.length)+'<span>'+seen+' / '+ids.length+'</span></div>';
-  }).join('');
+  };
+  const totals=levelSections.map(item=>renderStatRow(item,true)).join('')
+    +'<h4 class="stats-subhead">Подборки и режимы</h4>'
+    +extraSections.map(item=>renderStatRow(item,false)).join('');
   const goalButtons=selectionButtons(new Map([10,20,30,50].map(n=>[String(n),n+' в день'])),'daily-goal',String(state.dailyGoal||10),'quietbtn');
   return head('Твой прогресс',weakIds.length?btn('reviewWeak','Повторить сложные ('+weakIds.length+')','quietbtn'):'')
     +'<div class="statsgrid">'+summary.map(([label,value,sub])=>
@@ -1153,7 +1161,7 @@ async function generate(kind,auto=false){
     }
   }
 }
-function action(a,val){if(a==='sound'){const w=bank.get(val);speak(page()==='practice'&&practiceMode()==='flash'?{sentence:w.word}:page()==='practice'?currentContext(w,session()):w.contexts?.[0]??w);return}
+function action(a,val){if(a==='sound'){if(page()==='practice'&&practiceMode()==='gap'){const ex=currentGap(session());if(ex)speak({sentence:ex.sentence.replace('___',ex.answers[0])});return}const w=bank.get(val);speak(page()==='practice'&&practiceMode()==='flash'?{sentence:w.word}:page()==='practice'?currentContext(w,session()):w.contexts?.[0]??w);return}
 if(a==='report'){openCardReport();return}
 if(a==='generation-dismiss'){generationResult=undefined;updateGenerationStatus();return}
 if(a==='generation-accept'){
@@ -1226,6 +1234,7 @@ if(a==='accept-typed'){
   return;
 }
 if(a==='clear-ai-theme'){state.aiTheme='';writeState();render();(view.querySelector('#ai-theme-empty')||view.querySelector('#ai-theme'))?.focus();return}
+if(a==='ai-theme-preset'){state.aiTheme=activeTheme().toLowerCase()===val.toLowerCase()?'':val;writeState();render();return}
 if(a==='sentence-style'){state.sentenceStyle=state.sentenceStyle==='complex'?'standard':'complex';writeState();render();return}
 if(a==='infinite'){state.infinite=!state.infinite;writeState();render();return}
 if(a==='flip'){
@@ -1415,6 +1424,7 @@ view.addEventListener('input',e=>{if(e.target.id==='search'){q=e.target.value;do
     const other=document.getElementById(e.target.id==='ai-theme'?'ai-theme-empty':'ai-theme');
     if(other&&other.value!==state.aiTheme)other.value=state.aiTheme;
     view.querySelectorAll('.ai-theme-clear').forEach(b=>b.hidden=!state.aiTheme);
+    view.querySelectorAll('[data-act="ai-theme-preset"]').forEach(b=>b.setAttribute('aria-pressed',String(activeTheme().toLowerCase()===b.dataset.val.toLowerCase())));
     const sum=view.querySelector('.setup-summary');
     if(sum){
       const base=state.mode==='gap'?(topicsById.get(state.gapTopic)?.title??'Все темы'):levelLabels.get(state.level)+' · '+partLabels.get(state.part);
@@ -1630,7 +1640,7 @@ document.addEventListener('keydown',e=>{
     else if(isTranslationMode(mode)&&mode!=='ru-en'&&contextIndex(bank.get(id),s)!=='ai'&&bank.get(id)?.hint&&s.answers[id]===undefined){e.preventDefault();action('hint')}
   }else if(e.code==='KeyS'&&mode!=='gap'){
     e.preventDefault();action('save',id);
-  }else if(e.code==='KeyR'&&mode!=='gap'){
+  }else if(e.code==='KeyR'&&(mode!=='gap'||s.answers[id]!==undefined)){
     e.preventDefault();action('sound',id);
   }else if(e.key==='Enter'&&!e.target.closest?.('button,a')){
     if(mode==='flash'&&!s.flashFlipped){e.preventDefault();action('flip')}
