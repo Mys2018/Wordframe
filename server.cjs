@@ -6,15 +6,16 @@ const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 const { deckSpec } = require('./deck.cjs');
 const { gapBatchSpec } = require('./gap-batch.cjs');
+const { resolveGlosses } = require('./glosses.cjs');
 const { evaluateSpec, thinkingGenerateSpec } = require('./thinking-ai.cjs');
 
 const { customConfig, customRequest } = require('./custom-ai.cjs');
 const provider = 'https://plusvibeapi.ru/v1';
-const defaultModel = 'claude-haiku-5.5';
+const defaultModel = 'google/gemini-4-hydrogen';
 const models = [
-  { id: defaultModel, label: 'Claude Haiku 5.5', speed: 'fast' },
+  { id: defaultModel, label: 'Gemini 4 Hydrogen', speed: 'fast' },
+  { id: 'claude-haiku-5.5', label: 'Claude Haiku 5.5', speed: 'fast' },
   { id: 'google/gemini-4-argon', label: 'Gemini 4 Argon', speed: 'fast' },
-  { id: 'google/gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', speed: 'fast' },
   { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', speed: 'balanced' },
   { id: 'gpt-6-luna', label: 'GPT-6 Luna', speed: 'balanced' }
 ];
@@ -42,22 +43,21 @@ function generationSpec(kind, id, theme = '') {
     const originals = (card.contexts ?? [card]).map(entry => entry.sentence);
     const targets = originals.map(sentence => sentence.match(/\[([^\]]+)\]/)?.[1]).filter(Boolean);
     const instruction = 'Create one new practice sentence. Use exactly one target from targets inside [square brackets], '
-      + 'preserving its spelling and meaning. Return JSON with sentence, translation (natural Russian), and glosses (array of Russian glosses '
-      + 'for every English word outside the brackets in order, including articles. Split hyphenated words; count contractions as one word).'
+      + 'preserving its spelling and meaning. Return JSON with sentence, translation (natural Russian), and glosses (JSON object mapping every English word outside brackets to its Russian gloss).'
       + themeInstruction;
     return {
       instruction,
       input: { word: card.word, meaning: card.right, level: card.level, originals, targets, ...(theme ? { theme } : {}) },
       validate(result) {
-        if (!safeText(result?.sentence, 280) || !translated(result.translation, 380)) return;
+        if (!safeText(result?.sentence, 320) || !translated(result.translation, 420)) return;
         const marked = [...result.sentence.matchAll(/\[([^\[\]]+)\]/g)];
         const outside = result.sentence.replace(/\[[^\[\]]+\]/g, '');
         if (marked.length !== 1 || /[\[\]\p{Script=Cyrillic}]/u.test(outside)
           || !targets.some(target => target.toLowerCase() === marked[0][1].toLowerCase())
           || originals.some(text => text.toLowerCase() === result.sentence.toLowerCase())) return;
-        if (!Array.isArray(result.glosses) || result.glosses.length !== (outside.match(letters) ?? []).length
-          || !result.glosses.every(gloss => translated(gloss, 110))) return;
-        return { sentence: result.sentence, translation: result.translation, glosses: result.glosses };
+        const glosses = resolveGlosses(outside, result.glosses, translated);
+        if (!glosses) return;
+        return { sentence: result.sentence, translation: result.translation, glosses };
       }
     };
   }
@@ -83,27 +83,25 @@ function generationSpec(kind, id, theme = '') {
       + 'answers (array of one to three distinct correct forms, preferred first), '
       + 'answerGloss (Russian translation of the preferred missing form in context), '
       + 'translation (natural Russian translation of the complete sentence), '
-      + 'glosses (array of Russian glosses for every English word outside ___ in order, including articles; '
-      + 'split hyphenated words; count contractions as one word), and explanation (Russian, one or two sentences). '
+      + 'glosses (JSON object mapping every English word outside ___ to its Russian gloss), and explanation (Russian, one or two sentences). '
       + 'Provide enough context and do not reveal the answer elsewhere in the sentence.'
       + themeInstruction,
     input: { ...input, originals: topic.exercises.map(exercise => exercise.sentence) },
     validate(result) {
-      if (!safeText(result?.sentence, 280) || result.sentence.split('___').length !== 2
+      if (!safeText(result?.sentence, 320) || result.sentence.split('___').length !== 2
         || /\p{Script=Cyrillic}/u.test(result.sentence) || !safeText(result.cue, 70)
         || !Array.isArray(result.answers) || result.answers.length < 1 || result.answers.length > 3
         || !result.answers.every(answer => safeText(answer, 90) && /[a-z0-9]/i.test(answer)
           && !/\p{Script=Cyrillic}/u.test(answer))
         || !translated(result.answerGloss, 110)
-        || !translated(result.translation, 380)
-        || !Array.isArray(result.glosses)
-        || result.glosses.length !== (result.sentence.replace('___', ' ').match(letters) ?? []).length
-        || !result.glosses.every(gloss => translated(gloss, 110))
+        || !translated(result.translation, 420)
         || !translated(result.explanation, 420)) return;
+      const glosses = resolveGlosses(result.sentence.replace('___', ' '), result.glosses, translated);
+      if (!glosses) return;
       return {
         sentence: result.sentence, cue: result.cue, answers: result.answers,
         answerGloss: result.answerGloss, translation: result.translation,
-        glosses: result.glosses, explanation: result.explanation
+        glosses, explanation: result.explanation
       };
     }
   };

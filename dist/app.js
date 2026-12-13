@@ -298,6 +298,21 @@ function practiceControls(){
 const head=(title,extra='')=>'<div class="rowhead"><h2>'+title+'</h2>'+extra+'</div>';
 const bar=n=>'<div class="meter"><b style="width:'+Math.min(100,n)+'%"></b></div>';
 const escapeText=value=>String(value).replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
+const themePresets=[
+  ['light','Светлая','#f2f4ee','#ffffff'],
+  ['sepia','Сепия','#f4ede1','#fbf7ef'],
+  ['dark','Тёмная','#131714','#1d231e'],
+  ['midnight','Полночь','#0d1321','#151d2e'],
+  ['ocean','Океан','#0b191e','#12252c'],
+  ['amethyst','Аметист','#151120','#1f1a2e']
+];
+const darkThemeIds=new Set(['dark','midnight','ocean','amethyst']);
+function applyTheme(id){
+  const t=themePresets.some(p=>p[0]===id)?id:'light';
+  document.documentElement.dataset.theme=t;
+  document.documentElement.dataset.themeMode=darkThemeIds.has(t)?'dark':'light';
+  try{localStorage.setItem('wordframe-theme',t)}catch{}
+}
 const accentPresets=[['#c4ef78','Лайм'],['#60b6ff','Небо'],['#9b8cff','Индиго'],['#ff8a6b','Коралл'],['#f6c453','Янтарь'],['#5ce0b8','Мята']];
 const defaultAccent='#c4ef78';
 function currentAccent(){
@@ -315,8 +330,11 @@ function applyAccent(hex){
 }
 function themeSettings(){
   const acc=currentAccent();
+  const curTheme=document.documentElement.dataset.theme||'light';
+  const themesHtml=themePresets.map(([id,label,bg,card])=>'<button type="button" class="theme-card" data-act="theme" data-val="'+id+'" aria-pressed="'+(curTheme===id)+'"><span class="theme-preview"><i style="background:'+bg+'"></i><i style="background:'+card+'"></i></span><span>'+label+'</span></button>').join('');
   const swatches=accentPresets.map(([hex,label])=>'<button type="button" class="accent-swatch" data-act="accent" data-val="'+hex+'" style="--swatch:'+hex+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(acc===hex)+'"></button>').join('');
-  return '<section class="panel theme-panel"><div class="theme-settings-row"><div class="theme-heading"><span class="theme-icon">'+icon('moon')+'</span><div><h3>Оформление</h3><p>Тема и акцент сохраняются на этом устройстве</p></div></div><div class="theme-switch" role="group" aria-label="Тема оформления">'+selectionButtons(new Map([['light',icon('sun')+' Светлая'],['dark',icon('moon')+' Тёмная']]),'theme',document.documentElement.dataset.theme||'light','quietbtn')+'</div></div>'
+  return '<section class="panel theme-panel"><div class="theme-heading"><span class="theme-icon">'+icon('moon')+'</span><div><h3>Оформление</h3><p>Тема и акцент сохраняются на этом устройстве</p></div></div>'
+    +'<div class="theme-grid" role="group" aria-label="Тема оформления">'+themesHtml+'</div>'
     +'<div class="accent-settings"><span class="accent-label">Акцентный цвет</span><div class="accent-controls"><div class="accent-swatches" role="group" aria-label="Акцентный цвет">'+swatches
     +'<label class="accent-custom" title="Свой цвет" aria-label="Выбрать свой цвет"><input id="accent-picker" type="color" value="'+acc+'"></label></div>'
     +(acc!==defaultAccent?'<button type="button" class="quietbtn accent-reset" data-act="accent" data-val="'+defaultAccent+'">Сбросить</button>':'')
@@ -1641,10 +1659,9 @@ if(a==='daily-review'){
   return;
 }
 if(a==='ai'){void generate(val);return}
-if(a==='theme'&&['light','dark'].includes(val)){
-  document.documentElement.dataset.theme=val;
-  try{localStorage.setItem('wordframe-theme',val)}catch{}
-  view.querySelectorAll('.theme-switch button[data-act="theme"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===val)));
+if(a==='theme'&&themePresets.some(p=>p[0]===val)){
+  applyTheme(val);
+  view.querySelectorAll('.theme-card[data-act="theme"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===val)));
   return;
 }
 if(a==='accent'&&/^#[0-9a-f]{6}$/i.test(val)){
