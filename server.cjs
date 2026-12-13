@@ -11,11 +11,12 @@ const { evaluateSpec, thinkingGenerateSpec } = require('./thinking-ai.cjs');
 
 const { customConfig, customRequest } = require('./custom-ai.cjs');
 const provider = 'https://plusvibeapi.ru/v1';
-const defaultModel = 'google/gemini-4-hydrogen';
+const defaultModel = 'deepseek-v4.1-flash-1017';
 const models = [
-  { id: defaultModel, label: 'Gemini 4 Hydrogen', speed: 'fast' },
-  { id: 'google/gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite', speed: 'fast' },
-  { id: 'google/gemini-4-argon', label: 'Gemini 4 Argon', speed: 'fast' }
+  { id: defaultModel, label: 'DeepSeek V4.1 Flash', speed: 'fast' },
+  { id: 'deepseek-v4.1-flash-1017-fast', label: 'DeepSeek V4.1 Flash Fast', speed: 'fast' },
+  { id: 'gpt-6-luna', label: 'GPT-6 Luna', speed: 'fast' },
+  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', speed: 'balanced' }
 ];
 const allowedModel = id => models.some(model => model.id === id);
 const dist = join(__dirname, 'dist');
@@ -274,7 +275,7 @@ function wordframeServer({ apiKey, password, token, model = defaultModel, localS
       const user = { role: 'user', content: JSON.stringify(spec.input) };
       const payload = useMessages
         ? { model: chosenModel, max_tokens: maxTokens, system, messages: [user] }
-        : { model: chosenModel, max_tokens: maxTokens, ...(custom ? {} : { response_format: { type: 'json_object' } }), messages: [{ role: 'system', content: system }, user] };
+        : { model: chosenModel, max_tokens: maxTokens, ...(custom ? {} : { response_format: { type: 'json_object' } }), ...(!custom && chosenModel.startsWith('deepseek-v4.1-flash') ? { reasoning_effort: 'none' } : {}), messages: [{ role: 'system', content: system }, user] };
       const headers = useMessages ? { 'x-api-key': requestKey, 'anthropic-version': '2023-06-01' }
         : requestKey ? { Authorization: 'Bearer ' + requestKey } : {};
       const upstream = await (custom ? customRequest : request)(custom ? custom.url : provider + '/chat/completions', {

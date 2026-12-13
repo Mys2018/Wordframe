@@ -4,13 +4,13 @@ const { wordframeServer, models } = require('../server.cjs');
 const { evaluateSpec, thinkingGenerateSpec } = require('../thinking-ai.cjs');
 
 test('updated model list exposes verified fast and balanced models with speed badges and injects wordframe-thinking-ai meta', async t => {
-  assert.ok(Array.isArray(models) && models.length === 3);
+  assert.ok(Array.isArray(models) && models.length === 4);
   for (const m of models) {
     assert.equal(typeof m.id, 'string');
     assert.equal(typeof m.label, 'string');
-    assert.equal(m.speed, 'fast', `unexpected speed for ${m.id}: ${m.speed}`);
+    assert.ok(['fast', 'balanced'].includes(m.speed), `unexpected speed for ${m.id}: ${m.speed}`);
   }
-  assert.equal(models[0].id, 'google/gemini-4-hydrogen');
+  assert.equal(models[0].id, 'deepseek-v4.1-flash-1017');
 
   const server = wordframeServer({ localSettings: true, apiKey: 'test-only' });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
