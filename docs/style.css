@@ -1281,3 +1281,40 @@ html[data-theme=amethyst] .source-switch,html[data-theme=amethyst] .levels,html[
 .theme-preview i {flex:1;display:block}
 @media (max-width:850px) {.theme-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px) {.theme-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Full accent coverage across all pages */
+input[type="radio"],input[type="checkbox"] {accent-color:var(--accent)}
+.deck {background:linear-gradient(125deg,color-mix(in srgb,var(--accent) 45%,#fff),color-mix(in srgb,var(--accent) 65%,#8a9480));box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 40%,#5b6352),0 9px 0 #1e2418,0 15px 0 color-mix(in srgb,var(--accent) 28%,#434a3c),0 18px 0 #191d15,4px 27px 9px #1116}
+.dial,.switch {background:color-mix(in srgb,var(--accent) 45%,#5e6656)}
+.orbit {border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.training-setup {--setup-selected:var(--accent);--setup-selected-ink:var(--accent-ink)}
+html[data-theme-mode=dark] .training-setup {--setup-selected:var(--accent);--setup-selected-ink:var(--accent-ink)}
+.panel.daily-review {border-left:3px solid var(--accent)}
+html[data-theme-mode=dark] .panel.daily-review {background:color-mix(in srgb,var(--accent) 8%,#1d231e);border-left:3px solid var(--accent)}
+.daily-review .tile,html[data-theme-mode=dark] .daily-review .tile {background:color-mix(in srgb,var(--accent) 24%,transparent);color:color-mix(in srgb,var(--accent) 75%,var(--ink))}
+.ai-settings .model-option:has(input:checked) {background:color-mix(in srgb,var(--accent) 18%,#fff);border-color:color-mix(in srgb,var(--accent) 60%,#778866)}
+html[data-theme-mode=dark] .ai-settings .model-option:has(input:checked) {background:color-mix(in srgb,var(--accent) 18%,#151a16);border-color:color-mix(in srgb,var(--accent) 60%,#151a16)}
+.grammar-visual-level {background:color-mix(in srgb,var(--accent) 24%,#fff);color:color-mix(in srgb,var(--accent) 28%,#232b1c)}
+html[data-theme-mode=dark] .grammar-visual-level {background:color-mix(in srgb,var(--accent) 24%,#1d231e);color:color-mix(in srgb,var(--accent) 75%,#fff)}
+.grammar-timeline-range,.grammar-timeline-point {background:var(--accent)}
+.grammar-formula span {background:color-mix(in srgb,var(--accent) 20%,#fff)}
+html[data-theme-mode=dark] .grammar-formula span {background:color-mix(in srgb,var(--accent) 20%,#1d231e);color:color-mix(in srgb,var(--accent) 70%,#fff)}
+.grammar-visual-examples .grammar-examples mark {background:color-mix(in srgb,var(--accent) 45%,#fff);color:var(--ink)}
+html[data-theme-mode=dark] .grammar-visual-examples .grammar-examples mark {background:color-mix(in srgb,var(--accent) 40%,#1d231e);color:#fff}
+.dict-filters .quietbtn[aria-pressed=true],.goal-picker .quietbtn[aria-pressed=true],.listen-speed[aria-pressed=true] {background:color-mix(in srgb,var(--accent) 22%,#fff);border-color:color-mix(in srgb,var(--accent) 55%,#778866);color:var(--ink)}
+html[data-theme-mode=dark] .dict-filters .quietbtn[aria-pressed=true],html[data-theme-mode=dark] .goal-picker .quietbtn[aria-pressed=true],html[data-theme-mode=dark] .listen-speed[aria-pressed=true] {background:color-mix(in srgb,var(--accent) 24%,#1d231e);border-color:color-mix(in srgb,var(--accent) 55%,#1d231e);color:color-mix(in srgb,var(--accent) 80%,#fff)}
+.hm-cell[data-level="1"] {background:color-mix(in srgb,var(--accent) 25%,#ebeee4)}
+.hm-cell[data-level="2"] {background:color-mix(in srgb,var(--accent) 50%,#ebeee4)}
+.hm-cell[data-level="3"] {background:color-mix(in srgb,var(--accent) 78%,#6b7560)}
+.hm-cell[data-level="4"] {background:color-mix(in srgb,var(--accent) 95%,#252820)}
+html[data-theme-mode=dark] .hm-cell[data-level="1"] {background:color-mix(in srgb,var(--accent) 22%,#262c27)}
+html[data-theme-mode=dark] .hm-cell[data-level="2"] {background:color-mix(in srgb,var(--accent) 45%,#262c27)}
+html[data-theme-mode=dark] .hm-cell[data-level="3"] {background:color-mix(in srgb,var(--accent) 72%,#262c27)}
+html[data-theme-mode=dark] .hm-cell[data-level="4"] {background:var(--accent)}
+.thinking-chunk-chip:hover,html[data-theme-mode=dark] .thinking-chunk-chip:hover {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.thinking-frame-banner {border-color:color-mix(in srgb,var(--accent) 40%,var(--border));background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.thinking-eyebrow,.thinking-ai-hint a,.thinking-gen-status,html[data-theme-mode=dark] .thinking-eyebrow,html[data-theme-mode=dark] .thinking-ai-hint a,html[data-theme-mode=dark] .thinking-gen-status,html[data-theme-mode=dark] .thinking-frame-code {color:color-mix(in srgb,var(--accent) 75%,var(--ink))}
+.score-pip.filled,html[data-theme-mode=dark] .score-pip.filled {background:var(--accent)}
+.thinking-native-line {background:color-mix(in srgb,var(--accent) 22%,transparent)}
+html[data-theme-mode=dark] .thinking-native-line {background:color-mix(in srgb,var(--accent) 20%,#1d231e)}

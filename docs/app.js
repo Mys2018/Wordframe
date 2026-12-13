@@ -299,12 +299,12 @@ const head=(title,extra='')=>'<div class="rowhead"><h2>'+title+'</h2>'+extra+'</
 const bar=n=>'<div class="meter"><b style="width:'+Math.min(100,n)+'%"></b></div>';
 const escapeText=value=>String(value).replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
 const themePresets=[
-  ['light','Светлая','#f2f4ee','#ffffff'],
-  ['sepia','Сепия','#f4ede1','#fbf7ef'],
-  ['dark','Тёмная','#131714','#1d231e'],
-  ['midnight','Полночь','#0d1321','#151d2e'],
-  ['ocean','Океан','#0b191e','#12252c'],
-  ['amethyst','Аметист','#151120','#1f1a2e']
+  ['light','Светлая','#f2f4ee','#ffffff','#c4ef78'],
+  ['sepia','Сепия','#f4ede1','#fbf7ef','#d9924c'],
+  ['dark','Тёмная','#131714','#1d231e','#c4ef78'],
+  ['midnight','Полночь','#0d1321','#151d2e','#60b6ff'],
+  ['ocean','Океан','#0b191e','#12252c','#5ce0b8'],
+  ['amethyst','Аметист','#151120','#1f1a2e','#a88bff']
 ];
 const darkThemeIds=new Set(['dark','midnight','ocean','amethyst']);
 function applyTheme(id){
@@ -331,7 +331,7 @@ function applyAccent(hex){
 function themeSettings(){
   const acc=currentAccent();
   const curTheme=document.documentElement.dataset.theme||'light';
-  const themesHtml=themePresets.map(([id,label,bg,card])=>'<button type="button" class="theme-card" data-act="theme" data-val="'+id+'" aria-pressed="'+(curTheme===id)+'"><span class="theme-preview"><i style="background:'+bg+'"></i><i style="background:'+card+'"></i></span><span>'+label+'</span></button>').join('');
+  const themesHtml=themePresets.map(([id,label,bg,card,accent])=>'<button type="button" class="theme-card" data-act="theme" data-val="'+id+'" aria-pressed="'+(curTheme===id)+'"><span class="theme-preview"><i style="background:'+bg+'"></i><i style="background:'+card+'"></i><i style="background:'+accent+'"></i></span><span>'+label+'</span></button>').join('');
   const swatches=accentPresets.map(([hex,label])=>'<button type="button" class="accent-swatch" data-act="accent" data-val="'+hex+'" style="--swatch:'+hex+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(acc===hex)+'"></button>').join('');
   return '<section class="panel theme-panel"><div class="theme-heading"><span class="theme-icon">'+icon('moon')+'</span><div><h3>Оформление</h3><p>Тема и акцент сохраняются на этом устройстве</p></div></div>'
     +'<div class="theme-grid" role="group" aria-label="Тема оформления">'+themesHtml+'</div>'
@@ -1660,8 +1660,10 @@ if(a==='daily-review'){
 }
 if(a==='ai'){void generate(val);return}
 if(a==='theme'&&themePresets.some(p=>p[0]===val)){
+  const preset=themePresets.find(p=>p[0]===val);
   applyTheme(val);
-  view.querySelectorAll('.theme-card[data-act="theme"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===val)));
+  if(preset?.[4])applyAccent(preset[4]);
+  render();
   return;
 }
 if(a==='accent'&&/^#[0-9a-f]{6}$/i.test(val)){

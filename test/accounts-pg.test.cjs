@@ -123,10 +123,10 @@ test('server supports async accountStore methods', async t => {
   const postRes = await fetch(`${base}/api/settings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },
-    body: JSON.stringify({ keySource: 'shared', model: 'gpt-6-luna' })
+    body: JSON.stringify({ keySource: 'shared', model: 'google/gemini-4-argon' })
   });
   assert.equal(postRes.status, 200);
-  assert.deepEqual(savedArgs, [7, 'shared', undefined, 'gpt-6-luna']);
+  assert.deepEqual(savedArgs, [7, 'shared', undefined, 'google/gemini-4-argon']);
 });
 
 test('accountsPg handles auth, progress, encrypted personal keys, quota, and trustProxy', async t => {

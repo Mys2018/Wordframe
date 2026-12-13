@@ -14,10 +14,8 @@ const provider = 'https://plusvibeapi.ru/v1';
 const defaultModel = 'google/gemini-4-hydrogen';
 const models = [
   { id: defaultModel, label: 'Gemini 4 Hydrogen', speed: 'fast' },
-  { id: 'claude-haiku-5.5', label: 'Claude Haiku 5.5', speed: 'fast' },
-  { id: 'google/gemini-4-argon', label: 'Gemini 4 Argon', speed: 'fast' },
-  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', speed: 'balanced' },
-  { id: 'gpt-6-luna', label: 'GPT-6 Luna', speed: 'balanced' }
+  { id: 'google/gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite', speed: 'fast' },
+  { id: 'google/gemini-4-argon', label: 'Gemini 4 Argon', speed: 'fast' }
 ];
 const allowedModel = id => models.some(model => model.id === id);
 const dist = join(__dirname, 'dist');
