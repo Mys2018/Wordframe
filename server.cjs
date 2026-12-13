@@ -108,7 +108,7 @@ function reply(res, status, data) {
 }
 
 function wordframeServer({ apiKey, password, token, model = terra, localSettings = false, request = fetch, accountStore,
-  reportFile = join(__dirname, '.env.wordframe-reports.jsonl') } = {}) {
+  reportFile = process.env.WORDFRAME_REPORTS_FILE || join(__dirname, '.env.wordframe-reports.jsonl') } = {}) {
   if (token && !/^[A-Za-z0-9_-]{32,128}$/.test(token)) throw new Error('Токен должен содержать от 32 до 128 символов A–Z, a–z, 0–9, _ или -.');
   const credential = token || password;
   const failures = new Map();
@@ -120,6 +120,8 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
   const settings = () => ({ configured: Boolean(activeKey), model: activeModel, models });
   const busyUsers = new Set();
   return createServer(async (req, res) => {
+    const path = req.url.split('?')[0];
+    if (req.method === 'GET' && path === '/healthz') return reply(res, 200, { ok: true });
     if (localSettings && (req.socket.remoteAddress !== '127.0.0.1'
       || !/^(?:127\.0\.0\.1|localhost)(?::\d{1,5})?$/i.test(req.headers.host ?? ''))) {
       return reply(res, 403, { error: 'Открой Wordframe по адресу localhost.' });
@@ -142,19 +144,18 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
         return;
       }
     }
-    const path = req.url.split('?')[0];
     const generating = path === '/api/generate';
     const reporting = path === '/api/card-report';
     let quotaCharged = 0;
     const respond = (status, data) => reply(res, status, generating ? {...data, quotaCharged} : data);
     if (accountStore && await accountStore.handle(req,res,path)) return;
-    const account = accountStore?.session(req);
+    const account = await accountStore?.session(req);
     if (accountStore && (generating || reporting || path.startsWith('/api/settings')) && !account) return respond(401,{error:'Войди в аккаунт.'});
     let personal;
-    try { personal = account ? accountStore.aiSettings(account.id) : null; if (personal && !allowedModel(personal.model)) personal.model = model; }
+    try { personal = account ? await accountStore.aiSettings(account.id) : null; if (personal && !allowedModel(personal.model)) personal.model = model; }
     catch { return respond(500,{error:'Не удалось прочитать настройки ключа. Обратись к владельцу сервера.'}); }
-    const currentSettings = () => personal ? {configured:Boolean(personal.source==='personal'?personal.key:activeKey),keySource:personal.source,model:personal.model,models,quota:personal.source==='personal'?null:accountStore.quota(account.id)} : settings();
-    if ((localSettings || accountStore) && req.method === 'GET' && path === '/api/settings') return reply(res, 200, currentSettings());
+    const currentSettings = async () => personal ? {configured:Boolean(personal.source==='personal'?personal.key:activeKey),keySource:personal.source,model:personal.model,models,quota:personal.source==='personal'?null:await accountStore.quota(account.id)} : settings();
+    if ((localSettings || accountStore) && req.method === 'GET' && path === '/api/settings') return reply(res, 200, await currentSettings());
     if (req.method === 'GET') {
       const file = path === '/' ? '/index.html' : path;
       if (!assets.has(file)) return reply(res, 404, { error: 'Страница не найдена.' });
@@ -218,12 +219,12 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
       if (personal) {
         if (!['shared','personal'].includes(body.keySource)) return reply(res,400,{error:'Выбери общий или свой ключ.'});
         if (body.keySource==='personal' && !body.apiKey && !personal.key) return reply(res,400,{error:'Введи свой ключ PlusVibe.'});
-        try { accountStore.saveAiSettings(account.id,body.keySource,body.apiKey,body.model); }
+        try { await accountStore.saveAiSettings(account.id,body.keySource,body.apiKey,body.model); }
         catch { return reply(res,500,{error:'Не удалось сохранить ключ. Обратись к владельцу сервера.'}); }
         if (body.apiKey) personal.key = body.apiKey; personal.source = body.keySource; personal.model = body.model;
       }
       else { if (body.apiKey) activeKey = body.apiKey; activeModel = body.model; }
-      return reply(res, 200, currentSettings());
+      return reply(res, 200, await currentSettings());
     }
     const custom = customConfig(body?.custom);
     if (body?.custom !== undefined && (!custom || !(account || localSettings))) return respond(400,{error:'Проверь адрес HTTPS, формат API и название модели.'});
@@ -249,7 +250,7 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
     if (shared) {
       const amount = batch ? (body.count ?? 6) : body.kind === 'examples' ? 2 : 1;
       let quota;
-      try { quota = accountStore.quota(account.id, amount); }
+      try { quota = await accountStore.quota(account.id, amount); }
       catch { return respond(500, {error:'Не удалось проверить общий лимит.'}); }
       if (!quota.allowed) return respond(429,{error:'Общего лимита не хватает на этот запрос. Попробуй выбрать меньше карточек.',quota});
       quotaCharged = amount;
@@ -303,16 +304,55 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
 }
 
 if (require.main === module) {
-  const host = process.env.HOST || '127.0.0.1';
-  const password = process.env.WORDFRAME_PASSWORD;
-  const token = process.env.WORDFRAME_TOKEN;
-  if (host !== '127.0.0.1' && !password && !token) throw new Error('Для внешнего доступа нужен WORDFRAME_PASSWORD.');
-  const localSettings = host === '127.0.0.1' && !password && !token && !process.env.WORDFRAME_ACCOUNTS;
-  const model = terra;
-  if (process.env.WORDFRAME_ACCOUNTS === '1' && !/^[a-f0-9]{64}$/i.test(process.env.WORDFRAME_ENCRYPTION_KEY ?? '')) throw new Error('Не настроен ключ шифрования аккаунтов.');
-  const accountStore = process.env.WORDFRAME_ACCOUNTS === '1' ? require('./accounts.cjs').accounts({file:process.env.WORDFRAME_DB || '.env.wordframe.sqlite',secure:process.env.WORDFRAME_INSECURE_LOCAL !== '1',encryptionKey:process.env.WORDFRAME_ENCRYPTION_KEY}) : undefined;
-  wordframeServer({ accountStore, apiKey: process.env.PLUSVIBE_API_KEY, password, token, model, localSettings }).listen(process.env.PORT || 8080, host, () => {
-    console.log('Wordframe слушает на ' + host + ':' + (process.env.PORT || 8080));
+  (async () => {
+    const host = process.env.HOST || '127.0.0.1';
+    const password = process.env.WORDFRAME_PASSWORD;
+    const token = process.env.WORDFRAME_TOKEN;
+    if (host !== '127.0.0.1' && !password && !token && process.env.WORDFRAME_ACCOUNTS !== '1') {
+      throw new Error('Для внешнего доступа нужен WORDFRAME_PASSWORD.');
+    }
+    const localSettings = host === '127.0.0.1' && !password && !token && !process.env.WORDFRAME_ACCOUNTS;
+    const model = terra;
+    if (process.env.WORDFRAME_ACCOUNTS === '1' && !/^[a-f0-9]{64}$/i.test(process.env.WORDFRAME_ENCRYPTION_KEY ?? '')) {
+      throw new Error('Не настроен ключ шифрования аккаунтов.');
+    }
+    let accountStore;
+    if (process.env.WORDFRAME_ACCOUNTS === '1') {
+      const secure = process.env.WORDFRAME_INSECURE_LOCAL !== '1';
+      const encryptionKey = process.env.WORDFRAME_ENCRYPTION_KEY;
+      const trustProxy = process.env.WORDFRAME_TRUST_PROXY === '1';
+      if (process.env.DATABASE_URL) {
+        accountStore = require('./accounts-pg.cjs').accountsPg({
+          connectionString: process.env.DATABASE_URL,
+          secure,
+          encryptionKey,
+          trustProxy
+        });
+        await accountStore.init();
+      } else {
+        accountStore = require('./accounts.cjs').accounts({
+          file: process.env.WORDFRAME_DB || '.env.wordframe.sqlite',
+          secure,
+          encryptionKey,
+          trustProxy
+        });
+      }
+    }
+    const server = wordframeServer({ accountStore, apiKey: process.env.PLUSVIBE_API_KEY, password, token, model, localSettings });
+    server.listen(process.env.PORT || 8080, host, () => {
+      console.log('Wordframe слушает на ' + host + ':' + (process.env.PORT || 8080));
+    });
+    const shutdown = () => {
+      server.close(async () => {
+        await accountStore?.close?.();
+        process.exit(0);
+      });
+    };
+    process.on('SIGTERM', shutdown);
+    process.on('SIGINT', shutdown);
+  })().catch(err => {
+    console.error(err);
+    process.exit(1);
   });
 }
 

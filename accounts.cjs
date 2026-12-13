@@ -2,7 +2,7 @@ const {DatabaseSync}=require('node:sqlite');
 const {randomBytes,scryptSync,timingSafeEqual,createHash,createCipheriv,createDecipheriv}=require('node:crypto');
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const equal=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)};
-function accounts({file,secure=true,encryptionKey}) {
+function accounts({file,secure=true,encryptionKey,trustProxy=false}) {
  const secretKey=typeof encryptionKey==='string'&&/^[a-f0-9]{64}$/i.test(encryptionKey)?Buffer.from(encryptionKey,'hex'):null;
  const db=new DatabaseSync(file);
  db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, progress TEXT); CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS ai_quota (user_id INTEGER PRIMARY KEY, started INTEGER NOT NULL, used INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS ai_credentials (user_id INTEGER PRIMARY KEY, source TEXT NOT NULL, iv TEXT, tag TEXT, ciphertext TEXT); CREATE TABLE IF NOT EXISTS ai_preferences (user_id INTEGER PRIMARY KEY, model TEXT NOT NULL);');
@@ -19,7 +19,7 @@ function accounts({file,secure=true,encryptionKey}) {
   if(path==='/api/account/logout'){const t=(req.headers.cookie??'').match(/(?:^|;\s*)wf_session=([a-f0-9]{64})(?:;|$)/)?.[1];if(t)db.prepare('DELETE FROM sessions WHERE token=?').run(digest(t));json(res,200,{ok:true},cookie('',0));return true}
   if(path==='/api/account/progress'){const u=session(req);if(!u){json(res,401,{error:'Войди в аккаунт.'});return true}if(!data.progress||typeof data.progress!=='object'||Array.isArray(data.progress)){json(res,400,{error:'Ошибка данных.'});return true}db.prepare('UPDATE users SET progress=? WHERE id=?').run(JSON.stringify(data.progress),u.id);json(res,200,{ok:true});return true}
   if(path!=='/api/account/login'&&path!=='/api/account/register'){json(res,404,{error:'Не найдено.'});return true}
-  const proxyIP=req.headers['x-wordframe-ip'];const addr=req.socket.remoteAddress==='127.0.0.1'&&typeof proxyIP==='string'&&/^[a-f0-9:.]{3,45}$/i.test(proxyIP)?proxyIP:(req.socket.remoteAddress??'');const now=Date.now();let item=attempts.get(addr);if(!item||now-item.start>900000)item={start:now,n:0};if(item.n>=12){json(res,429,{error:'Слишком много попыток. Подожди 15 минут.'});return true}item.n++;attempts.set(addr,item);if(attempts.size>1000)attempts.delete(attempts.keys().next().value);
+  const proxyIP=req.headers['x-wordframe-ip'];const addr=(req.socket.remoteAddress==='127.0.0.1'||trustProxy)&&typeof proxyIP==='string'&&/^[a-f0-9:.]{3,45}$/i.test(proxyIP)?proxyIP:(req.socket.remoteAddress??'');const now=Date.now();let item=attempts.get(addr);if(!item||now-item.start>900000)item={start:now,n:0};if(item.n>=12){json(res,429,{error:'Слишком много попыток. Подожди 15 минут.'});return true}item.n++;attempts.set(addr,item);if(attempts.size>1000)attempts.delete(attempts.keys().next().value);
   const name=typeof data.name==='string'?data.name.trim().toLowerCase():'';const password=data.password;
   if(!/^[a-z0-9_]{3,32}$/.test(name)||typeof password!=='string'||password.length<10||password.length>128){json(res,400,{error:'Логин: 3–32 латинских символа, цифры или _. Пароль: от 10 до 128 символов.'});return true}
   let user=db.prepare('SELECT * FROM users WHERE name=?').get(name);

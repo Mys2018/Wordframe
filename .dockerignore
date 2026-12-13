@@ -1,0 +1,12 @@
+.git
+.github
+.env
+.env.*
+.openai
+node_modules
+test
+docs
+vocabulary-*.txt
+Wordframe.html
+start-server.bat
+README.md

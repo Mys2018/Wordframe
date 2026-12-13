@@ -1,0 +1,11 @@
+{
+  "name": "wordframe",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

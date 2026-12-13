@@ -1,0 +1,17 @@
+{
+    admin off
+    default_sni 34.63.233.219
+}
+
+https://34.63.233.219:2222 {
+    tls {
+        issuer acme {
+            profile shortlived
+            disable_tlsalpn_challenge
+        }
+    }
+    reverse_proxy app:8084 {
+        header_up Host 127.0.0.1:8084
+        header_up X-Wordframe-IP {remote_host}
+    }
+}
