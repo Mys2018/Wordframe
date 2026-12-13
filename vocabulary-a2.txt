@@ -71,4 +71,45 @@ a|The bus=автобус is [early=приехал раньше] today=сегод
 a|I am [busy=занят] right=прямо now=сейчас and cannot talk=поговорить.|Я сейчас занят и не могу говорить.
 a|The lake=озеро is [shallow=мелкое] near the shore=берега. The water=вода only=только reaches=доходит to my knees=коленей.|У берега озеро мелкое. Вода доходит только до колен.
 a|This jacket=куртка is [loose=свободная]. I need=нужен a smaller=меньший size=размер.|Эта куртка сидит свободно. Мне нужен размер поменьше.
-
+v|My grandmother=бабушка likes=любит to [bake=печь] apple=яблочные pies=пироги on Sundays=воскресеньям.|Моя бабушка любит печь яблочные пироги по воскресеньям.
+v|We plan=планируем to [climb=подняться на] the hill=холм before sunset=заката.|Мы планируем подняться на холм до заката.
+v|Please [count=пересчитай] the chairs=стулья to make=убедиться sure=наверняка we have enough=достаточно.|Пожалуйста, пересчитай стулья, чтобы убедиться, что их хватает.
+v|She likes=любит to [draw=рисовать] birds=птиц in her notebook=блокноте.|Она любит рисовать птиц в своём блокноте.
+v|His funny=смешные stories=истории always=всегда make=заставляют everyone=всех [laugh=смеяться].|Его смешные истории всегда заставляют всех смеяться.
+v|We will [paint=покрасим] the kitchen=кухонные walls=стены light=светло green=зелёными next=на следующей week=неделе.|На следующей неделе мы покрасим стены на кухне в светло-зелёный.
+v|I [promise=обещаю] to return=вернуть your umbrella=зонт tomorrow=завтра morning=утром.|Я обещаю вернуть твой зонт завтра утром.
+v|She wants=хочет to [save=отложить] enough=достаточно money=денег for a summer=летнюю trip=поездку.|Она хочет отложить достаточно денег на летнюю поездку.
+v|You should [taste=попробовать] the soup=суп before adding=добавлять more salt=соли.|Тебе стоит попробовать суп, прежде чем добавлять ещё соли.
+v|They hope=надеются to [travel=путешествовать] by train=поездом across Italy=Италии in May=мае.|В мае они надеются попутешествовать на поезде по Италии.
+n|We reached=добрались до the [airport=аэропорта] two hours=часа before our flight=рейса.|Мы приехали в аэропорт за два часа до вылета.
+n|There is a small=маленькая [bakery=пекарня] on the next=соседней street=улице.|На соседней улице есть маленькая пекарня.
+n|Turn=поверни left=налево at the [corner=углу] by the pharmacy=аптеки.|Поверни налево на углу возле аптеки.
+n|My [cousin=двоюродный брат] lives=живёт in Lisbon=Лиссабоне and works=работает as a designer=дизайнером.|Мой двоюродный брат живёт в Лиссабоне и работает дизайнером.
+n|We walked=гуляли through the pine=сосновому [forest=лесу] after the rain=дождя.|После дождя мы прогулялись по сосновому лесу.
+n|Always=всегда wear=надевай a [helmet=шлем] when you ride=ездишь на a bike=велосипеде in traffic=потоке машин.|Всегда надевай шлем, когда ездишь на велосипеде по дороге.
+n|A ferry=паром takes=доставляет visitors=посетителей to the [island=остров] every hour=час.|Паром отвозит посетителей на остров каждый час.
+n|We bought=купили fresh=свежие peaches=персики at the street=уличном [market=рынке].|Мы купили свежие персики на уличном рынке.
+n|I keep=держу my bus=проездную card=карту in my front=переднем [pocket=кармане].|Я держу проездную карту в переднем кармане.
+n|Her parents=родители live=живут in a peaceful=тихой [village=деревне] near the mountains=гор.|Её родители живут в тихой деревне рядом с горами.
+a|This dark=тёмный chocolate=шоколад tastes=на вкус slightly=слегка [bitter=горький].|Этот тёмный шоколад слегка горчит на вкус.
+a|The [brave=смелый] firefighter=пожарный rescued=спас the cat=кота from the roof=крыши.|Смелый пожарный спас кота с крыши.
+a|That is a very [clever=умный] way=способ to fold=сложить a map=карту.|Это очень остроумный способ сложить карту.
+a|Speak=говори in a [gentle=мягком] voice=голосом so you do not wake=разбудишь the baby=малыша.|Говори мягким голосом, чтобы не разбудить малыша.
+a|The lane=переулок is too [narrow=узкий] for a delivery=грузового van=фургона.|Переулок слишком узкий для грузового фургона.
+a|The waiter=официант was very [polite=вежливым] and brought=принёс extra=дополнительные napkins=салфетки.|Официант был очень вежливым и принёс дополнительные салфетки.
+a|Be careful=осторожен because this curry=карри is quite=довольно [spicy=острое].|Будь осторожен, это карри довольно острое.
+a|Her desk=стол is always=всегда [tidy=аккуратный] at the end=конце of the day=дня.|В конце дня на её столе всегда порядок.
+d|I have [already=уже] packed=собрал my bag=сумку for tomorrow=завтра.|Я уже собрал сумку на завтра.
+d|Read=прочитай the label=этикетку [carefully=внимательно] before washing=стиркой this sweater=свитера.|Внимательно прочитай ярлык перед стиркой этого свитера.
+d|You can [easily=легко] find=найти the museum=музей from the main=главной square=площади.|От главной площади легко найти музей.
+d|After waiting=ожидания an hour=час, our train=поезд [finally=наконец] arrived=прибыл.|После часа ожидания наш поезд наконец прибыл.
+d|He knocked=постучал [loudly=громко] on the wooden=деревянную door=дверь.|Он громко постучал в деревянную дверь.
+d|Walk=иди [quickly=быстро] or we will miss=опоздаем на the ferry=паром.|Иди быстрее, иначе мы опоздаем на паром.
+d|Please close=закрой the door=дверь [quietly=тихо] because everyone=все is asleep=спят.|Пожалуйста, тихо закрой дверь, потому что все спят.
+d|I [usually=обычно] drink=пью tea=чай instead=вместо of coffee=кофе after lunch=обеда.|После обеда я обычно пью чай вместо кофе.
+p|When will you [come back=вернёшься] from your trip=поездки to Madrid=Мадрид?|Когда ты вернёшься из поездки в Мадрид?
+p|Please [fill in=заполни] this form=анкету with your name=именем and address=адресом.|Пожалуйста, заполни эту анкету, указав имя и адрес.
+p|We need=нужно to [get off=выйти из] the bus=автобуса at the next=следующей stop=остановке.|Нам нужно выйти из автобуса на следующей остановке.
+p|I forgot=забыл my keys=ключи and had to [go back=вернуться] upstairs=наверх.|Я забыл ключи и пришлось вернуться наверх.
+p|We need=нужно to [look for=искать] a quiet=тихое café=кафе near the station=вокзала.|Нам нужно искать тихое кафе рядом с вокзалом.
+p|It is windy=ветрено outside=снаружи, so [put on=надень] a warm=тёплую jacket=куртку.|На улице ветрено, поэтому надень тёплую куртку.

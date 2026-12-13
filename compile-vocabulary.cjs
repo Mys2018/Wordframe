@@ -4,7 +4,7 @@ const { phrasalOptions } = require('./docs/reverse.js');
 
 const base = fs.readFileSync('dist/words.js', 'utf8').replace(/\r\n/g, '\n').split('\n// Expanded vocabulary\n')[0];
 const additions = [];
-const expandedParts = {v:'verb', n:'noun', a:'adj', p:'phrasal'};
+const expandedParts = {v:'verb', n:'noun', a:'adj', d:'adv', p:'phrasal'};
 const partMetadata = part => part === 'phrasal' ? {part:'verb', phrasal:true} : {part};
 const baseParts = {
   noun: [
@@ -56,7 +56,7 @@ const common = {
 const wordPattern = /[\p{L}]+(?:'[\p{L}]+)*/gu;
 const missing = new Map();
 
-for (const level of ['A2', 'B1', 'B2', 'C1']) {
+for (const level of ['A1', 'A2', 'B1', 'B2', 'C1']) {
   const lines = fs.readFileSync('vocabulary-' + level.toLowerCase() + '.txt', 'utf8').trim().split(/\r?\n/);
   for (const line of lines) {
     const [partCode, annotated, translation] = line.split('|');

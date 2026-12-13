@@ -36,6 +36,7 @@ volume:'<path d="M4 9h4l5-4v14l-5-4H4zM16 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>',
 flag:'<path d="M5 21V4m0 1c5-5 9 5 15 0v11c-6 5-10-5-15 0"/>',
 save:'<path d="M6 4h12v17l-6-4-6 4z"/>',goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
 bulb:'<path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>',
+brain:'<path d="M9.5 4.5a3.5 3.5 0 0 0-3.4 2.7A3.2 3.2 0 0 0 4 10.3c0 1.2.6 2.2 1.6 2.8A3.3 3.3 0 0 0 8.2 19c1.5 0 2.8-.8 3.3-2V6.5A2 2 0 0 0 9.5 4.5Zm5 0a3.5 3.5 0 0 1 3.4 2.7 3.2 3.2 0 0 1 2.1 3.1c0 1.2-.6 2.2-1.6 2.8a3.3 3.3 0 0 1-2.6 5.9c-1.5 0-2.8-.8-3.3-2V6.5a2 2 0 0 1 2-2Z"/>',
 check:'<path d="m4 12 5 5L20 6"/>',cross:'<path d="m6 6 12 12M6 18 18 6"/>',repeat:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',skip:'<path d="m5 5 10 7-10 7zM19 5v14"/>'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>';
 document.querySelectorAll('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
@@ -60,9 +61,14 @@ let state;if(account&&remoteProgress){state=remoteProgress;try{if(localStorage.g
 if(account&&!state&&!remoteProgress){try{const old=localStorage.getItem('wf-english-v1');if(old&&confirm('Перенести сохранённый в этом браузере прогресс в аккаунт?'))state=JSON.parse(old)}catch{}}
 state=Object.assign({level:'A2',part:allParts,mode:'en-ru',answerFormat:'choice',gapTopic:mixedTopics,saved:[],sessions:{},records:{},days:{},review:null,
   aiCards:[],aiDeckIds:[],activeAiDeck:false,gapCount:6,infinite:false,sentenceStyle:'standard',aiTheme:'',dailyReview:null,
-  dailyGoal:10,speechRate:0.9,customAliases:{}},state||{});
+  dailyGoal:10,speechRate:0.9,customAliases:{},thinkingDone:{},thinkingMode:'en2en',thinkingLevel:allLevels,thinkingEnFormat:'choice'},state||{});
 if(!['standard','complex'].includes(state.sentenceStyle))state.sentenceStyle='standard';
 if(typeof state.aiTheme!=='string')state.aiTheme='';else state.aiTheme=state.aiTheme.slice(0,200);
+if(Array.isArray(state.thinkingDone)){state.thinkingDone=Object.fromEntries(state.thinkingDone.filter(v=>typeof v==='string'&&v).map(id=>[id,1]))}
+else if(!state.thinkingDone||typeof state.thinkingDone!=='object'){state.thinkingDone={}}
+if(!['en2en','situation','frame'].includes(state.thinkingMode))state.thinkingMode='en2en';
+if(![allLevels,'A2','B1','B2','C1'].includes(state.thinkingLevel))state.thinkingLevel=allLevels;
+if(!['choice','typed'].includes(state.thinkingEnFormat))state.thinkingEnFormat='choice';
 const activeTheme=()=>state.aiTheme.trim();
 const aiThemePresets=['Аэропорт','Кафе','Работа','Путешествия','Повседневность'];
 const aiThemePresetsHtml=()=>'<div class="ai-theme-presets" role="group" aria-label="Быстрые темы">'+aiThemePresets.map(preset=>'<button type="button" data-act="ai-theme-preset" data-val="'+preset+'" aria-pressed="'+(activeTheme().toLowerCase()===preset.toLowerCase())+'">'+preset+'</button>').join('')+'</div>';
@@ -196,7 +202,7 @@ function scheduleReview(record,correct,today){
 function page(){
   const [section]=route();
   if(section==='settings'&&aiLocal)return section;
-  return ['stats','dictionary','grammar'].includes(section)?section:'practice';
+  return ['stats','dictionary','grammar','thinking'].includes(section)?section:'practice';
 }
 const view=document.getElementById('view');
 const quotaCapable=Boolean(document.querySelector('meta[name="wordframe-quota"]'));
@@ -210,6 +216,7 @@ const aiGapBatchCapable=Boolean(document.querySelector('meta[name="wordframe-ai-
 const aiC1Capable=Boolean(document.querySelector('meta[name="wordframe-ai-c1"]'));
 const aiCountCapable=Boolean(document.querySelector('meta[name="wordframe-ai-count"]'));
 const reportsCapable=Boolean(document.querySelector('meta[name="wordframe-card-report"]'));
+const thinkingAiCapable=Boolean(document.querySelector('meta[name="wordframe-thinking-ai"]'));
 let aiCount=6;
 const aiBatchCapable=Boolean(document.querySelector('meta[name="wordframe-ai-batch"]'));
 let aiEnabled=usingCustomAI()||Boolean(document.querySelector('meta[name="wordframe-ai"]'));
@@ -242,7 +249,7 @@ function updateQuotaDisplay(){
 }
 async function refreshQuota(){
   if(!quotaCapable||!account)return;
-  try{const res=await fetch('/api/settings',{cache:'no-store'});if(!res.ok)return;const data=await res.json();aiSettings=data;aiEnabled=usingCustomAI()||data.configured;updateQuotaDisplay()}catch{}
+  try{const res=await fetch('/api/settings',{cache:'no-store'});if(!res.ok)return;const data=await res.json();const prev=aiEnabled;aiSettings=data;aiEnabled=usingCustomAI()||data.configured;updateQuotaDisplay();if(prev!==aiEnabled&&page()==='thinking')render()}catch{}
 }
 const menuToggle=document.querySelector('.menu-toggle');
 function setMenu(open){menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню')}
@@ -305,12 +312,14 @@ function customAISettings(){
     +(settings.enabled?'<button type="button" class="quietbtn" data-act="custom-ai-off">Вернуться к PlusVibe</button>':'')+'</div>'
     +'<p class="desc">Публичный HTTPS. Подключение сохраняется до закрытия вкладки.</p></form></details>';
 }
+const modelSpeedBadge=speed=>speed==='fast'?'<span class="model-speed-badge speed-fast">Быстрая</span>':speed==='balanced'?'<span class="model-speed-badge speed-balanced">Баланс</span>':'';
 function settingsPage(){
   if(!aiSettings)return head('Настройки')+themeSettings()+customAISettings()+'<div class="panel sidebox">'+escapeText(settingsMessage||'Загрузка…')
     +(settingsMessage?' '+btn('settings-retry','Повторить'):'')+'</div>';
   const status=quotaCapable?(aiSettings.keySource==='personal'?'Используется твой ключ.':'Используется общий ключ.'):(aiSettings.configured?'Ключ сохранён для текущего запуска.':'Ключ пока не добавлен.');
-  const options=aiSettings.models.map(model=>'<option value="'+model.id+'"'+(model.id===aiSettings.model?' selected':'')+'>'+escapeText(model.label)+'</option>').join('');
-  const results=[...modelTests.values()].map(result=>'<li><b>'+escapeText(result.label)+'</b><span>'
+  const modelOptions=aiSettings.models.map(model=>'<label class="model-option"><input type="radio" name="model" value="'+escapeText(model.id)+'"'
+    +(model.id===aiSettings.model?' checked':'')+'><span class="model-option-label">'+escapeText(model.label)+'</span>'+modelSpeedBadge(model.speed)+'</label>').join('');
+  const results=[...modelTests.values()].map(result=>'<li><div class="settings-result-head"><b>'+escapeText(result.label)+'</b>'+modelSpeedBadge(result.speed)+'</div><span>'
     +escapeText(result.status)+'</span>'+(result.sample?'<span lang="en">'+escapeText(result.sample)+'</span>':'')+'</li>').join('');
   return head('Настройки')+themeSettings()+customAISettings()+'<section class="panel sidebox ai-settings"><h3 class="settings-title">Генерация через PlusVibe</h3>'
     +'<p>'+status+(quotaCapable?' Свой ключ хранится в зашифрованном виде на сервере.':' Ключ хранится в памяти сервера до перезапуска.')+'</p>'
@@ -318,7 +327,7 @@ function settingsPage(){
     +(quotaCapable?'<div class="key-options" role="group" aria-label="Ключ для ИИ"><label><input type="radio" name="keySource" value="shared"'+(aiSettings.keySource!=='personal'?' checked':'')+'> Общий ключ · до 500 карточек за 5 часов</label><label><input type="radio" name="keySource" value="personal"'+(aiSettings.keySource==='personal'?' checked':'')+'> Свой ключ · без общего лимита</label></div>':'')
     +'<label>Свой ключ PlusVibe<input name="apiKey" class="answer-input" type="password" maxlength="246" placeholder="sk-pv-…"'
     +' autocomplete="off" autocapitalize="off" spellcheck="false"></label>'
-    +'<label>Модель<select name="model" class="answer-input">'+options+'</select></label>'
+    +'<div class="model-field"><span class="model-field-label">Модель</span><div class="model-picker" role="radiogroup" aria-label="Модель PlusVibe">'+modelOptions+'</div></div>'
     +'<div class="settings-actions"><button class="primary" type="submit">Сохранить</button>'
     +'<button class="quietbtn" type="submit" name="test" value="both">Сохранить и проверить</button></div>'
     +'<p class="desc">Проверка отправляет по одному запросу к каждой модели. При использовании общего ключа попытка расходует лимит.</p>'
@@ -340,6 +349,7 @@ async function loadSettings(){
   if(settingsLoading)return;
   settingsLoading=true;
   settingsMessage='';
+  const prevAi=aiEnabled;
   try{
     aiSettings=await settingsRequest('/api/settings');
     aiEnabled=usingCustomAI()||aiSettings.configured;
@@ -348,7 +358,7 @@ async function loadSettings(){
     settingsMessage='Не удалось загрузить настройки.';
   }finally{
     settingsLoading=false;
-    refreshSettings();
+    if(page()==='settings'||(prevAi!==aiEnabled&&page()==='thinking'))render();
   }
 }
 async function saveAiSettings(form,testBoth){
@@ -371,7 +381,7 @@ async function saveAiSettings(form,testBoth){
         return;
       }
       for(const model of aiSettings.models){
-        const result={label:model.label,status:'Проверяю…'};
+        const result={label:model.label,speed:model.speed,status:'Проверяю…'};
         modelTests.set(model.id,result);
         refreshSettings();
         try{
@@ -882,6 +892,28 @@ function statistics(){
     +'<h4 class="stats-subhead">Подборки и режимы</h4>'
     +extraSections.map(item=>renderStatRow(item,false)).join('');
   const goalButtons=selectionButtons(new Map([10,20,30,50].map(n=>[String(n),n+' в день'])),'daily-goal',String(state.dailyGoal||10),'quietbtn');
+  const thinkingStatsBlock=(()=>{
+    const enIds=thinkingPool('en2en').map(i=>i.id);
+    const sitIds=thinkingPool('situation').map(i=>i.id);
+    const frIds=thinkingPool('frame').map(i=>i.id);
+    const knownSet=new Set([...enIds,...sitIds,...frIds]);
+    const doneIds=Object.keys(state.thinkingDone||{});
+    const extraAi=doneIds.filter(id=>!knownSet.has(id)).length;
+    const rows=[
+      ['Без перевода (EN → EN)',enIds],
+      ['Ситуация → Фраза',sitIds],
+      ['Фреймы и перефраз',frIds]
+    ].map(([label,ids])=>{
+      const done=ids.filter(id=>isThinkingDone(id)).length;
+      const pct=ids.length?100*done/ids.length:0;
+      return '<div class="levelstat game-stat"><b>'+label+'</b>'+bar(pct)+'<span>'+done+' / '+ids.length+'</span></div>';
+    }).join('');
+    const totalDone=enIds.filter(isThinkingDone).length+sitIds.filter(isThinkingDone).length+frIds.filter(isThinkingDone).length;
+    const totalAll=enIds.length+sitIds.length+frIds.length;
+    return '<div class="panel sidebox statslevels thinking-stats"><div class="thinking-stats-head"><div><h3>Мышление</h3>'
+      +'<p class="desc">Пройдено карточек: '+totalDone+' из '+totalAll+(extraAi?' (и ещё '+extraAi+' от ИИ)':'')+'.</p></div>'
+      +'<a class="quietbtn" href="#thinking">Перейти к разделу</a></div>'+rows+'</div>';
+  })();
   return head('Твой прогресс',weakIds.length?btn('reviewWeak','Повторить сложные ('+weakIds.length+')','quietbtn'):'')
     +'<div class="statsgrid">'+summary.map(([label,value,sub])=>
       '<div class="panel sidebox"><span class="meta">'+label+'</span><strong>'+value+'</strong>'+(sub?'<small class="streak-sub">'+sub+'</small>':'')+'</div>'
@@ -891,9 +923,352 @@ function statistics(){
     +'<div class="goal-picker" role="group" aria-label="Цель на день">'+goalButtons+'</div></div></div>'
     +'<div class="panel sidebox statslevels"><h3>Практика по разделам</h3>'
     +'<p class="desc">Сколько разных карточек ты уже разобрал.</p>'+totals+'</div>'
+    +thinkingStatsBlock
     +'<div class="panel sidebox backup-panel"><div class="goal-row"><div><h3>Резервная копия</h3><p class="desc">Экспорт и перенос прогресса, словаря и ИИ-карточек в JSON.</p></div>'
     +'<div class="backup-actions">'+btn('export-progress','Скачать JSON','quietbtn')
     +'<label class="quietbtn backup-import">Восстановить из JSON<input id="import-progress-file" type="file" accept=".json,application/json" hidden></label></div></div></div>';
+}
+const thinkingLevels=['A2','B1','B2','C1'];
+const thinkingLevelLabels=new Map([[allLevels,'Все уровни'],...thinkingLevels.map(l=>[l,l])]);
+const thinkingModes=new Map([
+  ['en2en',{label:'Без перевода',sub:'EN → EN'}],
+  ['situation',{label:'Ситуация → Фраза',sub:'Речь'}],
+  ['frame',{label:'Фреймы и перефраз',sub:'Конструкции'}]
+]);
+const thinkingSessions=new Map();
+const thinkingItemsById=new Map();
+let thinkingAiTheme='',thinkingEvalPending=false,thinkingGenPending=false,thinkingGenStatus='';
+function thinkingSourceData(){
+  return typeof thinkingData!=='undefined'&&thinkingData?thinkingData:{en2en:[],situations:[],frames:[]};
+}
+function thinkingPool(mode){
+  const data=thinkingSourceData();
+  const list=mode==='en2en'?data.en2en:mode==='situation'?data.situations:data.frames;
+  return Array.isArray(list)?list:[];
+}
+function isThinkingDone(id){return Boolean(state.thinkingDone&&state.thinkingDone[id])}
+function markThinkingDone(id,score){
+  if(!id)return;
+  if(!state.thinkingDone||typeof state.thinkingDone!=='object'||Array.isArray(state.thinkingDone))state.thinkingDone={};
+  const prev=state.thinkingDone[id];
+  state.thinkingDone[id]=Number.isInteger(score)?Math.max(Number(prev)||0,score):(prev||1);
+}
+function recordThinkingActivity(s,id){
+  s.counted??={};
+  if(s.counted[id])return;
+  s.counted[id]=true;
+  state.days[day()]=(state.days[day()]||0)+1;
+}
+function buildThinkingSession(mode,level){
+  const pool=thinkingPool(mode).filter(item=>level===allLevels||item.level===level);
+  const unseen=shuffle(pool.filter(item=>!isThinkingDone(item.id)));
+  const seen=shuffle(pool.filter(item=>isThinkingDone(item.id)));
+  const limit=mode==='en2en'?10:8;
+  const items=[...unseen,...seen].slice(0,limit);
+  const layouts={};
+  for(const item of items){
+    thinkingItemsById.set(item.id,item);
+    if(mode==='en2en')layouts[item.id]=shuffle([0,1,2,3]);
+  }
+  return {mode,level,items,pos:0,answers:{},responses:{},assessments:{},layouts,chunksOpen:{},sourceRuOpen:{},revealed:{},evaluations:{},evalErrors:{},counted:{}};
+}
+function thinkingSession(){
+  const key=state.thinkingMode+':'+state.thinkingLevel;
+  if(!thinkingSessions.has(key))thinkingSessions.set(key,buildThinkingSession(state.thinkingMode,state.thinkingLevel));
+  return thinkingSessions.get(key);
+}
+const thinkingCanUseAI=()=>thinkingAiCapable&&aiEnabled;
+const escapeAttr=value=>escapeText(value).replace(/"/g,'&quot;');
+function thinkingSpeakBtn(text,label='Прослушать фразу'){
+  return '<button type="button" class="iconbtn" data-act="speak-text" data-speak="'+escapeAttr(text)+'" aria-label="'+escapeAttr(label)+'" title="'+escapeAttr(label)+'">'+icon('volume')+'</button>';
+}
+function thinkingAiFeedbackHtml(ev){
+  if(!ev)return '';
+  const score=Math.max(1,Math.min(5,Number(ev.score)||1));
+  const tone=score>=4?'score-high':score===3?'score-mid':'score-low';
+  const pips=Array.from({length:5},(_,i)=>'<span class="score-pip'+(i<score?' filled':'')+'"></span>').join('');
+  const chunks=Array.isArray(ev.chunks)&&ev.chunks.length
+    ?'<div class="thinking-ai-section"><span class="thinking-ai-label">Полезные блоки</span><div class="thinking-ai-chunks">'
+      +ev.chunks.map(c=>'<button type="button" class="thinking-chunk-pill" data-act="speak-text" data-speak="'+escapeAttr(c)+'" lang="en" title="Прослушать">'+escapeText(c)+icon('volume')+'</button>').join('')
+      +'</div></div>':'';
+  return '<div class="thinking-ai-feedback '+tone+'" role="status">'
+    +'<div class="thinking-ai-head"><div class="thinking-score-badge"><strong>'+score+' / 5</strong><span class="score-pips" aria-hidden="true">'+pips+'</span></div>'
+    +'<p class="thinking-ai-verdict">'+escapeText(ev.verdict||'')+'</p></div>'
+    +(ev.corrected?'<div class="thinking-ai-section"><span class="thinking-ai-label">Исправленный вариант</span><div class="thinking-model-line"><span lang="en">'+escapeText(ev.corrected)+'</span>'+thinkingSpeakBtn(ev.corrected)+'</div></div>':'')
+    +(ev.native?'<div class="thinking-ai-section"><span class="thinking-ai-label">Как скажет носитель</span><div class="thinking-model-line thinking-native-line"><span lang="en">'+escapeText(ev.native)+'</span>'+thinkingSpeakBtn(ev.native)+'</div></div>':'')
+    +(ev.calque&&ev.calque.trim()?'<div class="thinking-ai-section thinking-calque-box"><span class="thinking-ai-label">Калька с русского</span><p>'+escapeText(ev.calque)+'</p></div>':'')
+    +chunks+'</div>';
+}
+function thinkingEn2EnCard(s,card){
+  const id=card.id,val=s.answers[id],answered=val!==undefined;
+  const entered=s.responses[id];
+  const typed=answered&&val!==-1?entered!==undefined:state.thinkingEnFormat==='typed';
+  const markClass=val===0?'gap-ok':val>0?'gap-bad':'';
+  const blank=answered
+    ?'<mark'+(markClass?' class="'+markClass+'"':'')+'>'+escapeText(card.word)+'</mark>'
+    :'<span class="gap-blank" role="img" aria-label="blank"></span>';
+  const clueHtml=String(card.clue||'').split('___').map(escapeText).join(blank);
+  const completedSentence=String(card.clue||'').replace('___',()=>card.word);
+  const formatToggle=answered?'':'<div class="thinking-en-format" role="group" aria-label="Answer mode">'
+    +'<button type="button" data-act="thinking-en-format" data-val="choice" aria-pressed="'+(state.thinkingEnFormat==='choice')+'">Choice</button>'
+    +'<button type="button" data-act="thinking-en-format" data-val="typed" aria-pressed="'+(state.thinkingEnFormat==='typed')+'">Type</button></div>';
+  let answerArea='';
+  if(!typed){
+    const layout=s.layouts[id]??[0,1,2,3];
+    answerArea='<div class="choices">'+layout.map((optIdx,i)=>{
+      const result=answered?(optIdx===0?'ok':optIdx===val?'bad':''):'';
+      const resultIcon=result==='ok'?icon('check'):result==='bad'?icon('cross'):'';
+      return '<button type="button" '+(answered?'disabled ':'')+'lang="en" class="choice '+result
+        +'" data-act="thinking-en-answer" data-val="'+optIdx+'"><span class="key">'+(i+1)+'</span><span class="choice-text">'
+        +escapeText(card.options[optIdx])+'</span>'+resultIcon+'</button>';
+    }).join('')+'</div>';
+  }else if(!answered){
+    answerArea='<form class="answer-form" id="thinking-en-form">'
+      +'<input class="answer-input" name="answer" type="text" lang="en" aria-label="Missing English word"'
+      +' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Type the word in English" required>'
+      +'<button type="submit" class="primary">Check</button></form>';
+  }
+  const assessment=s.assessments[id];
+  const feedbackClass=val===0?' feedback-ok':val===-1?'':' feedback-bad';
+  const statusHeading=assessment?.kind==='typo'?icon('check')+' Засчитано с опечаткой'
+    :val===0?icon('check')+' Верно!'
+    :val===-1?'Карточка пропущена.'
+    :icon('cross')+' Неверно';
+  const feedback=answered?'<div class="feedback'+feedbackClass+'" role="status"><b>'+statusHeading+'</b>'
+    +(typed&&val>0?'<span>Твой ответ — <span class="gap-wrong" lang="en">'+escapeText(entered)+'</span> · Правильно — <span class="gap-right" lang="en">'+escapeText(card.word)+'</span></span>'
+      :val===-1||val>0?'<span>Правильный ответ — <span class="gap-right" lang="en">'+escapeText(card.word)+'</span></span>':'')
+    +(assessment?.kind==='typo'?'<span>Точное написание — <span class="gap-right" lang="en">'+escapeText(card.word)+'</span></span>':'')
+    +'<div class="thinking-completed-row"><span lang="en">'+escapeText(completedSentence)+'</span>'+thinkingSpeakBtn(completedSentence)+'</div>'
+    +(card.noteRu?'<small>'+escapeText(card.noteRu)+'</small>':'')+'</div>':'';
+  const isLast=s.pos+1>=s.items.length;
+  const actions=answered
+    ?'<span class="meta" lang="en">'+escapeText(card.word)+' · '+escapeText(card.part||'')+'</span>'
+      +'<button type="button" class="primary" data-act="thinking-next">'+(isLast?'Итоги':'Дальше')+icon('arrow')+'</button>'
+    :'<span></span><button type="button" class="textbtn" data-act="thinking-skip">Skip '+icon('skip')+'</button>';
+  return '<section class="panel exercise thinking-card thinking-en-card"><div class="cardtop">'
+    +'<span class="counter" lang="en"><strong>'+escapeText(card.level)+'</strong>'
+    +(card.part?'<span class="thinking-tag">'+escapeText(card.part)+'</span>':'')
+    +'<span>'+(s.pos+1)+' / '+s.items.length+(card.isAi?' · AI':'')+'</span></span>'
+    +'<div class="tools">'+formatToggle+(answered?thinkingSpeakBtn(completedSentence):'')+'</div></div>'
+    +'<div class="prompt thinking-en-prompt" lang="en">'
+    +'<span class="thinking-eyebrow">Definition</span>'
+    +'<p class="thinking-definition">'+escapeText(card.definition)+'</p>'
+    +'<span class="thinking-eyebrow">In context</span>'
+    +'<p class="phrase thinking-clue">'+clueHtml+'</p></div>'
+    +'<h3 class="ask" lang="en">'+(typed?'Type the missing word':'Pick the word that fits')+'</h3>'
+    +answerArea+feedback+'<div class="actions">'+actions+'</div></section>';
+}
+function thinkingSituationCard(s,card){
+  const id=card.id,draft=s.responses[id]??'',chunksOpen=Boolean(s.chunksOpen[id]);
+  const revealed=Boolean(s.revealed[id]),ev=s.evaluations[id],evErr=s.evalErrors[id];
+  const aiReady=thinkingCanUseAI(),isLast=s.pos+1>=s.items.length;
+  const doneBadge=isThinkingDone(id)?'<span class="word-badge badge-ok">Пройдено</span>':'';
+  const chunksBlock=Array.isArray(card.chunks)&&card.chunks.length
+    ?'<div class="thinking-chunks-wrap"><button type="button" class="textbtn thinking-toggle-btn" data-act="thinking-chunks" aria-expanded="'+chunksOpen+'">'
+      +icon('bulb')+(chunksOpen?'Скрыть опорные блоки':'Опорные блоки ('+card.chunks.length+')')+'</button>'
+      +(chunksOpen?'<div class="thinking-chunks-list" role="group" aria-label="Опорные блоки — нажми, чтобы вставить">'
+        +card.chunks.map(c=>'<button type="button" class="thinking-chunk-chip" data-act="thinking-insert-chunk" data-val="'+escapeAttr(c)+'" lang="en" title="Вставить в ответ">+ '+escapeText(c)+'</button>').join('')
+        +'</div>':'')+'</div>':'';
+  const revealBlock=revealed?'<div class="thinking-models-box"><span class="thinking-ai-label">Варианты носителей</span>'
+    +'<ul class="thinking-models-list">'+(card.models||[]).map(m=>'<li><span lang="en">'+escapeText(m)+'</span>'+thinkingSpeakBtn(m)+'</li>').join('')+'</ul>'
+    +(card.thinkTip?'<p class="thinking-tip"><strong>Как думает носитель:</strong> '+escapeText(card.thinkTip)+'</p>':'')+'</div>':'';
+  const primaryActions=aiReady
+    ?'<button type="button" class="primary" data-act="thinking-evaluate"'+(thinkingEvalPending?' disabled aria-busy="true"':'')+'>'+icon('spark')+(thinkingEvalPending?' Разбираем…':' Разобрать с ИИ')+'</button>'
+      +'<button type="button" class="quietbtn" data-act="thinking-reveal">'+(revealed?'Скрыть варианты':'Показать варианты носителей')+'</button>'
+    :'<button type="button" class="primary" data-act="thinking-reveal">'+(revealed?'Скрыть варианты':'Показать варианты носителей')+'</button>';
+  const navAction=(revealed||ev)
+    ?'<button type="button" class="primary" data-act="thinking-next">'+(isLast?'Итоги':'Дальше')+icon('arrow')+'</button>'
+    :'<button type="button" class="textbtn" data-act="thinking-skip">Пропустить '+icon('skip')+'</button>';
+  return '<section class="panel exercise thinking-card"><div class="cardtop">'
+    +'<span class="counter"><strong>'+escapeText(card.level)+'</strong>'
+    +(card.category?'<span class="thinking-tag">'+escapeText(card.category)+'</span>':'')
+    +' Карточка '+(s.pos+1)+' / '+s.items.length+(card.isAi?' · ИИ':'')+'</span>'
+    +'<div class="tools">'+doneBadge+'</div></div>'
+    +'<div class="prompt thinking-situation-box">'
+    +'<span class="thinking-eyebrow">Ситуация</span>'
+    +'<p class="thinking-situation-text">'+escapeText(card.prompt)+'</p>'
+    +(card.goal?'<p class="thinking-goal"><strong>Цель:</strong> '+escapeText(card.goal)+'</p>':'')+'</div>'
+    +chunksBlock
+    +'<div class="thinking-compose"><div class="thinking-compose-head"><label for="thinking-answer">Твой ответ на английском</label>'
+    +'<span class="thinking-char-count" id="thinking-char-count">'+draft.length+' / 500</span></div>'
+    +'<textarea id="thinking-answer" class="thinking-textarea" lang="en" rows="3" maxlength="500" spellcheck="true"'
+    +' placeholder="Сформулируй мысль сразу по-английски, без дословного перевода…">'+escapeText(draft)+'</textarea>'
+    +'<div class="thinking-eval-actions">'+primaryActions+'</div></div>'
+    +(evErr?'<div class="feedback feedback-bad" role="status"><b>Не удалось разобрать ответ</b><span>'+escapeText(evErr)+'</span></div>':'')
+    +thinkingAiFeedbackHtml(ev)+revealBlock
+    +'<div class="actions"><span class="meta">'+(aiReady?'Ctrl+Enter — разобрать с ИИ':'Сравни свой ответ с вариантами носителей')+'</span>'+navAction+'</div></section>';
+}
+function thinkingFrameCard(s,card){
+  const id=card.id,draft=s.responses[id]??'',ruOpen=Boolean(s.sourceRuOpen[id]);
+  const revealed=Boolean(s.revealed[id]),ev=s.evaluations[id],evErr=s.evalErrors[id];
+  const aiReady=thinkingCanUseAI(),isLast=s.pos+1>=s.items.length;
+  const doneBadge=isThinkingDone(id)?'<span class="word-badge badge-ok">Пройдено</span>':'';
+  const revealBlock=revealed?'<div class="thinking-models-box"><span class="thinking-ai-label">Эталонные варианты</span>'
+    +'<ul class="thinking-models-list">'+(card.models||[]).map(m=>'<li><span lang="en">'+escapeText(m)+'</span>'+thinkingSpeakBtn(m)+'</li>').join('')+'</ul>'
+    +(card.thinkTip?'<p class="thinking-tip"><strong>Почему этот фрейм работает:</strong> '+escapeText(card.thinkTip)+'</p>':'')+'</div>':'';
+  const primaryActions=aiReady
+    ?'<button type="button" class="primary" data-act="thinking-evaluate"'+(thinkingEvalPending?' disabled aria-busy="true"':'')+'>'+icon('spark')+(thinkingEvalPending?' Разбираем…':' Разобрать с ИИ')+'</button>'
+      +'<button type="button" class="quietbtn" data-act="thinking-reveal">'+(revealed?'Скрыть эталон':'Показать эталон')+'</button>'
+    :'<button type="button" class="primary" data-act="thinking-reveal">'+(revealed?'Скрыть эталон':'Показать эталон')+'</button>';
+  const navAction=(revealed||ev)
+    ?'<button type="button" class="primary" data-act="thinking-next">'+(isLast?'Итоги':'Дальше')+icon('arrow')+'</button>'
+    :'<button type="button" class="textbtn" data-act="thinking-skip">Пропустить '+icon('skip')+'</button>';
+  return '<section class="panel exercise thinking-card"><div class="cardtop">'
+    +'<span class="counter"><strong>'+escapeText(card.level)+'</strong> Карточка '+(s.pos+1)+' / '+s.items.length+(card.isAi?' · ИИ':'')+'</span>'
+    +'<div class="tools">'+doneBadge+'</div></div>'
+    +'<div class="thinking-frame-banner"><div class="thinking-frame-main"><span class="thinking-eyebrow">Фрейм</span>'
+    +'<strong class="thinking-frame-code" lang="en">'+escapeText(card.frame)+'</strong>'
+    +'<span class="thinking-frame-meaning">'+escapeText(card.frameMeaning)+'</span></div>'
+    +'<div class="tools">'+thinkingSpeakBtn(card.frame,'Прослушать фрейм')
+    +'<button type="button" class="quietbtn thinking-insert-frame" data-act="thinking-insert-chunk" data-val="'+escapeAttr(card.frame)+'">Вставить</button></div></div>'
+    +'<div class="prompt thinking-source-box"><span class="thinking-eyebrow">Исходная фраза</span>'
+    +'<p class="phrase thinking-source-phrase" lang="en">'+escapeText(card.source)+'</p>'
+    +(card.sourceRu?'<div class="thinking-source-ru-wrap"><button type="button" class="textbtn" data-act="thinking-source-ru" aria-expanded="'+ruOpen+'">'
+      +(ruOpen?'Скрыть смысл по-русски':'Показать смысл по-русски')+'</button>'
+      +(ruOpen?'<p class="thinking-source-ru">'+escapeText(card.sourceRu)+'</p>':'')+'</div>':'')
+    +(card.task?'<p class="thinking-goal"><strong>Задание:</strong> '+escapeText(card.task)+'</p>':'')+'</div>'
+    +'<div class="thinking-compose"><div class="thinking-compose-head"><label for="thinking-answer">Перефраз на английском</label>'
+    +'<span class="thinking-char-count" id="thinking-char-count">'+draft.length+' / 500</span></div>'
+    +'<textarea id="thinking-answer" class="thinking-textarea" lang="en" rows="3" maxlength="500" spellcheck="true"'
+    +' placeholder="Перефразируй фразу через «'+escapeAttr(card.frame)+'»…">'+escapeText(draft)+'</textarea>'
+    +'<div class="thinking-eval-actions">'+primaryActions+'</div></div>'
+    +(evErr?'<div class="feedback feedback-bad" role="status"><b>Не удалось разобрать ответ</b><span>'+escapeText(evErr)+'</span></div>':'')
+    +thinkingAiFeedbackHtml(ev)+revealBlock
+    +'<div class="actions"><span class="meta">'+(aiReady?'Ctrl+Enter — разобрать с ИИ':'Попробуй пересобрать мысль через фрейм')+'</span>'+navAction+'</div></section>';
+}
+function thinkingPage(){
+  const mode=state.thinkingMode,level=state.thinkingLevel,s=thinkingSession();
+  const modeTabs=[...thinkingModes].map(([id,{label,sub}])=>'<button type="button" class="quietbtn thinking-mode-tab" data-act="thinking-mode" data-val="'+id
+    +'" aria-pressed="'+(id===mode)+'"><span>'+label+'</span><small>'+sub+'</small></button>').join('');
+  const levelOpts=[...thinkingLevelLabels].map(([id,label])=>'<option value="'+id+'"'+(id===level?' selected':'')+'>'+label+'</option>').join('');
+  const modePool=thinkingPool(mode).filter(item=>level===allLevels||item.level===level);
+  const doneInPool=modePool.filter(item=>isThinkingDone(item.id)).length;
+  const aiReady=thinkingCanUseAI();
+  const aiGenBar=aiReady?'<form id="thinking-ai-gen-form" class="thinking-ai-bar">'
+    +'<div class="thinking-ai-bar-input"><input id="thinking-ai-theme" type="text" maxlength="200" autocomplete="off" placeholder="Тема для ИИ (необязательно): работа, поездки, переговоры…" value="'+escapeAttr(thinkingAiTheme)+'"></div>'
+    +'<button type="submit" class="quietbtn thinking-ai-gen-btn"'+(thinkingGenPending?' disabled aria-busy="true"':'')+'>'+icon('spark')+(thinkingGenPending?' Генерируем…':' Сгенерировать ещё с ИИ (+3)')+'</button>'
+    +'</form>'
+    :(thinkingAiCapable&&aiLocal?'<p class="thinking-ai-hint">ИИ-разбор ответов и генерация заданий появятся после добавления ключа в <a href="#settings">Настройках</a>.</p>':'');
+  const setup='<section class="panel training-setup thinking-setup" aria-label="Режимы мышления">'
+    +'<div class="thinking-setup-top"><div class="source-switch thinking-mode-switch" role="group" aria-label="Режим мышления">'+modeTabs+'</div>'
+    +'<div class="thinking-setup-controls"><label class="filter-select thinking-level-field">Уровень<select id="thinking-level">'+levelOpts+'</select></label>'
+    +'<button type="button" class="quietbtn thinking-new-btn" data-act="thinking-new" title="Собрать новую подборку">'+icon('refresh')+' Новая подборка</button></div></div>'
+    +'<div class="thinking-progress-row"><span class="meta">Пройдено в режиме: <strong>'+doneInPool+' / '+modePool.length+'</strong></span>'
+    +(s.items.length?'<span class="meta">Подборка: '+Math.min(s.pos+1,s.items.length)+' / '+s.items.length+'</span>':'')+'</div>'
+    +aiGenBar
+    +(thinkingGenStatus?'<p class="thinking-gen-status" role="status">'+escapeText(thinkingGenStatus)+'</p>':'')+'</section>';
+  const card=s.items[s.pos];
+  let body='';
+  if(card){
+    body=mode==='en2en'?thinkingEn2EnCard(s,card):mode==='situation'?thinkingSituationCard(s,card):thinkingFrameCard(s,card);
+  }else if(!s.items.length){
+    body='<section class="panel finish"><h3>Для этого фильтра пока нет карточек</h3><p class="meta">Попробуй выбрать «Все уровни» или сгенерировать задания с ИИ.</p>'
+      +'<div class="finish-actions"><button type="button" class="primary" data-act="thinking-level-all">Все уровни</button></div></section>';
+  }else{
+    const completed=s.items.filter(item=>mode==='en2en'?s.answers[item.id]===0:(s.revealed[item.id]||s.evaluations[item.id])).length;
+    body='<section class="panel finish"><span class="tile">'+icon('check')+'</span><h3>Подборка пройдена</h3>'
+      +'<p>'+(mode==='en2en'?'Верных ответов':'Разобрано заданий')+' — '+completed+' из '+s.items.length+'.</p>'
+      +'<div class="finish-actions"><button type="button" class="primary" data-act="thinking-new">Новая подборка</button>'
+      +(aiReady?'<button type="button" class="quietbtn" data-act="thinking-generate-more"'+(thinkingGenPending?' disabled':'')+'>'+icon('spark')+' Сгенерировать ещё с ИИ</button>':'')
+      +'</div></section>';
+  }
+  const shortcutHint=card&&mode==='en2en'?'<p class="shortcuts-bar" lang="en">'+(state.thinkingEnFormat==='typed'?'Keys: Enter check / next · R listen':'Keys: 1–4 pick · Enter next · R listen')+'</p>':'';
+  return head('Мышление',dailyGoal())+setup+'<div class="grid">'+body+shortcutHint+'</div>';
+}
+async function thinkingEvaluate(){
+  if(!thinkingCanUseAI()||thinkingEvalPending)return;
+  const s=thinkingSession(),card=s.items[s.pos];
+  if(!card||!['situation','frame'].includes(s.mode))return;
+  const textarea=view.querySelector('#thinking-answer');
+  const answer=(textarea?textarea.value:(s.responses[card.id]??'')).trim();
+  s.responses[card.id]=textarea?textarea.value:(s.responses[card.id]??'');
+  if(!answer){
+    note('Напиши свой ответ на английском перед разбором.');
+    textarea?.focus();
+    return;
+  }
+  if(answer.length>500){note('Ответ не должен превышать 500 символов.');return}
+  if(/[<>&]/.test(answer)){note('Убери символы <, > и & из ответа.');return}
+  thinkingEvalPending=true;
+  delete s.evalErrors[card.id];
+  render();
+  const payload=s.mode==='situation'
+    ?{mode:'situation',level:card.level,prompt:card.prompt,goal:card.goal,chunks:card.chunks,models:card.models,answer}
+    :{mode:'frame',level:card.level,prompt:card.task||card.source,source:card.source,frame:card.frame,models:card.models,answer};
+  try{
+    const res=await fetch('/api/thinking/evaluate',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(withCustomAI(payload))
+    });
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error||'Не удалось получить разбор от ИИ.');
+    s.evaluations[card.id]=data;
+    markThinkingDone(card.id,data.score);
+    recordThinkingActivity(s,card.id);
+    writeState();
+  }catch(err){
+    s.evalErrors[card.id]=err instanceof SyntaxError||err instanceof TypeError?'Не удалось связаться с сервером. Попробуй ещё раз.':err.message;
+  }finally{
+    thinkingEvalPending=false;
+    void refreshQuota();
+    if(page()==='thinking')render();
+  }
+}
+async function thinkingGenerate(){
+  if(!thinkingCanUseAI()||thinkingGenPending)return;
+  const s=thinkingSession(),mode=s.mode;
+  const level=thinkingLevels.includes(state.thinkingLevel)?state.thinkingLevel:'B1';
+  const theme=thinkingAiTheme.trim().slice(0,200);
+  if(theme&&/[<>&]/.test(theme)){note('Тема не должна содержать символы <, > и &.');return}
+  const history=s.items.map(item=>String(mode==='frame'?item.source:(item.word||item.prompt||'')).slice(0,260)).filter(Boolean).slice(-20);
+  thinkingGenPending=true;
+  thinkingGenStatus='Генерируем 3 новых задания…';
+  render();
+  try{
+    const res=await fetch('/api/thinking/generate',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(withCustomAI({mode,level,...(theme?{theme}:{}),count:3,history}))
+    });
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error||'Не удалось сгенерировать задания.');
+    if(!Array.isArray(data.items)||!data.items.length)throw Error('Сервер вернул пустой список заданий.');
+    const added=data.items.map(item=>{
+      const rawId=typeof item.id==='string'&&item.id&&!thinkingItemsById.has(item.id)?item.id:'ai-th-'+crypto.randomUUID();
+      const card={...item,id:rawId,level:item.level||level,isAi:true};
+      thinkingItemsById.set(card.id,card);
+      if(mode==='en2en')s.layouts[card.id]=shuffle([0,1,2,3]);
+      return card;
+    });
+    const wasFinished=s.pos>=s.items.length;
+    const startIdx=s.items.length;
+    s.items.push(...added);
+    if(wasFinished)s.pos=startIdx;
+    const quotaNote=Number.isInteger(data.quotaCharged)&&data.quotaCharged>0?' Списано из лимита: '+data.quotaCharged+'.':'';
+    thinkingGenStatus='Добавлено '+added.length+' заданий от ИИ.'+quotaNote;
+    note('Добавлено '+added.length+' заданий от ИИ.');
+  }catch(err){
+    thinkingGenStatus=err instanceof SyntaxError||err instanceof TypeError?'Не удалось связаться с сервером. Попробуй ещё раз.':err.message;
+  }finally{
+    thinkingGenPending=false;
+    void refreshQuota();
+    if(page()==='thinking')render();
+  }
+}
+function thinkingAnswerEn(val,response,assessment){
+  const s=thinkingSession(),card=s.items[s.pos];
+  if(!card||s.mode!=='en2en'||s.answers[card.id]!==undefined)return;
+  s.answers[card.id]=val;
+  if(response!==undefined)s.responses[card.id]=response;
+  if(assessment)s.assessments[card.id]=assessment;
+  if(val===0){
+    markThinkingDone(card.id,5);
+    recordThinkingActivity(s,card.id);
+  }else if(val!==-1){
+    recordThinkingActivity(s,card.id);
+  }
+  writeState();
+  render();
+  if(phoneLayout.matches)view.querySelector('[data-act="thinking-next"]')?.scrollIntoView({block:'nearest'});
 }
 let lastTraining;
 function render(){
@@ -924,7 +1299,7 @@ function render(){
     if(!aiSettings&&!settingsLoading&&!settingsMessage)void loadSettings();
     return;
   }
-  view.innerHTML=p==='grammar'?grammar():p==='stats'?statistics():dictionary();
+  view.innerHTML=p==='grammar'?grammar():p==='thinking'?thinkingPage():p==='stats'?statistics():dictionary();
   updateGenerationStatus();
   const search=document.getElementById('search');
   if(search)search.value=q;
@@ -1161,7 +1536,60 @@ async function generate(kind,auto=false){
     }
   }
 }
-function action(a,val){if(a==='sound'){if(page()==='practice'&&practiceMode()==='gap'){const ex=currentGap(session());if(ex)speak({sentence:ex.sentence.replace('___',ex.answers[0])});return}const w=bank.get(val);speak(page()==='practice'&&practiceMode()==='flash'?{sentence:w.word}:page()==='practice'?currentContext(w,session()):w.contexts?.[0]??w);return}
+function action(a,val,el){if(a==='speak-text'){const text=el?.dataset.speak||val;if(text)speak({sentence:text});return}
+if(a==='thinking-mode'&&thinkingModes.has(val)){state.thinkingMode=val;thinkingGenStatus='';writeState();render();return}
+if(a==='thinking-level-all'){state.thinkingLevel=allLevels;thinkingGenStatus='';writeState();render();return}
+if(a==='thinking-en-format'&&['choice','typed'].includes(val)){state.thinkingEnFormat=val;writeState();render();return}
+if(a==='thinking-en-answer'){thinkingAnswerEn(Number(val));return}
+if(a==='thinking-chunks'){const s=thinkingSession(),card=s.items[s.pos];if(card){s.chunksOpen[card.id]=!s.chunksOpen[card.id];render()}return}
+if(a==='thinking-source-ru'){const s=thinkingSession(),card=s.items[s.pos];if(card){s.sourceRuOpen[card.id]=!s.sourceRuOpen[card.id];render()}return}
+if(a==='thinking-insert-chunk'){
+  const ta=view.querySelector('#thinking-answer');
+  const s=thinkingSession(),card=s.items[s.pos];
+  if(!ta||!card||!val)return;
+  const start=ta.selectionStart??ta.value.length,end=ta.selectionEnd??ta.value.length;
+  const before=ta.value.slice(0,start),after=ta.value.slice(end);
+  const needBefore=before.length>0&&!/[\s([{"']$/.test(before);
+  const needAfter=after.length>0&&!/^[\s.,!?;:)\]}"']/.test(after);
+  const insert=(needBefore?' ':'')+val+(needAfter?' ':'');
+  const nextVal=(before+insert+after).slice(0,500);
+  ta.value=nextVal;
+  s.responses[card.id]=nextVal;
+  const cursor=Math.min(nextVal.length,before.length+insert.length);
+  ta.focus();ta.setSelectionRange(cursor,cursor);
+  const counter=document.getElementById('thinking-char-count');
+  if(counter)counter.textContent=nextVal.length+' / 500';
+  return;
+}
+if(a==='thinking-reveal'){
+  const s=thinkingSession(),card=s.items[s.pos];
+  if(!card)return;
+  s.revealed[card.id]=!s.revealed[card.id];
+  if(s.revealed[card.id]){markThinkingDone(card.id);recordThinkingActivity(s,card.id);writeState()}
+  render();return;
+}
+if(a==='thinking-evaluate'){void thinkingEvaluate();return}
+if(a==='thinking-generate-more'){void thinkingGenerate();return}
+if(a==='thinking-skip'){
+  const s=thinkingSession(),card=s.items[s.pos];
+  if(!card)return;
+  if(s.mode==='en2en'&&s.answers[card.id]===undefined){thinkingAnswerEn(-1);return}
+  s.pos++;render();return;
+}
+if(a==='thinking-next'){
+  const s=thinkingSession();
+  if(s.pos<s.items.length)s.pos++;
+  render();
+  if(!phoneLayout.matches)view.querySelector('#thinking-en-form input, #thinking-answer')?.focus({preventScroll:true});
+  return;
+}
+if(a==='thinking-new'){
+  const key=state.thinkingMode+':'+state.thinkingLevel;
+  thinkingSessions.set(key,buildThinkingSession(state.thinkingMode,state.thinkingLevel));
+  thinkingGenStatus='';
+  render();return;
+}
+if(a==='sound'){if(page()==='practice'&&practiceMode()==='gap'){const ex=currentGap(session());if(ex)speak({sentence:ex.sentence.replace('___',ex.answers[0])});return}const w=bank.get(val);speak(page()==='practice'&&practiceMode()==='flash'?{sentence:w.word}:page()==='practice'?currentContext(w,session()):w.contexts?.[0]??w);return}
 if(a==='report'){openCardReport();return}
 if(a==='generation-dismiss'){generationResult=undefined;updateGenerationStatus();return}
 if(a==='generation-accept'){
@@ -1415,8 +1843,10 @@ if(a==='next'&&phoneLayout.matches){
   const card=view.querySelector('.exercise, .finish');
   if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start'});
 }}
-view.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)action(b.dataset.act,b.dataset.val)});
+view.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)action(b.dataset.act,b.dataset.val,b)});
 view.addEventListener('input',e=>{if(e.target.id==='search'){q=e.target.value;document.getElementById('entries').innerHTML=entries()}
+  if(e.target.id==='thinking-answer'){const s=thinkingSession(),card=s.items[s.pos];if(card)s.responses[card.id]=e.target.value;const c=document.getElementById('thinking-char-count');if(c)c.textContent=e.target.value.length+' / 500'}
+  if(e.target.id==='thinking-ai-theme'){thinkingAiTheme=e.target.value.slice(0,200)}
   if(['translation-answer-form','listen-answer-form'].includes(e.target.form?.id))session().draft=e.target.value;
   if(e.target.id==='ai-count')aiCount=e.target.value===''?NaN:Number(e.target.value);
   if(e.target.id==='ai-theme'||e.target.id==='ai-theme-empty'){
@@ -1448,6 +1878,7 @@ view.addEventListener('change',e=>{
     if(!state.activeAiDeck&&!state.review){const current=session();if(!Object.keys(current.answers).length)state.sessions[workoutKey()]=newWorkout();else note('Количество применится к следующей подборке.')}
     writeState();render();view.querySelector('#gap-count')?.focus({preventScroll:true});return;
   }
+  if(id==='thinking-level'&&thinkingLevelLabels.has(value)){state.thinkingLevel=value;thinkingGenStatus='';writeState();render();view.querySelector('#thinking-level')?.focus({preventScroll:true});return}
   if(id==='practice-level'&&levelLabels.has(value))return action('level',value);
   if(id==='practice-part'&&partLabels.has(value))return action('part',value);
   if(id==='grammar-page-topic'&&topicsById.has(value))location.hash='grammar/'+value;
@@ -1467,7 +1898,12 @@ view.addEventListener('change',e=>{
       if(!confirm('Заменить текущий прогресс данными из файла?'))return;
       const next=Object.assign({level:'A2',part:allParts,mode:'en-ru',answerFormat:'choice',gapTopic:mixedTopics,saved:[],sessions:{},records:{},days:{},review:null,
         aiCards:[],aiDeckIds:[],activeAiDeck:false,gapCount:6,infinite:false,sentenceStyle:'standard',aiTheme:'',dailyReview:null,
-        dailyGoal:10,speechRate:0.9,customAliases:{}},parsed);
+        dailyGoal:10,speechRate:0.9,customAliases:{},thinkingDone:{},thinkingMode:'en2en',thinkingLevel:allLevels,thinkingEnFormat:'choice'},parsed);
+      if(Array.isArray(next.thinkingDone))next.thinkingDone=Object.fromEntries(next.thinkingDone.filter(v=>typeof v==='string'&&v).map(id=>[id,1]));
+      else if(!next.thinkingDone||typeof next.thinkingDone!=='object')next.thinkingDone={};
+      if(!['en2en','situation','frame'].includes(next.thinkingMode))next.thinkingMode='en2en';
+      if(![allLevels,'A2','B1','B2','C1'].includes(next.thinkingLevel))next.thinkingLevel=allLevels;
+      if(!['choice','typed'].includes(next.thinkingEnFormat))next.thinkingEnFormat='choice';
       if(!levelLabels.has(next.level))next.level='A2';
       if(!partLabels.has(next.part))next.part=allParts;
       if(!modeLabels.has(next.mode))next.mode='en-ru';
@@ -1487,6 +1923,7 @@ view.addEventListener('change',e=>{
       }
       for(const card of next.aiCards){if(card?.id)bank.set(card.id,card)}
       state=next;
+      thinkingSessions.clear();
       writeState();render();note('Прогресс восстановлен.');
     }).catch(()=>note('Не удалось прочитать файл резервной копии.')).finally(()=>{e.target.value=''});
   }
@@ -1566,6 +2003,26 @@ function assessTranslation(card,response,reverse){
   return typo.length===1?{kind:'typo',expected:typo[0][1]}:{kind:'wrong'};
 }
 view.addEventListener('submit',e=>{
+  if(e.target.id==='thinking-ai-gen-form'){
+    e.preventDefault();
+    void thinkingGenerate();
+    return;
+  }
+  if(e.target.id==='thinking-en-form'){
+    e.preventDefault();
+    const input=e.target.elements.answer;
+    const response=input.value.trim();
+    const normalized=normalizeAnswer(response);
+    if(!normalized){input.focus();return}
+    const s=thinkingSession(),card=s.items[s.pos];
+    if(!card||s.mode!=='en2en')return;
+    const expected=normalizeAnswer(card.word);
+    if(normalized===expected){thinkingAnswerEn(0,response);view.querySelector('[data-act="thinking-next"]')?.focus({preventScroll:true});return}
+    if(isMinorTypo(normalized,expected)){thinkingAnswerEn(0,response,{kind:'typo',expected:card.word});view.querySelector('[data-act="thinking-next"]')?.focus({preventScroll:true});return}
+    thinkingAnswerEn(1,response);
+    view.querySelector('[data-act="thinking-next"]')?.focus({preventScroll:true});
+    return;
+  }
   if(e.target.id==='ai-theme-empty-form'){
     e.preventDefault();
     void generate(state.mode==='gap'?'gap':'deck');
@@ -1622,7 +2079,27 @@ window.addEventListener('hashchange',e=>{
   if(page()==='grammar'||e.oldURL?.split('#')[1]?.startsWith('grammar'))window.scrollTo(0,0);
 });
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||page()!=='practice'||e.target.matches?.('input,textarea,select'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&page()==='thinking'&&e.target?.id==='thinking-answer'){
+    e.preventDefault();
+    if(thinkingCanUseAI())void thinkingEvaluate();else action('thinking-reveal');
+    return;
+  }
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.matches?.('input,textarea,select'))return;
+  if(page()==='thinking'){
+    const s=thinkingSession(),card=s.items[s.pos];
+    if(!card||s.mode!=='en2en')return;
+    const answered=s.answers[card.id]!==undefined;
+    if(!answered&&state.thinkingEnFormat==='choice'&&/^[1-4]$/.test(e.key)){
+      e.preventDefault();
+      thinkingAnswerEn((s.layouts[card.id]??[0,1,2,3])[Number(e.key)-1]);
+    }else if(answered&&e.key==='Enter'&&!e.target.closest?.('button,a')){
+      e.preventDefault();action('thinking-next');
+    }else if(answered&&e.code==='KeyR'){
+      e.preventDefault();speak({sentence:String(card.clue||'').replace('___',card.word)});
+    }
+    return;
+  }
+  if(page()!=='practice')return;
   const s=session(),id=s.ids[s.pos];
   if(!id)return;
   const mode=practiceMode();

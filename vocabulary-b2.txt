@@ -70,4 +70,45 @@ a|Your answer=ответ is [accurate=точен]. It matches=совпадает
 a|The version=версия is [obsolete=устарела]. It was replaced=заменили years=годы ago=назад.|Версия устарела. Её заменили много лет назад.
 a|They are [eligible=имеют право] for the discount=на скидку because they are students=студенты.|Они имеют право на скидку, потому что они студенты.
 a|The company=компания is [liable=несёт ответственность] for any damage=ущерб caused=причинённый by its staff=сотрудниками.|Компания несёт ответственность за любой ущерб, причинённый её сотрудниками.
-
+v|Small=небольшие studios=студии must [adapt=приспосабливаться] quickly=быстро when client=клиентские needs=запросы shift=меняются.|Небольшие студии должны быстро адаптироваться, когда меняются запросы клиентов.
+v|Do not [assume=предполагай] that everyone=все knows=знает the background=контекст of the case=дела.|Не предполагай, что все знают предысторию этого дела.
+v|Clear=понятные guides=руководства can [boost=повысить] user=пользовательскую retention=удерживаемость right=сразу after signup=регистрации.|Понятные руководства способны повысить удержание пользователей сразу после регистрации.
+v|Short=короткие charts=графики often=часто [convey=передают] trends=тенденции better=лучше than long=длинные tables=таблицы.|Короткие графики часто передают тенденции лучше, чем длинные таблицы.
+v|Good=хорошие editors=редакторы [distinguish=отличают] solid=надёжные facts=факты from rough=примерных guesses=догадок.|Хорошие редакторы отличают надёжные факты от приблизительных догадок.
+v|We need=нужно to [evaluate=оценить] each proposal=предложение against the same=единым criteria=критериям.|Нам нужно оценить каждое предложение по единым критериям.
+v|Both=обе sides=стороны met=встретились to [negotiate=договориться о] a fairer=более справедливых lease=аренды terms=условиях.|Обе стороны встретились, чтобы договориться о более справедливых условиях аренды.
+v|If the error=ошибка continues=продолжит to [persist=сохраняться], restart=перезапусти the local=локальный service=сервис.|Если ошибка сохраняется, перезапусти локальный сервис.
+v|The museum=музей works=работает to [preserve=сохранить] fragile=хрупкие maps=карты from the nineteenth=девятнадцатого century=века.|Музей старается сохранить хрупкие карты девятнадцатого века.
+v|A single=один faulty=неисправный sensor=датчик can [trigger=вызвать] the building=здания alarm=тревогу.|Один неисправный датчик может вызвать срабатывание сигнализации в здании.
+n|Cycling=езда на велосипеде is a practical=практичная [alternative=альтернатива] to driving=вождению in heavy=плотном traffic=потоке.|Велосипед — практичная альтернатива машине в плотном потоке.
+n|Our budget=бюджетный plan=план relied=опирался on the [assumption=предположение] that costs=расходы would stay=останутся flat=ровными.|Наш бюджетный план строился на предположении, что расходы не вырастут.
+n|The hall=зал reached=достиг full=полной [capacity=вместимости] twenty=двадцать minutes=минут before the lecture=лекции.|Зал заполнился полностью за двадцать минут до начала лекции.
+n|Reliability=надёжность was the main=главным [criterion=критерием] when selecting=выборе a supplier=поставщика.|Надёжность была главным критерием при выборе поставщика.
+n|We submitted=сдали the design=макет two days=дня ahead=раньше of the [deadline=крайнего срока].|Мы сдали макет за два дня до крайнего срока.
+n|Automating=автоматизация invoices=счетов improved=повысила team=команды [efficiency=эффективность] across every department=отделе.|Автоматизация счетов повысила эффективность команды во всех отделах.
+n|User=пользовательские interviews=интервью gave=дали us valuable=ценное [insight=понимание] into daily=повседневных habits=привычек.|Интервью с пользователями дали нам ценное понимание повседневных привычек.
+n|Poor=плохое lighting=освещение became=стало a serious=серьёзным [obstacle=препятствием] during evening=вечерних repairs=ремонтных работ.|Плохое освещение стало серьёзным препятствием во время вечернего ремонта.
+n|Living=жизнь abroad=за границей gave=дала her a fresh=свежий [perspective=взгляд] on local=местные customs=обычаи.|Жизнь за границей подарила ей свежий взгляд на местные обычаи.
+n|Temperatures=температуры crossed=превысили the safety=безопасности [threshold=порог] around midday=полудня.|Около полудня температура превысила порог безопасности.
+a|Make=убедись sure=наверняка the studio=студия has [adequate=достаточное] ventilation=вентиляцию before painting=покраской.|Убедись, что в студии достаточная вентиляция, прежде чем начинать покраску.
+a|Investors=инвесторы stayed=оставались [cautious=осторожными] until the quarterly=квартальные figures=показатели appeared=появились.|Инвесторы сохраняли осторожность до публикации квартальных показателей.
+a|She wrote=написала a [comprehensive=исчерпывающий] guide=справочник covering=охватывающий every billing=оплаты rule=правило.|Она написала исчерпывающий справочник по всем правилам оплаты.
+a|The parking=парковки reform=реформа proved=оказалась [controversial=спорной] among=среди shop=магазинов owners=владельцев.|Реформа парковки вызвала споры среди владельцев магазинов.
+a|The two dialects=диалекта have [distinct=отчётливые] accents=акценты despite sharing=общей most=большинства vocabulary=лексики.|У этих двух диалектов отчётливые акценты, хотя большая часть лексики общая.
+a|A heat=тепловой pump=насос is far=гораздо more [efficient=эффективен] than an older=старый boiler=котёл.|Тепловой насос гораздо эффективнее старого котла.
+a|The grant=грант covered=покрыл a [substantial=значительную] share=долю of the laboratory=лабораторных costs=расходов.|Грант покрыл значительную часть лабораторных расходов.
+a|The charity=фонд keeps=держит its spending=расходы [transparent=прозрачными] by publishing=публикуя annual=годовые audits=отчёты.|Фонд делает свои расходы прозрачными, публикуя ежегодные отчёты.
+d|The office=офис is closed=закрыт, so they [apparently=по-видимому] moved=перенесли the briefing=брифинг online=онлайн.|Офис закрыт, так что, по-видимому, брифинг перенесли в онлайн.
+d|The bridge=мост closed=закрыли for repairs=ремонт, and traffic=движение [consequently=вследствие этого] doubled=удвоилось nearby=поблизости.|Мост закрыли на ремонт, и вследствие этого трафик рядом удвоился.
+d|Energy=энергии bills=счета fell=снизились [considerably=значительно] after insulating=утепления the attic=чердака.|Счета за энергию значительно снизились после утепления чердака.
+d|He [deliberately=намеренно] kept=сделал the slides=слайды brief=краткими to leave=оставить time=время for questions=вопросов.|Он намеренно сделал слайды краткими, чтобы оставить время на вопросы.
+d|With steady=регулярной practice=практикой, complex=сложные rhythms=ритмы [eventually=в конце концов] feel=ощущаются natural=естественными.|При регулярной практике сложные ритмы со временем ощущаются естественно.
+d|Confidence=уверенность grows=растёт [gradually=постепенно] as you speak=говоришь with real=реальными partners=собеседниками.|Уверенность растёт постепенно по мере общения с живыми собеседниками.
+d|The lights=свет are off=выключен, so she has [presumably=предположительно] left=ушла for the station=вокзал.|Свет выключен, так что она, предположительно, уже ушла на вокзал.
+d|Good=хорошая strategy=стратегия [ultimately=в конечном счёте] rests=опирается on clear=ясных priorities=приоритетах.|Хорошая стратегия в конечном счёте опирается на ясные приоритеты.
+p|Better=лучшие bike=велосипедные lanes=дорожки can [bring about=вызвать] a lasting=устойчивый drop=спад in noise=шума.|Удобные велодорожки способны привести к устойчивому снижению шума.
+p|Engineers=инженеры will [carry out=провести] safety=безопасности checks=проверки before reopening=открытием the tunnel=тоннеля.|Инженеры проведут проверки безопасности перед открытием тоннеля.
+p|We need=нужно to [come up with=придумать] a cleaner=более чистый way=способ to store=хранить backups=резервные копии.|Нам нужно придумать более аккуратный способ хранения резервных копий.
+p|The deal=сделка might [fall through=сорваться] if the warehouse=склада inspection=проверка fails=провалится.|Сделка может сорваться, если проверка склада провалится.
+p|The city=город plans=планирует to [phase out=постепенно вывести из эксплуатации] diesel=дизельные buses=автобусы over five=пять years=лет.|Город планирует постепенно вывести дизельные автобусы за пять лет.
+p|A senior=старший architect=архитектор will [take over=возьмёт на себя] the review=проверку next=в следующем month=месяце.|В следующем месяце проверку возьмёт на себя старший архитектор.

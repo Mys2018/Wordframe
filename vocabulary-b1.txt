@@ -70,4 +70,47 @@ a|The team=команда stayed=оставалась [calm=спокойной] 
 a|She was [curious=ей было любопытно] about what was inside the box=коробки.|Ей было любопытно, что лежит в коробке.
 a|The area=район is [remote=отдалённый]. The nearest=ближайший town=город is hours=несколько часов away=пути.|Район отдалённый. До ближайшего города несколько часов пути.
 a|My bus=автобус is usually=обычно late=опаздывает, so I was [surprised=удивлён] when it arrived=приехал on time=вовремя.|Мой автобус обычно опаздывает, поэтому я удивился, когда он приехал вовремя.
-
+v|Does this silver=серебряный key=ключ [belong=принадлежит] to anyone=кому-то in the office=офисе?|Этот серебряный ключ принадлежит кому-то из офиса?
+v|We went=пошли out=в кафе to [celebrate=отпраздновать] her promotion=повышение after work=работы.|После работы мы пошли отпраздновать её повышение.
+v|The courier=курьер will [deliver=доставит] the parcel=посылку before noon=полудня.|Курьер доставит посылку до полудня.
+v|Our hiking=походные plans=планы [depend=зависят] on the mountain=горной weather=погоды.|Наши планы на поход зависят от погоды в горах.
+v|Good=хорошие coaches=тренеры [encourage=подбадривают] beginners=новичков when progress=прогресс feels=кажется slow=медленным.|Хорошие тренеры поддерживают новичков, когда прогресс кажется медленным.
+v|I cannot [imagine=представить] living=жизнь without a quiet=тихого park=парка nearby=поблизости.|Не могу представить жизнь без тихого парка поблизости.
+v|It is hard=трудно to [predict=предсказать] how many=сколько people=людей will attend=придут.|Трудно предсказать, сколько человек придёт.
+v|Her family=семья decided=решила to [support=поддержать] her plan=план to open=открыть a studio=студию.|Семья решила поддержать её план открыть студию.
+n|A calm=спокойный [attitude=настрой] helps=помогает solve=решить tense=напряжённые arguments=споры.|Спокойный настрой помогает улаживать напряжённые споры.
+n|We stayed=уложились within our monthly=месячного [budget=бюджета] by cooking=готовя at home=дома.|Мы уложились в месячный бюджет благодаря готовке дома.
+n|Reading=чтение before sleep=сном is a healthy=полезная [habit=привычка].|Чтение перед сном — полезная привычка.
+n|That song=песня brings=возвращает back=обратно a vivid=яркое [memory=воспоминание] of summer=лета.|Эта песня вызывает яркое воспоминание о лете.
+n|I value=ценю your honest=честное [opinion=мнение] about this draft=черновике.|Я ценю твоё честное мнение об этом черновике.
+n|The nurse=медсестра checked=проверила each [patient=пациента] before breakfast=завтраком.|Медсестра осмотрела каждого пациента перед завтраком.
+n|Let=давай us=мы check=проверим the [schedule=расписание] before booking=бронированием a meeting=встречи room=комнаты.|Давай сверимся с расписанием, прежде чем бронировать переговорку.
+n|After an hour=час of discussion=обсуждения, we found=нашли a simple=простое [solution=решение].|После часа обсуждения мы нашли простое решение.
+a|She remained=оставалась [cheerful=бодрой] even after a long=долгого flight=перелёта.|Она оставалась бодрой даже после долгого перелёта.
+a|He felt=чувствовал себя more [confident=уверенным] after practising=отработки his speech=речи twice=дважды.|Он почувствовал себя увереннее после того, как дважды отрепетировал речь.
+a|The apartment=квартира is in a [convenient=удобном] spot=месте near the metro=метро.|Квартира расположена в удобном месте рядом с метро.
+a|It was very [generous=щедро] of them to share=поделиться their notes=конспектами.|С их стороны было очень щедро поделиться конспектами.
+a|Thank=спасибо you for giving=дал me an [honest=честный] review=отзыв of my work=работы.|Спасибо за честный отзыв о моей работе.
+a|He gets [nervous=нервничает] right=прямо before stepping=выходом onto=на a stage=сцену.|Он начинает нервничать прямо перед выходом на сцену.
+a|The courtyard=двор stays=остаётся [peaceful=спокойным] even on busy=оживлённые afternoons=дни.|Двор остаётся спокойным даже в оживлённые дни.
+a|The repair=ремонта cost=цена seemed=показалась [reasonable=разумной] for the amount=объём of work=работы.|Цена ремонта показалась разумной для такого объёма работы.
+d|The café=кафе looks=выглядит tiny=крошечным, but it is [actually=на самом деле] quite=довольно roomy=просторное inside.|Кафе кажется крошечным, но на самом деле внутри довольно просторно.
+d|We [barely=едва] caught=успели на the ferry=паром before the gate=выход closed=закрылся.|Мы едва успели на паром до закрытия посадки.
+d|She stopped=заглянула by=мимоходом [briefly=ненадолго] to drop=передать off=часть фразового глагола the keys=ключи.|Она заглянула ненадолго, чтобы передать ключи.
+d|The fog=туман was so thick=густым that we could [hardly=с трудом] see=видеть the path=тропу.|Туман был таким густым, что мы с трудом различали тропу.
+d|The workshop=мастерская is [mainly=в основном] for people=людей learning=изучающих woodworking=столярное дело.|Мастерская предназначена в основном для тех, кто учится столярному делу.
+d|We have [nearly=почти] finished=закончили painting=покраску the hallway=коридора.|Мы почти закончили красить коридор.
+d|He [rarely=редко] misses=пропускает his morning=утреннюю run=пробежку, even in winter=зимой.|Он редко пропускает утреннюю пробежку даже зимой.
+d|The wind=ветер [suddenly=внезапно] grew=стал stronger=сильнее and blew=сдул the papers=бумаги off=с the bench=скамейки.|Ветер внезапно усилился и сдул бумаги со скамейки.
+p|I [come across=наталкиваюсь на] useful=полезные idioms=идиомы whenever=всякий раз когда I read=читаю interviews=интервью.|Я натыкаюсь на полезные идиомы всякий раз, когда читаю интервью.
+p|He wants=хочет to [cut down=сократить] on sugar=сахар and eat=есть more fruit=фруктов.|Он хочет сократить потребление сахара и есть больше фруктов.
+p|Feel=чувствуй free=свободно to [drop by=заглянуть] my desk=столу if you have questions=вопросы.|Заглядывай ко мне, если появятся вопросы.
+p|We planned=планировали to walk=прогуляться, but we might [end up=в итоге] taking=поехать на a taxi=такси in this rain=дождь.|Мы планировали пройтись пешком, но в такой дождь, возможно, всё же поедем на такси.
+p|Call=позвони the station=станцию to [find out=выяснить] when the last=последний train=поезд departs=отправляется.|Позвони на вокзал, чтобы выяснить, когда отправляется последний поезд.
+p|My flatmates=соседи по квартире [get along=ладят] very well=хорошо despite different=разные schedules=графики.|Мои соседи по квартире отлично ладят, несмотря на разные графики.
+p|Children=дети [grow up=вырастают] much=гораздо faster=быстрее than parents=родители expect=ожидают.|Дети вырастают гораздо быстрее, чем ожидают родители.
+p|Please [hold on=подожди] for a second=секунду while I check=проверю the list=список.|Пожалуйста, подожди секунду, пока я проверю список.
+p|It is hard=трудно to [keep up=поспевать] with her pace=темпом on steep=крутых trails=тропах.|На крутых тропах трудно поспевать за её темпом.
+p|We really=очень [look forward to=ждём с нетерпением] seeing=встречи с our friends=друзьями in June=июне.|Мы с нетерпением ждём встречи с друзьями в июне.
+p|We need=нужно to [sort out=упорядочить] the travel=дорожные receipts=чеки before Friday=пятницы.|Нам нужно упорядочить дорожные чеки до пятницы.
+p|She had to [turn down=отклонить] the offer=предложение because of the long=долгой commute=дороги на работу.|Ей пришлось отклонить предложение из-за долгой дороги на работу.

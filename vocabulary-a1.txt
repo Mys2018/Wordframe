@@ -1,0 +1,48 @@
+v|I [cook=готовлю] pasta=пасту for dinner=ужина every Friday=пятницу.|Я готовлю пасту на ужин каждую пятницу.
+v|I [sleep=сплю] for eight=восемь hours=часов every night=ночь.|Я сплю по восемь часов каждую ночь.
+v|We [drink=пьём] warm=тёплый tea=чай in the morning=утром.|Мы пьём тёплый чай по утрам.
+v|She can [speak=говорить] English=по-английски and French=по-французски well=хорошо.|Она хорошо говорит по-английски и по-французски.
+v|Please [write=напиши] your name=имя at the top=верху of the page=страницы.|Пожалуйста, напиши своё имя вверху страницы.
+v|I [listen=слушаю] to music=музыку on the way=по пути to work=работу.|Я слушаю музыку по дороге на работу.
+v|Can you [help=помочь] me carry=донести these bags=сумки?|Можешь помочь мне донести эти сумки?
+v|My father=отец can [drive=водить] a car=машину very well=хорошо.|Мой отец очень хорошо водит машину.
+v|Children=дети like=любят to [swim=плавать] in the sea=море in summer=летом.|Дети любят плавать в море летом.
+v|They [work=работают] in a small=маленьком office=офисе near the park=парка.|Они работают в маленьком офисе рядом с парком.
+v|We [play=играем] chess=шахматы after lunch=обеда on Sundays=воскресеньям.|По воскресеньям после обеда мы играем в шахматы.
+v|People=люди [smile=улыбаются] when they see=видят a friendly=дружелюбную dog=собаку.|Люди улыбаются, когда видят дружелюбную собаку.
+n|I buy=покупаю fresh=свежий [bread=хлеб] from the shop=магазина every morning=утро.|Каждое утро я покупаю свежий хлеб в магазине.
+n|Please pull=пододвинь a [chair=стул] up=ближе to the desk=столу.|Пожалуйста, пододвинь стул к письменному столу.
+n|Put=положи the plates=тарелки on the [table=стол] before dinner=ужином.|Поставь тарелки на стол перед ужином.
+n|She ate=съела a red=красное [apple=яблоко] during the break=перерыва.|Во время перерыва она съела красное яблоко.
+n|Open=открой the [window=окно] to let=впустить fresh=свежий air=воздух in=внутрь.|Открой окно, чтобы впустить свежий воздух.
+n|Our house=дом is on a quiet=тихой [street=улице] near the river=реки.|Наш дом находится на тихой улице рядом с рекой.
+n|My best=лучший [friend=друг] lives=живёт in the next=соседнем town=городе.|Мой лучший друг живёт в соседнем городе.
+n|You should see=посетить a [doctor=врача] if your throat=горло hurts=болит.|Тебе стоит показаться врачу, если болит горло.
+n|We grow=выращиваем flowers=цветы in the [garden=саду] behind our house=домом.|Мы выращиваем цветы в саду за нашим домом.
+n|He drinks=пьёт a cup=чашку of black=чёрного [coffee=кофе] before work=работой.|Он выпивает чашку чёрного кофе перед работой.
+n|Buy=купи a train=железнодорожный [ticket=билет] before you get=сядешь on the train=поезд.|Купи билет на поезд до того, как сядешь в вагон.
+n|The [weather=погода] is sunny=солнечная and mild=мягкая this week=неделе.|На этой неделе стоит солнечная и мягкая погода.
+a|She looks=выглядит very [happy=счастливой] with her new=новым bike=велосипедом.|Она выглядит очень счастливой со своим новым велосипедом.
+a|I feel=чувствую [tired=уставшим] after a long=долгого day=дня at work=работе.|Я чувствую себя уставшим после долгого рабочего дня.
+a|That tree=дерево is very [tall=высокое] and gives=даёт lots=много of shade=тени.|То дерево очень высокое и даёт много тени.
+a|We live=живём in a [small=небольшой] flat=квартире near the station=станции.|Мы живём в небольшой квартире рядом со станцией.
+a|This train=поезд is very [fast=быстрый] and reaches=доезжает до the coast=побережья in an hour=час.|Этот поезд очень быстрый и доезжает до побережья за час.
+a|The cake=торт is very [sweet=сладкий] because of the honey=мёда.|Торт очень сладкий из-за мёда.
+a|The morning=утреннее sun=солнце is [bright=яркое] through the curtains=шторы.|Утреннее солнце ярко светит сквозь шторы.
+a|This wool=шерстяной scarf=шарф feels=ощущается very [soft=мягким] and warm=тёплым.|Этот шерстяной шарф очень мягкий и тёплый.
+a|The walk=прогулка to the bus=автобусной stop=остановки is very [short=короткая].|Прогулка до автобусной остановки очень короткая.
+a|My [young=младший] brother=брат starts=начинает school=школу in September=сентябре.|Мой младший брат пойдёт в школу в сентябре.
+d|I [always=всегда] brush=чищу my teeth=зубы before bed=сном.|Я всегда чищу зубы перед сном.
+d|We [often=часто] visit=навещаем our grandparents=бабушку с дедушкой on weekends=выходных.|Мы часто навещаем бабушку и дедушку по выходным.
+d|He [never=никогда] drinks=пьёт soda=газировку in the evening=вечером.|Он никогда не пьёт газировку вечером.
+d|Please speak=говори [slowly=медленно] so I can understand=понять every word=слово.|Пожалуйста, говори медленно, чтобы я понял каждое слово.
+d|The bus=автобус will arrive=приедет [soon=скоро], so stay=оставайся near the stop=остановки.|Автобус скоро приедет, так что оставайся возле остановки.
+d|We have a team=командную meeting=встречу [today=сегодня] at four=четыре.|Сегодня в четыре у нас встреча команды.
+d|The children=дети are playing=играют [outside=на улице] in the snow=снегу.|Дети играют на улице в снегу.
+d|Let=давай us=мы eat=поедим dinner=ужин [together=вместе] at seven=семь.|Давай поужинаем вместе в семь.
+p|I [get up=встаю] at seven=семь every weekday=будний morning=утром.|Я встаю в семь утра каждый будний день.
+p|Please [sit down=садись] on the sofa=диван and rest=отдохни a little=немного.|Пожалуйста, садись на диван и немного отдохни.
+p|Students=ученики [stand up=встают] when the principal=директор enters=входит the room=комнату.|Ученики встают, когда директор входит в класс.
+p|The door=дверь is open=открыта, so please [come in=входи] and take=сними your coat=пальто off=часть фразового глагола.|Дверь открыта, так что заходи и снимай пальто.
+p|We rarely=редко [go out=выходим куда-то] for dinner=ужин during the work=рабочей week=недели.|В течение рабочей недели мы редко ходим ужинать вне дома.
+p|Please [turn off=выключи] the lights=свет before you leave=выходишь из the house=дома.|Пожалуйста, выключи свет перед выходом из дома.

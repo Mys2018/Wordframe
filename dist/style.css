@@ -946,3 +946,240 @@ html[data-theme=dark] .ai-theme-presets button[aria-pressed=true] {background:#b
 @media (max-width:680px) {
   .ai-theme-input-wrap input {font-size:16px}
 }
+
+/* Thinking studio (#thinking) & model speed badges (#settings) */
+@media (681px <= width <= 1060px) {
+  .navwrap {gap:16px}
+  header nav {gap:4px}
+  header nav a {padding-inline:10px;gap:6px}
+}
+.model-field {display:grid;gap:7px}
+.model-field-label {font-weight:600}
+.model-picker {display:grid;gap:7px}
+.ai-settings .model-option {
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border:1px solid var(--border);border-radius:10px;background:#f4f6f0;
+  font-weight:500;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease;
+}
+.ai-settings .model-option:hover {background:#edf2e4;border-color:rgba(37,40,32,.2)}
+.ai-settings .model-option:has(input:checked) {background:#eaf5d8;border-color:#98ba69}
+.ai-settings .model-option input {width:auto;margin:0;accent-color:#668b36;flex-shrink:0}
+.model-option-label {flex:1;min-width:0;font-weight:600}
+.model-speed-badge {
+  display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;
+  font-size:11px;font-weight:650;letter-spacing:.01em;white-space:nowrap;flex-shrink:0;
+}
+.speed-fast {background:#dcf3ba;color:#274515}
+.speed-balanced {background:#e4ece2;color:#44533d}
+.settings-result-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.thinking-setup {display:grid;gap:12px}
+.thinking-setup-top {display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 16px}
+.thinking-mode-switch {margin:0}
+.thinking-mode-tab {display:inline-flex;align-items:baseline;gap:6px}
+.thinking-mode-tab small {font:600 11px/1 Consolas,monospace;color:var(--muted)}
+.thinking-mode-tab[aria-pressed=true] small {color:#4a6633}
+.thinking-setup-controls {display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-left:auto}
+.thinking-level-field select {min-width:140px}
+.thinking-new-btn {min-height:44px;padding-inline:13px;font-weight:600}
+.thinking-progress-row {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:10px;border-top:1px solid var(--border);
+}
+.thinking-progress-row strong {color:var(--ink)}
+.thinking-ai-bar {
+  display:flex;flex-wrap:wrap;align-items:center;gap:9px;
+  padding-top:10px;border-top:1px solid var(--border);
+}
+.thinking-ai-bar-input {flex:1 1 220px;min-width:0}
+.thinking-ai-bar-input input {
+  width:100%;min-height:42px;padding:8px 12px;
+  border:1px solid rgba(37,40,32,.11);border-radius:8px;background:#f4f6f0;color:var(--ink);
+  font:400 14px/1.35 "Segoe UI",Arial,sans-serif;
+}
+.thinking-ai-bar-input input:hover {background:#edf1e6;border-color:rgba(37,40,32,.22)}
+.thinking-ai-bar-input input:focus-visible {outline:3px solid #77954f;outline-offset:2px}
+.thinking-ai-gen-btn {min-height:42px;padding-inline:14px;font-weight:600;white-space:nowrap}
+.thinking-ai-gen-btn svg,.thinking-eval-actions .primary svg {width:16px;height:16px}
+.thinking-ai-hint {margin:0;font-size:13px;color:var(--muted)}
+.thinking-ai-hint a {color:#395d21;text-decoration:underline;text-underline-offset:3px}
+.thinking-gen-status {margin:0;font-size:13px;color:#476234;font-weight:600}
+
+.thinking-tag {
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;
+  background:#e7ece0;color:#4a5840;font:600 12px/1.4 "Segoe UI",Arial,sans-serif;
+}
+.thinking-en-format {
+  display:flex;gap:3px;padding:3px;border-radius:8px;background:#e9ede2;
+}
+.thinking-en-format button {
+  border:0;border-radius:6px;padding:4px 10px;background:transparent;
+  color:#55604d;font-size:12px;font-weight:600;
+}
+.thinking-en-format button[aria-pressed=true] {
+  background:#fff;color:#28361f;box-shadow:0 1px 2px rgba(37,40,32,.08);
+}
+.thinking-eyebrow {
+  display:block;margin-bottom:5px;font:700 11px/1.2 Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.06em;color:#5e724a;
+}
+.thinking-en-prompt {display:grid;gap:6px}
+.thinking-definition {font-size:17px;line-height:1.5;color:#30382a;margin-bottom:10px}
+.thinking-clue {font-size:clamp(20px,2.1vw,27px);line-height:1.4;max-width:none}
+.thinking-completed-row {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.55);margin-top:4px;
+}
+.thinking-completed-row span {font-weight:600;line-height:1.4}
+
+.thinking-situation-box,.thinking-source-box {display:grid;gap:8px}
+.thinking-situation-text {font-size:clamp(17px,1.7vw,20px);font-weight:600;line-height:1.45;color:var(--ink)}
+.thinking-goal {font-size:14px;color:#47593a;line-height:1.45}
+.thinking-goal strong {color:#2e4120}
+
+.thinking-chunks-wrap {display:grid;gap:9px;margin:-4px 0 14px}
+.thinking-toggle-btn {justify-self:start}
+.thinking-chunks-list {display:flex;flex-wrap:wrap;gap:7px}
+.thinking-chunk-chip {
+  padding:6px 12px;border:1px solid #cdd8be;border-radius:99px;
+  background:#f4f8ee;color:#2c401d;font-size:14px;font-weight:600;
+  transition:background-color 140ms ease,border-color 140ms ease;
+}
+.thinking-chunk-chip:hover {background:#e3f1ce;border-color:#98ba69}
+
+.thinking-frame-banner {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:16px;padding:14px 18px;border-radius:12px;
+  background:#eaf4d9;border:1px solid #cce0ad;
+}
+.thinking-frame-main {display:grid;gap:3px;min-width:0}
+.thinking-frame-code {font-size:clamp(20px,2.2vw,26px);letter-spacing:-.5px;color:#233317;line-height:1.2}
+.thinking-frame-meaning {font-size:14px;color:#485a3a}
+.thinking-insert-frame {font-size:13px;font-weight:600}
+.thinking-source-phrase {font-size:clamp(19px,2vw,25px);max-width:none}
+.thinking-source-ru-wrap {display:grid;gap:5px;justify-items:start}
+.thinking-source-ru {font-size:14px;color:var(--muted);line-height:1.45}
+
+.thinking-compose {display:grid;gap:8px;margin-top:4px}
+.thinking-compose-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.thinking-compose-head label {font-size:14px;font-weight:650;color:var(--ink)}
+.thinking-char-count {font:600 12px/1 Consolas,monospace;color:var(--muted)}
+.thinking-textarea {
+  width:100%;min-height:92px;padding:12px 14px;resize:vertical;
+  border:1px solid rgba(37,40,32,.14);border-radius:10px;
+  background:#f7f9f4;color:var(--ink);font:400 16px/1.5 "Segoe UI",Arial,sans-serif;
+}
+.thinking-textarea:hover {border-color:rgba(37,40,32,.24)}
+.thinking-textarea:focus-visible {outline:3px solid #77954f;outline-offset:2px}
+.thinking-textarea::placeholder {color:var(--muted)}
+.thinking-eval-actions {display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:4px}
+.thinking-eval-actions .primary,.thinking-eval-actions .quietbtn {min-height:42px}
+
+.thinking-ai-feedback {
+  display:grid;gap:12px;margin-top:16px;padding:16px 18px;
+  border-radius:12px;border:1px solid #cadbb4;background:#f4f8ee;
+}
+.thinking-ai-feedback.score-high {border-color:#98ba69;background:#edf7df}
+.thinking-ai-feedback.score-mid {border-color:#d4c78a;background:#fbf8ea}
+.thinking-ai-feedback.score-low {border-color:#d9a697;background:#fdf2ee}
+.thinking-ai-head {display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.thinking-score-badge {
+  display:inline-flex;align-items:center;gap:8px;padding:5px 11px;
+  border-radius:99px;background:#fff;border:1px solid rgba(37,40,32,.1);
+}
+.thinking-score-badge strong {font:700 14px/1 Consolas,monospace;color:#2c3d1e}
+.score-pips {display:inline-flex;gap:3px}
+.score-pip {width:7px;height:7px;border-radius:50%;background:#d8dfd0}
+.score-pip.filled {background:#6ca235}
+.score-mid .score-pip.filled {background:#c19b2e}
+.score-low .score-pip.filled {background:#c75f44}
+.thinking-ai-verdict {flex:1 1 220px;font-weight:600;line-height:1.45;color:var(--ink)}
+.thinking-ai-section {display:grid;gap:4px}
+.thinking-ai-label {font-size:12px;font-weight:650;color:#556649;text-transform:uppercase;letter-spacing:.04em}
+.thinking-model-line {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.72);font-size:15px;font-weight:600;line-height:1.45;
+}
+.thinking-native-line {background:#e5f3cf}
+.thinking-calque-box {
+  padding:10px 12px;border-radius:8px;background:#fff5e8;border-left:3px solid #d4964c;
+}
+.thinking-calque-box p {font-size:14px;line-height:1.45;color:#5c3d18}
+.thinking-ai-chunks {display:flex;flex-wrap:wrap;gap:6px}
+.thinking-chunk-pill {
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;
+  border:1px solid rgba(37,40,32,.12);border-radius:99px;background:#fff;
+  font-size:13px;font-weight:600;color:#2b3d1e;
+}
+.thinking-chunk-pill svg {width:14px;height:14px;color:#5c7348}
+.thinking-chunk-pill:hover {background:#eaf4d9}
+
+.thinking-models-box {
+  display:grid;gap:10px;margin-top:16px;padding:15px 17px;
+  border-radius:12px;background:#f3f6ee;border:1px solid #d9e2cc;
+}
+.thinking-models-list {display:grid;gap:7px;list-style:none;margin:0;padding:0}
+.thinking-models-list li {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;border-radius:8px;background:#fff;font-size:15px;font-weight:600;line-height:1.4;
+}
+.thinking-tip {font-size:14px;color:#47543f;line-height:1.5}
+.thinking-tip strong {color:#2b3d1e}
+
+.thinking-stats-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+
+html[data-theme=dark] .ai-settings .model-option {background:#151a16;border-color:rgba(255,255,255,.08)}
+html[data-theme=dark] .ai-settings .model-option:hover {background:#1d251f;border-color:rgba(255,255,255,.18)}
+html[data-theme=dark] .ai-settings .model-option:has(input:checked) {background:#2b3e24;border-color:#749e58}
+html[data-theme=dark] .speed-fast {background:#304c25;color:#cef2b3}
+html[data-theme=dark] .speed-balanced {background:#2a332c;color:#c2cebe}
+html[data-theme=dark] .thinking-mode-tab[aria-pressed=true] small {color:#c7eba6}
+html[data-theme=dark] .thinking-ai-bar-input input,html[data-theme=dark] .thinking-textarea {background:#151a16;color:#edf1e8;border-color:rgba(255,255,255,.1)}
+html[data-theme=dark] .thinking-ai-bar-input input:hover,html[data-theme=dark] .thinking-textarea:hover {border-color:rgba(255,255,255,.2)}
+html[data-theme=dark] .thinking-ai-hint a,html[data-theme=dark] .thinking-gen-status {color:#bfe68f}
+html[data-theme=dark] .thinking-tag {background:#2e3a2f;color:#c8d7c0}
+html[data-theme=dark] .thinking-en-format {background:#151a16}
+html[data-theme=dark] .thinking-en-format button {color:#a8b5a2}
+html[data-theme=dark] .thinking-en-format button[aria-pressed=true] {background:#2d382e;color:#f0f7eb}
+html[data-theme=dark] .thinking-eyebrow {color:#a7cc80}
+html[data-theme=dark] .thinking-definition {color:#dbe6d4}
+html[data-theme=dark] .thinking-completed-row {background:rgba(255,255,255,.06)}
+html[data-theme=dark] .thinking-goal {color:#bdd0b3}
+html[data-theme=dark] .thinking-goal strong {color:#dff1d3}
+html[data-theme=dark] .thinking-chunk-chip {background:#253126;border-color:#445940;color:#d6ecc8}
+html[data-theme=dark] .thinking-chunk-chip:hover {background:#31442d;border-color:#739a5c}
+html[data-theme=dark] .thinking-frame-banner {background:#243322;border-color:#3f5838}
+html[data-theme=dark] .thinking-frame-code {color:#dcf2c5}
+html[data-theme=dark] .thinking-frame-meaning {color:#b8cab0}
+html[data-theme=dark] .thinking-ai-feedback {background:#222c23;border-color:#3b4d3a}
+html[data-theme=dark] .thinking-ai-feedback.score-high {background:#233521;border-color:#5b8546}
+html[data-theme=dark] .thinking-ai-feedback.score-mid {background:#302d1e;border-color:#7d6e39}
+html[data-theme=dark] .thinking-ai-feedback.score-low {background:#3a2420;border-color:#8a5144}
+html[data-theme=dark] .thinking-score-badge {background:#181e19;border-color:rgba(255,255,255,.1)}
+html[data-theme=dark] .thinking-score-badge strong {color:#dcf2c5}
+html[data-theme=dark] .score-pip {background:#364137}
+html[data-theme=dark] .score-pip.filled {background:#96cc5e}
+html[data-theme=dark] .score-mid .score-pip.filled {background:#e0bc55}
+html[data-theme=dark] .score-low .score-pip.filled {background:#e3826b}
+html[data-theme=dark] .thinking-ai-label {color:#a9bc9f}
+html[data-theme=dark] .thinking-model-line {background:rgba(255,255,255,.06)}
+html[data-theme=dark] .thinking-native-line {background:#2d4227}
+html[data-theme=dark] .thinking-calque-box {background:#35291c;border-left-color:#d4964c}
+html[data-theme=dark] .thinking-calque-box p {color:#f4d5ae}
+html[data-theme=dark] .thinking-chunk-pill {background:#1d251e;border-color:rgba(255,255,255,.1);color:#dcf0cd}
+html[data-theme=dark] .thinking-chunk-pill svg {color:#a8cc82}
+html[data-theme=dark] .thinking-chunk-pill:hover {background:#2b3a29}
+html[data-theme=dark] .thinking-models-box {background:#222b23;border-color:var(--border)}
+html[data-theme=dark] .thinking-models-list li {background:#181e19}
+html[data-theme=dark] .thinking-tip {color:#bfd0b6}
+html[data-theme=dark] .thinking-tip strong {color:#e0f2d5}
+
+@media (max-width:680px) {
+  .thinking-mode-switch {width:100%}
+  .thinking-mode-tab {flex:1 1 auto;justify-content:center;flex-direction:column;gap:2px;padding:7px 8px}
+  .thinking-setup-controls {width:100%;margin-left:0}
+  .thinking-level-field {flex:1}
+  .thinking-ai-bar-input input {font-size:16px}
+  .thinking-ai-gen-btn {width:100%}
+  .thinking-eval-actions button {flex:1 1 auto}
+}

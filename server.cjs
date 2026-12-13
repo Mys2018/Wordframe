@@ -6,16 +6,23 @@ const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 const { deckSpec } = require('./deck.cjs');
 const { gapBatchSpec } = require('./gap-batch.cjs');
+const { evaluateSpec, thinkingGenerateSpec } = require('./thinking-ai.cjs');
 
 const { customConfig, customRequest } = require('./custom-ai.cjs');
 const provider = 'https://plusvibeapi.ru/v1';
-const terra = 'gpt-6.1-terra';
-const models = [{ id: terra, label: 'GPT-6.1 Terra' }, { id: 'gpt-6-luna', label: 'GPT-6 Luna' }, { id: 'deepseek-v4.1-flash-1017', label: 'DeepSeek V4.1 Flash 1017' }];
+const defaultModel = 'claude-haiku-5.5';
+const models = [
+  { id: defaultModel, label: 'Claude Haiku 5.5', speed: 'fast' },
+  { id: 'google/gemini-4-argon', label: 'Gemini 4 Argon', speed: 'fast' },
+  { id: 'google/gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', speed: 'fast' },
+  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', speed: 'balanced' },
+  { id: 'gpt-6-luna', label: 'GPT-6 Luna', speed: 'balanced' }
+];
 const allowedModel = id => models.some(model => model.id === id);
 const dist = join(__dirname, 'dist');
 const assets = new Map([
   ['/index.html', 'text/html; charset=utf-8'], ['/style.css', 'text/css; charset=utf-8'],
-  ...['words', 'grammar', 'reverse', 'app'].map(name => ['/' + name + '.js', 'text/javascript; charset=utf-8'])
+  ...['words', 'grammar', 'reverse', 'thinking', 'app'].map(name => ['/' + name + '.js', 'text/javascript; charset=utf-8'])
 ]);
 const types = runInNewContext(
   ['words', 'grammar'].map(name => readFileSync(join(dist, name + '.js'), 'utf8')).join('\n')
@@ -107,7 +114,7 @@ function reply(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function wordframeServer({ apiKey, password, token, model = terra, localSettings = false, request = fetch, accountStore,
+function wordframeServer({ apiKey, password, token, model = defaultModel, localSettings = false, request = fetch, accountStore,
   reportFile = process.env.WORDFRAME_REPORTS_FILE || join(__dirname, '.env.wordframe-reports.jsonl') } = {}) {
   if (token && !/^[A-Za-z0-9_-]{32,128}$/.test(token)) throw new Error('Токен должен содержать от 32 до 128 символов A–Z, a–z, 0–9, _ или -.');
   const credential = token || password;
@@ -145,12 +152,15 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
       }
     }
     const generating = path === '/api/generate';
+    const thinkingEvaluate = path === '/api/thinking/evaluate';
+    const thinkingGenerate = path === '/api/thinking/generate';
+    const aiRequest = generating || thinkingEvaluate || thinkingGenerate;
     const reporting = path === '/api/card-report';
     let quotaCharged = 0;
-    const respond = (status, data) => reply(res, status, generating ? {...data, quotaCharged} : data);
+    const respond = (status, data) => reply(res, status, aiRequest ? {...data, quotaCharged} : data);
     if (accountStore && await accountStore.handle(req,res,path)) return;
     const account = await accountStore?.session(req);
-    if (accountStore && (generating || reporting || path.startsWith('/api/settings')) && !account) return respond(401,{error:'Войди в аккаунт.'});
+    if (accountStore && (aiRequest || reporting || path.startsWith('/api/settings')) && !account) return respond(401,{error:'Войди в аккаунт.'});
     let personal;
     try { personal = account ? await accountStore.aiSettings(account.id) : null; if (personal && !allowedModel(personal.model)) personal.model = model; }
     catch { return respond(500,{error:'Не удалось прочитать настройки ключа. Обратись к владельцу сервера.'}); }
@@ -164,7 +174,7 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
         const tags = (!accountStore && activeKey ? '<meta name="wordframe-ai" content="enabled">' : '')
           + (localSettings || accountStore ? '<meta name="wordframe-local-settings" content="enabled">' : '')
           + (accountStore ? '<meta name="wordframe-accounts" content="enabled"><meta name="wordframe-quota" content="enabled">' : '')
-          + '<meta name="wordframe-ai-batch" content="enabled"><meta name="wordframe-ai-count" content="enabled"><meta name="wordframe-ai-c1" content="enabled"><meta name="wordframe-ai-gap-batch" content="enabled"><meta name="wordframe-custom-ai" content="enabled"><meta name="wordframe-card-report" content="enabled">';
+          + '<meta name="wordframe-ai-batch" content="enabled"><meta name="wordframe-ai-count" content="enabled"><meta name="wordframe-ai-c1" content="enabled"><meta name="wordframe-ai-gap-batch" content="enabled"><meta name="wordframe-custom-ai" content="enabled"><meta name="wordframe-card-report" content="enabled"><meta name="wordframe-thinking-ai" content="enabled">';
         body = body.toString('utf8').replace('</head>', tags + '</head>');
       }
       res.writeHead(200, { 'Content-Type': assets.get(file), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
@@ -173,7 +183,7 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
     }
     const changeSettings = (localSettings || accountStore) && path === '/api/settings';
     const testModel = (localSettings || accountStore) && path === '/api/settings/test';
-    if (req.method !== 'POST' || (!changeSettings && !testModel && !generating && !reporting)) {
+    if (req.method !== 'POST' || (!changeSettings && !testModel && !aiRequest && !reporting)) {
       return reply(res, 404, { error: 'Запрос не найден.' });
     }
     if (req.headers['sec-fetch-site'] !== 'same-origin'
@@ -185,7 +195,7 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
       req.setEncoding('utf8');
       for await (const chunk of req) {
         body += chunk;
-        if (body.length > (generating ? 260_000 : reporting ? 4096 : 1024)) return respond(413, { error: 'Слишком большой запрос.' });
+        if (body.length > (aiRequest ? 260_000 : reporting ? 4096 : 1024)) return respond(413, { error: 'Слишком большой запрос.' });
       }
       body = JSON.parse(body);
     } catch {
@@ -234,21 +244,23 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
     if (!custom && !requestKey) return respond(503, { error: 'Добавь ключ PlusVibe в настройках Wordframe.' });
     const chosenModel = custom ? custom.model : testModel ? body?.model : (personal ? personal.model : activeModel);
     if (!custom && !allowedModel(chosenModel)) return respond(400, { error: 'Неизвестная модель Wordframe.' });
-    if (!testModel && body?.sentenceStyle !== undefined && !['standard','complex'].includes(body.sentenceStyle)) return respond(400,{error:'Неизвестный формат предложений.'});
-    if (!testModel && body?.theme !== undefined && body.theme !== '' && !validTheme(body.theme)) {
+    if (generating && body?.sentenceStyle !== undefined && !['standard','complex'].includes(body.sentenceStyle)) return respond(400,{error:'Неизвестный формат предложений.'});
+    if ((generating || thinkingGenerate) && body?.theme !== undefined && body.theme !== '' && !validTheme(body.theme)) {
       return respond(400, { error: 'Тема предложений должна быть до 200 символов без спецсимволов <, > и &.' });
     }
-    const theme = !testModel && typeof body?.theme === 'string' ? body.theme.trim() : '';
-    const deckBatch = !testModel && body?.kind === 'deck';
-    const gapBatch = !testModel && body?.kind === 'gap-batch';
+    const theme = generating && typeof body?.theme === 'string' ? body.theme.trim() : '';
+    const deckBatch = generating && body?.kind === 'deck';
+    const gapBatch = generating && body?.kind === 'gap-batch';
     const batch = deckBatch || gapBatch;
     const spec = testModel ? generationSpec('gap', 'present-simple')
+      : thinkingEvaluate ? evaluateSpec(body)
+      : thinkingGenerate ? thinkingGenerateSpec(body)
       : deckBatch ? deckSpec(body, types.cards) : gapBatch ? gapBatchSpec(body,types.topics,generationSpec) : generationSpec(body?.kind, body?.id, theme);
-    if (!spec) return respond(400, { error: 'Не удалось запустить генерацию с выбранными настройками.' });
+    if (!spec) return respond(400, { error: thinkingEvaluate ? 'Проверь текст ответа и параметры задания.' : 'Не удалось запустить генерацию с выбранными настройками.' });
     const busyKey = account ? 'user:' + account.id : 'local';
     if (busyUsers.has(busyKey)) return respond(429, { error: 'Другая генерация уже идёт. Попробуй немного позже.' });
     if (shared) {
-      const amount = batch ? (body.count ?? 6) : body.kind === 'examples' ? 2 : 1;
+      const amount = thinkingEvaluate ? 1 : thinkingGenerate ? spec.count : batch ? (body.count ?? 6) : body.kind === 'examples' ? 2 : 1;
       let quota;
       try { quota = await accountStore.quota(account.id, amount); }
       catch { return respond(500, {error:'Не удалось проверить общий лимит.'}); }
@@ -258,15 +270,19 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
     busyUsers.add(busyKey);
     try {
       const useMessages = custom?.format === 'anthropic';
-      const system = 'You write clear English-learning material for Russian speakers. Return only raw JSON, without Markdown. ' + spec.instruction + (!testModel && body.sentenceStyle === 'complex' ? ' Make each English sentence longer and structurally richer, around 14–24 words, with natural detail or a subordinate clause, while respecting the selected level or grammar topic. Stay within the response field length limits.' : '');
+      const maxTokens = batch
+        ? Math.min(22000, (body.sentenceStyle === 'complex' ? 2000 + (body.count ?? 6) * 900 : 1500 + (body.count ?? 6) * 650))
+        : thinkingGenerate ? 1200 + spec.count * 650 : 950;
+      const timeoutMs = batch ? 120_000 : thinkingGenerate ? 60_000 : 45_000;
+      const system = 'You write clear English-learning material for Russian speakers. Return only raw JSON, without Markdown. ' + spec.instruction + (generating && body.sentenceStyle === 'complex' ? ' Make each English sentence longer and structurally richer, around 14–24 words, with natural detail or a subordinate clause, while respecting the selected level or grammar topic. Stay within the response field length limits.' : '');
       const user = { role: 'user', content: JSON.stringify(spec.input) };
       const payload = useMessages
-        ? { model: chosenModel, max_tokens: batch ? Math.min(22000, (body.sentenceStyle === 'complex' ? 2000 + (body.count ?? 6) * 900 : 1500 + (body.count ?? 6) * 650)) : 950, system, messages: [user] }
-        : { model: chosenModel, max_tokens: batch ? Math.min(22000, (body.sentenceStyle === 'complex' ? 2000 + (body.count ?? 6) * 900 : 1500 + (body.count ?? 6) * 650)) : 950, ...(custom ? {} : { response_format: { type: 'json_object' } }), messages: [{ role: 'system', content: system }, user] };
+        ? { model: chosenModel, max_tokens: maxTokens, system, messages: [user] }
+        : { model: chosenModel, max_tokens: maxTokens, ...(custom ? {} : { response_format: { type: 'json_object' } }), messages: [{ role: 'system', content: system }, user] };
       const headers = useMessages ? { 'x-api-key': requestKey, 'anthropic-version': '2023-06-01' }
         : requestKey ? { Authorization: 'Bearer ' + requestKey } : {};
       const upstream = await (custom ? customRequest : request)(custom ? custom.url : provider + '/chat/completions', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(batch ? 120_000 : 45_000),
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
@@ -282,7 +298,7 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
       }
       const output = await upstream.json();
       if (output.usage && Number.isFinite(output.usage.total_tokens)) {
-        console.log(JSON.stringify({event:'ai_usage',kind:body.kind,count:batch?(body.count??6):1,prompt_tokens:output.usage.prompt_tokens,completion_tokens:output.usage.completion_tokens,total_tokens:output.usage.total_tokens}));
+        console.log(JSON.stringify({event:'ai_usage',kind:thinkingEvaluate?'thinking-evaluate':thinkingGenerate?'thinking-'+body.mode:body.kind,count:thinkingGenerate?spec.count:batch?(body.count??6):1,prompt_tokens:output.usage.prompt_tokens,completion_tokens:output.usage.completion_tokens,total_tokens:output.usage.total_tokens}));
       }
       const content = useMessages ? output.content?.filter(block => block.type === 'text').map(block => block.text).join('')
         : output.choices?.[0]?.message?.content;
@@ -291,7 +307,7 @@ function wordframeServer({ apiKey, password, token, model = terra, localSettings
       try { parsed = JSON.parse(jsonBlock?.[1] ?? content); }
       catch { return respond(502, { error:'Ответ модели пришёл в неверном формате. Попробуй ещё раз.' }); }
       const result = spec.validate(parsed);
-      if (!result) return respond(502, { error: batch?'Ни одно задание модели не прошло проверку. Попробуй ещё раз или выбери меньше карточек.':'Пример модели не прошёл проверку. Попробуй ещё раз.' });
+      if (!result) return respond(502, { error: (batch || thinkingGenerate)?'Ни одно задание модели не прошло проверку. Попробуй ещё раз или выбери меньше карточек.':thinkingEvaluate?'Ответ модели не прошёл проверку. Попробуй ещё раз.':'Пример модели не прошёл проверку. Попробуй ещё раз.' });
       respond(200, result);
     } catch (error) {
       const timedOut = ['TimeoutError','AbortError'].includes(error?.name);
@@ -312,7 +328,7 @@ if (require.main === module) {
       throw new Error('Для внешнего доступа нужен WORDFRAME_PASSWORD.');
     }
     const localSettings = host === '127.0.0.1' && !password && !token && !process.env.WORDFRAME_ACCOUNTS;
-    const model = terra;
+    const model = defaultModel;
     if (process.env.WORDFRAME_ACCOUNTS === '1' && !/^[a-f0-9]{64}$/i.test(process.env.WORDFRAME_ENCRYPTION_KEY ?? '')) {
       throw new Error('Не настроен ключ шифрования аккаунтов.');
     }
@@ -356,4 +372,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { wordframeServer };
+module.exports = { wordframeServer, models };

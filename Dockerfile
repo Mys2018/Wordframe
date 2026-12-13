@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-COPY server.cjs accounts.cjs accounts-pg.cjs custom-ai.cjs deck.cjs gap-batch.cjs ./
+COPY server.cjs accounts.cjs accounts-pg.cjs custom-ai.cjs deck.cjs gap-batch.cjs thinking-ai.cjs ./
 COPY dist ./dist
 COPY scripts ./scripts
 
