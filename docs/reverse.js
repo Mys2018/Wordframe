@@ -1,3 +1,43 @@
+// The same curated English/Russian pairs serve both directions of a phrasal-verb exercise.
+const looksPhrasal = value => typeof value === 'string' &&
+  /^(?!(?:the|a|an|as|far|next|right|straight|up|well) )[a-z]+ (?:about|across|after|against|ahead|along|apart|around|aside|at|away|back|behind|by|down|for|forth|forward|from|in|into|of|off|on|onto|out|over|past|round|through|to|together|under|up|upon|with)(?: (?:against|at|for|from|in|into|of|on|to|upon|with|without))?$/i.test(value.trim());
+
+// Stable ties keep answer indices consistent across visits and source reordering.
+function stableRank(value) {
+  let hash = 2166136261;
+  for (const char of value) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return hash >>> 0;
+}
+
+function phrasalOptions(target, cards) {
+  const key = value => value.toLowerCase().replaceAll('ё','е').replace(/[^\p{L}]+/gu,' ').trim();
+  const irregular = new Map(Object.entries({gave:'give',given:'give',ran:'run',taken:'take',took:'take',made:'make',
+    went:'go',gone:'go',brought:'bring',came:'come',got:'get',gotten:'get',woke:'wake',woken:'wake'}));
+  const family = word => key(word).replace(/^[a-z]+/, head =>
+    (irregular.get(head) ?? head).replace(/(?:ies|ied)$/, 'y').replace(/(?:ing|ed|s)$/, '').replace(/e$/, ''));
+  const meanings = text => text.split(/[,;/]|\s+или\s+/i).map(key).filter(Boolean);
+  const seenEn = new Set([family(target.word)]), seenRu = new Set(meanings(target.right));
+  const contexts = target.contexts ?? [target];
+  const inContext = (field, value) => contexts.some(context => (' ' + key(context[field]) + ' ').includes(' ' + key(value) + ' '));
+  const peers = cards.filter(card => card.phrasal).map(card => ({card,
+    priority: Number(card.level === target.level) * 2 + Number(card.collection === target.collection),
+    rank:stableRank(target.word + '|' + card.word)
+  })).sort((a,b) => b.priority - a.priority || a.rank - b.rank);
+  const en = [target.word], ru = [target.right];
+  for (const {card} of peers) {
+    const english = family(card.word), russian = meanings(card.right);
+    if (seenEn.has(english) || russian.some(value => seenRu.has(value)) ||
+      inContext('sentence',card.word) || russian.some(value => inContext('translation',value))) continue;
+    en.push(card.word);
+    ru.push(card.right);
+    seenEn.add(english);
+    for (const value of russian) seenRu.add(value);
+    if (en.length === 4) return {options:ru, reverseOptions:en, optionTranslations:en, reverseTranslations:ru};
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = {phrasalOptions, looksPhrasal};
+
 const reverseChoices = (() => {
   // Keep the alternatives in the same grammatical family for the shortest
   // beginner cards and the handful of cards in rarer parts of speech.
@@ -101,16 +141,9 @@ const reverseChoices = (() => {
       || target.translations.some(sentence => contained(sentence, candidate.meaning));
   }
 
-  // Rank ties by card IDs so a page reload or a different source order does
-  // not change the English answers saved by a workout.
-  function stableRank(value) {
-    let hash = 2166136261;
-    for (const char of value) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
-    return hash >>> 0;
-  }
-
-  function buildChoices(target, {profiles, byMeaning, byTerm, byScope}) {
+  function buildChoices(target, {profiles, byMeaning, byTerm, byScope}, legacy) {
     const {card} = target;
+    if (!legacy && card.phrasal && card.optionTranslations) return card.optionTranslations;
     const fixed = authoredDistractors[card.id];
     if (fixed) return [card.word, ...fixed];
 
@@ -120,7 +153,8 @@ const reverseChoices = (() => {
       if (other.part !== card.part || Boolean(other.phrasal) !== Boolean(card.phrasal)) return;
       scores.set(candidate, (scores.get(candidate) ?? 0) + weight);
     }
-    for (const [index, option] of card.options.slice(1).entries()) {
+    const meanings = legacy ? card.legacyOptions ?? card.options : card.options;
+    for (const [index, option] of meanings.slice(1).entries()) {
       for (const candidate of byMeaning.get(russian(option)) ?? []) {
         score(candidate, (card.collection ? 6 : 16) - index);
       }
@@ -154,10 +188,11 @@ const reverseChoices = (() => {
     const fallbackPools = [
       byScope.get(scope(card.part, card.phrasal, card.level, card.collection)),
       byScope.get(scope(card.part, card.phrasal)),
-      profiles
+      card.phrasal ? [] : profiles
     ];
     for (const pool of fallbackPools) {
-      if (!pool || options.length === 4) break;
+      if (options.length === 4) break;
+      if (!pool?.length) continue;
       const start = stableRank(card.id) % pool.length;
       for (let offset = 0; offset < pool.length && options.length < 4; offset++) {
         collect(pool[(start + offset) % pool.length]);
@@ -169,13 +204,14 @@ const reverseChoices = (() => {
 
   const cache = new Map();
   let corpus;
-  const choicesFor = id => {
-    if (cache.has(id)) return cache.get(id);
+  const choicesFor = (id, legacy = false) => {
+    const key = legacy ? 'legacy:' + id : id;
+    if (cache.has(key)) return cache.get(key);
     corpus ??= buildIndex();
     const card = corpus.byId.get(id);
     if (!card) return undefined;
-    const options = buildChoices(card, corpus);
-    cache.set(id, options);
+    const options = buildChoices(card, corpus, legacy);
+    cache.set(key, options);
     return options;
   };
   choicesFor.authoredDistractors = authoredDistractors;

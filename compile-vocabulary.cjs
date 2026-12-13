@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { phrasalOptions } = require('./docs/reverse.js');
 
 const base = fs.readFileSync('dist/words.js', 'utf8').replace(/\r\n/g, '\n').split('\n// Expanded vocabulary\n')[0];
 const additions = [];
@@ -188,6 +189,15 @@ for (const card of gameCards) {
 }
 for (const key of glossOverrides.keys()) {
   if (!appliedOverrides.has(key)) throw new Error('Unused game glossary override: ' + key);
+}
+
+const baseCards = existing.map(card => ({...card, ...baseMetadata[card.id]}));
+const phrasalCards = [...baseCards, ...additions, ...gameCards].filter(card => card.phrasal);
+for (const card of phrasalCards) {
+  const pairs = phrasalOptions(card, phrasalCards);
+  if (!pairs) throw new Error('Insufficient phrasal verbs for ' + card.word);
+  const metadata = baseMetadata[card.id] ?? card;
+  Object.assign(metadata, {legacyOptions:card.options, options:pairs.options, optionTranslations:pairs.optionTranslations});
 }
 
 const output = base + '\n// Expanded vocabulary\nconst baseMetadata = {\n'
