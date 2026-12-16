@@ -1,0 +1,313 @@
+.thinkingCard {
+  padding: 22px 25px;
+}
+
+.cardtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.thinkingTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font: 600 12px/1.4 'Segoe UI', Arial, sans-serif;
+}
+
+.thinkingEnFormat {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.thinkingEnFormat button {
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.thinkingEnFormat button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.prompt {
+  margin: 19px 0 20px;
+  background: var(--surface-2);
+  padding: 17px 22px 20px;
+  border-radius: 11px;
+  display: grid;
+  gap: 6px;
+}
+
+.thinkingEyebrow {
+  display: block;
+  margin-bottom: 5px;
+  font: 700 11px/1.2 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+}
+
+.thinkingDefinition {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.thinkingClue {
+  font: 600 clamp(20px, 2.1vw, 27px)/1.4 'Segoe UI', Arial, sans-serif;
+  letter-spacing: -0.9px;
+}
+
+.thinkingClue mark {
+  background: var(--accent-soft-2);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 0 4px;
+  box-decoration-break: clone;
+}
+
+.thinkingClue mark.gapOk {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.thinkingClue mark.gapBad {
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.gapBlank {
+  display: inline-block;
+  min-inline-size: 3ch;
+  block-size: 0.9em;
+  vertical-align: -0.04em;
+  border-bottom: 2px solid var(--accent-border);
+  border-radius: 4px;
+  background: var(--accent-soft);
+}
+
+.ask {
+  font-weight: 650;
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.choice {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  min-height: 47px;
+  color: var(--ink);
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+}
+
+.choice.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-ink);
+}
+
+.choice.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad-border);
+  color: var(--bad-ink);
+}
+
+.choice svg {
+  margin-left: auto;
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 12px/1 Consolas, monospace;
+}
+
+.choiceText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.answerForm {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.answerInput {
+  flex: 1 1 12ch;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background-color: var(--input-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.answerInput::placeholder {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.feedback {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  background: var(--surface-2);
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.feedback b {
+  display: block;
+}
+
+.feedback b svg {
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+
+.feedback small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.feedbackOk {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+}
+
+.feedbackOk b {
+  color: var(--ok-ink);
+}
+
+.feedbackBad {
+  background: var(--bad-bg);
+  border: 1px solid var(--bad-border);
+}
+
+.feedbackBad b {
+  color: var(--bad-ink);
+}
+
+.gapWrong {
+  color: var(--bad-ink);
+  text-decoration: line-through;
+}
+
+.gapRight {
+  color: var(--ok-ink);
+  font-weight: 650;
+}
+
+.thinkingCompletedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  margin-top: 4px;
+}
+
+.thinkingCompletedRow span {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+:global(html[data-theme-mode='dark']) .thinkingEnFormat {
+  background: var(--input-bg);
+}
+
+:global(html[data-theme-mode='dark']) .thinkingEnFormat button[aria-pressed='true'] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+:global(html[data-theme-mode='dark']) .thinkingCompletedRow {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 680px) {
+  .thinkingCard {
+    padding: 15px;
+  }
+
+  .prompt {
+    margin: 12px 0;
+    padding: 12px 15px;
+  }
+
+  .actions {
+    margin-top: 12px;
+  }
+
+  .answerInput {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .choice {
+    min-height: 46px;
+    gap: 10px;
+    padding: 9px 12px;
+  }
+}

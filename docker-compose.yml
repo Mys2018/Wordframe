@@ -2,46 +2,138 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
-    env_file: .env.prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wordframe}
+      POSTGRES_USER: ${POSTGRES_USER:-wordframe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wordframe}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-wordframe} -d $${POSTGRES_DB:-wordframe}"]
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - wordframe-net
 
-  app:
-    build: .
+  auth-service:
+    build:
+      context: ./services/auth-service
     restart: unless-stopped
-    env_file: .env.prod
+    environment:
+      PORT: "4001"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wordframe}:${POSTGRES_PASSWORD:-wordframe}@postgres:5432/${POSTGRES_DB:-wordframe}
+      WORDFRAME_ENCRYPTION_KEY: ${WORDFRAME_ENCRYPTION_KEY:-}
+      WORDFRAME_SECURE_COOKIE: ${WORDFRAME_SECURE_COOKIE:-0}
+      WORDFRAME_TRUST_PROXY: ${WORDFRAME_TRUST_PROXY:-1}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token}
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - appdata:/data
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/healthz || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4001/healthz || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 6
+    networks:
+      - wordframe-net
 
-  caddy:
-    image: caddy:2-alpine
+  content-service:
+    build:
+      context: ./services/content-service
     restart: unless-stopped
+    environment:
+      PORT: "4002"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wordframe}:${POSTGRES_PASSWORD:-wordframe}@postgres:5432/${POSTGRES_DB:-wordframe}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token}
     depends_on:
-      app:
+      postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4002/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - wordframe-net
+
+  ai-service:
+    build:
+      context: ./services/ai-service
+    restart: unless-stopped
+    environment:
+      PORT: "4003"
+      AUTH_SERVICE_URL: http://auth-service:4001
+      CONTENT_SERVICE_URL: http://content-service:4002
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token}
+      WORDFRAME_ACCOUNTS: ${WORDFRAME_ACCOUNTS:-1}
+      WORDFRAME_LOCAL_SETTINGS: ${WORDFRAME_LOCAL_SETTINGS:-0}
+      PLUSVIBE_API_KEY: ${PLUSVIBE_API_KEY:-}
+      PLUSVIBE_MODEL: ${PLUSVIBE_MODEL:-deepseek-v4.1-flash-1017}
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      content-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4003/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - wordframe-net
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+    restart: unless-stopped
+    environment:
+      PORT: "4000"
+      AUTH_SERVICE_URL: http://auth-service:4001
+      CONTENT_SERVICE_URL: http://content-service:4002
+      AI_SERVICE_URL: http://ai-service:4003
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token}
+      WORDFRAME_ACCOUNTS: ${WORDFRAME_ACCOUNTS:-1}
+      WORDFRAME_LOCAL_SETTINGS: ${WORDFRAME_LOCAL_SETTINGS:-0}
+      PLUSVIBE_API_KEY: ${PLUSVIBE_API_KEY:-}
+      WORDFRAME_TOKEN: ${WORDFRAME_TOKEN:-}
+      WORDFRAME_PASSWORD: ${WORDFRAME_PASSWORD:-}
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      content-service:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - wordframe-net
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
     ports:
-      - "80:80"
-      - "2222:2222"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+      - "${WORDFRAME_PORT:-8080}:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - wordframe-net
 
 volumes:
   pgdata:
-  appdata:
-  caddy_data:
-  caddy_config:
+
+networks:
+  wordframe-net:
+    driver: bridge

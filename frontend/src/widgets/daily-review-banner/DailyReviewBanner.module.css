@@ -1,0 +1,52 @@
+.dailyReview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px clamp(13px, 2.3vw, 20px);
+  background: var(--accent-soft);
+  border: 0;
+  border-left: 3px solid var(--accent-border);
+  border-radius: 16px;
+}
+
+:global(html[data-theme-mode='dark']) .dailyReview {
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+}
+
+.tile {
+  width: 40px;
+  height: 40px;
+  background: var(--accent-soft-2);
+  color: var(--accent-text);
+}
+
+.copy h3 {
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: -0.25px;
+}
+
+.copy p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.actionBtn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .dailyReview {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 9px 11px;
+  }
+  .actionBtn {
+    grid-column: 1 / -1;
+  }
+}

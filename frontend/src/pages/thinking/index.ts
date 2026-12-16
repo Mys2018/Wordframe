@@ -1,0 +1,1 @@
+export { ThinkingPage } from './ThinkingPage';

@@ -1,0 +1,99 @@
+.quotaWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.quotaButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.quotaButton:hover,
+.quotaButton[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.quotaRing {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.quotaRingTrack {
+  stroke: var(--surface-3);
+}
+
+.quotaRingFill {
+  stroke: var(--accent);
+  transition: stroke-dashoffset 0.25s ease;
+}
+
+.quotaMobileLabel {
+  display: none;
+}
+
+.quotaPopover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 225px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  white-space: pre-line;
+  z-index: 35;
+}
+
+.quotaPopover[hidden] {
+  display: none;
+}
+
+:global(html[data-theme-mode='dark']) .quotaPopover {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+@media (max-width: 680px) {
+  .quotaWrap {
+    order: 1;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .quotaButton {
+    width: 100%;
+    height: 40px;
+    justify-content: flex-start;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .quotaMobileLabel {
+    display: inline;
+  }
+
+  .quotaPopover {
+    position: static;
+    width: 100%;
+    margin: 8px 0 5px;
+    box-shadow: none;
+    background: var(--surface-2);
+  }
+}

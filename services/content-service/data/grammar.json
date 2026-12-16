@@ -1,0 +1,4898 @@
+{
+  "topics": [
+    {
+      "id": "present-simple",
+      "group": "Времена",
+      "title": "Present Simple",
+      "level": "A1",
+      "rule": "Используй Present Simple для привычек, расписаний и фактов. С he, she и it добавляй к глаголу -s или -es. После do и does глагол остаётся в начальной форме.",
+      "examples": [
+        [
+          "Mia works from home on Fridays.",
+          "По пятницам Мия работает из дома."
+        ],
+        [
+          "He doesn't drink coffee.",
+          "Он не пьёт кофе."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "present-simple-walk",
+          "sentence": "Nina usually ___ to work.",
+          "cue": "walk",
+          "answers": [
+            "walks"
+          ],
+          "answerGloss": "ходит пешком",
+          "translation": "Нина обычно ходит на работу пешком.",
+          "glosses": [
+            "Нина",
+            "обычно",
+            "на",
+            "работу"
+          ],
+          "explanation": "Usually указывает на привычку. С Nina добавляем -s."
+        },
+        {
+          "id": "present-simple-watch",
+          "sentence": "Tom ___ TV every evening.",
+          "cue": "watch",
+          "answers": [
+            "watches"
+          ],
+          "answerGloss": "смотрит",
+          "translation": "Том смотрит телевизор каждый вечер.",
+          "glosses": [
+            "Том",
+            "телевизор",
+            "каждый",
+            "вечер"
+          ],
+          "explanation": "С Tom у глагола watch появляется окончание -es."
+        },
+        {
+          "id": "present-simple-like",
+          "sentence": "I ___ very sweet tea.",
+          "cue": "not / like",
+          "answers": [
+            "do not like",
+            "don't like"
+          ],
+          "answerGloss": "не люблю",
+          "translation": "Я не люблю очень сладкий чай.",
+          "glosses": [
+            "я",
+            "очень",
+            "сладкий",
+            "чай"
+          ],
+          "explanation": "После I ставим do not и начальную форму like."
+        },
+        {
+          "id": "present-simple-leave",
+          "sentence": "The first train ___ at six every morning.",
+          "cue": "leave",
+          "answers": [
+            "leaves"
+          ],
+          "answerGloss": "отправляется",
+          "translation": "Первый поезд отправляется в шесть каждое утро.",
+          "glosses": [
+            "артикль",
+            "первый",
+            "поезд",
+            "в",
+            "шесть",
+            "каждое",
+            "утро"
+          ],
+          "explanation": "Расписание передаётся через Present Simple. С the first train добавляем -s."
+        },
+        {
+          "id": "present-simple-drink",
+          "sentence": "My brother ___ coffee after lunch.",
+          "cue": "not / drink",
+          "answers": [
+            "does not drink",
+            "doesn't drink"
+          ],
+          "answerGloss": "не пьёт",
+          "translation": "Мой брат не пьёт кофе после обеда.",
+          "glosses": [
+            "мой",
+            "брат",
+            "кофе",
+            "после",
+            "обеда"
+          ],
+          "explanation": "С my brother в отрицании используем does not и начальную форму drink."
+        },
+        {
+          "id": "present-simple-speak",
+          "sentence": "How many languages ___ she speak?",
+          "cue": "do / does",
+          "answers": [
+            "does"
+          ],
+          "answerGloss": "вспомогательный глагол",
+          "translation": "На скольких языках она говорит?",
+          "glosses": [
+            "сколько",
+            "много",
+            "языков",
+            "она",
+            "говорит"
+          ],
+          "explanation": "В вопросе с she нужен вспомогательный глагол does."
+        },
+        {
+          "id": "present-simple-open",
+          "sentence": "This bakery ___ at seven on weekdays.",
+          "cue": "open",
+          "answers": [
+            "opens"
+          ],
+          "answerGloss": "открывается",
+          "translation": "Эта пекарня открывается в семь по будням.",
+          "glosses": [
+            "эта",
+            "пекарня",
+            "в",
+            "семь",
+            "по",
+            "будням"
+          ],
+          "explanation": "Регулярное расписание требует Present Simple. С this bakery добавляем -s."
+        }
+      ]
+    },
+    {
+      "id": "present-continuous",
+      "group": "Времена",
+      "title": "Present Continuous",
+      "level": "A1",
+      "rule": "Используй am, is или are и форму на -ing, чтобы описать действие в процессе сейчас. Эта форма также подходит для временной ситуации, которая длится в текущий период.",
+      "examples": [
+        [
+          "I'm making dinner right now.",
+          "Я сейчас готовлю ужин."
+        ],
+        [
+          "They're staying with friends this week.",
+          "На этой неделе они живут у друзей."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "present-continuous-sleep",
+          "sentence": "Please be quiet. The baby ___ right now.",
+          "cue": "sleep",
+          "answers": [
+            "is sleeping"
+          ],
+          "answerGloss": "спит",
+          "translation": "Пожалуйста, потише. Малыш сейчас спит.",
+          "glosses": [
+            "пожалуйста",
+            "будь",
+            "тихим",
+            "артикль",
+            "малыш",
+            "прямо",
+            "сейчас"
+          ],
+          "explanation": "Речь о действии в момент разговора. С the baby ставим is."
+        },
+        {
+          "id": "present-continuous-wait",
+          "sentence": "Look! They ___ for us outside.",
+          "cue": "wait",
+          "answers": [
+            "are waiting"
+          ],
+          "answerGloss": "ждут",
+          "translation": "Смотри! Они ждут нас на улице.",
+          "glosses": [
+            "смотри",
+            "они",
+            "предлог после wait",
+            "нас",
+            "снаружи"
+          ],
+          "explanation": "Ожидание происходит сейчас. С they ставим are waiting."
+        },
+        {
+          "id": "present-continuous-write",
+          "sentence": "I ___ an email at the moment.",
+          "cue": "write",
+          "answers": [
+            "am writing"
+          ],
+          "answerGloss": "пишу",
+          "translation": "Я сейчас пишу электронное письмо.",
+          "glosses": [
+            "я",
+            "артикль",
+            "письмо",
+            "в",
+            "артикль",
+            "момент"
+          ],
+          "explanation": "С I нужна форма am. Перед -ing у write выпадает конечная e."
+        },
+        {
+          "id": "present-continuous-cook",
+          "sentence": "Can you call later? We ___ dinner right now.",
+          "cue": "cook",
+          "answers": [
+            "are cooking",
+            "'re cooking"
+          ],
+          "answerGloss": "готовим",
+          "translation": "Можешь позвонить позже? Мы сейчас готовим ужин.",
+          "glosses": [
+            "можешь",
+            "ты",
+            "позвонить",
+            "позже",
+            "мы",
+            "ужин",
+            "прямо",
+            "сейчас"
+          ],
+          "explanation": "Действие происходит прямо сейчас. С we используем are cooking."
+        },
+        {
+          "id": "present-continuous-stay",
+          "sentence": "Lena ___ with her cousin this month while her flat is painted.",
+          "cue": "stay",
+          "answers": [
+            "is staying",
+            "'s staying"
+          ],
+          "answerGloss": "живёт",
+          "translation": "В этом месяце Лена живёт у двоюродной сестры, пока в её квартире красят стены.",
+          "glosses": [
+            "Лена",
+            "у",
+            "её",
+            "двоюродной сестры",
+            "в этот",
+            "месяц",
+            "пока",
+            "её",
+            "квартира",
+            "глагол-связка",
+            "красится"
+          ],
+          "explanation": "This month указывает на временную ситуацию. С Lena ставим is staying."
+        },
+        {
+          "id": "present-continuous-rain",
+          "sentence": "Take off your coat. It ___ anymore.",
+          "cue": "not / rain",
+          "answers": [
+            "is not raining",
+            "isn't raining"
+          ],
+          "answerGloss": "не идёт дождь",
+          "translation": "Снимай пальто. Дождь уже не идёт.",
+          "glosses": [
+            "сними",
+            "часть take off",
+            "твоё",
+            "пальто",
+            "оно",
+            "больше"
+          ],
+          "explanation": "Речь о погоде в текущий момент. В отрицании с it ставим is not raining."
+        },
+        {
+          "id": "present-continuous-work",
+          "sentence": "Why ___ you working so late tonight?",
+          "cue": "be",
+          "answers": [
+            "are"
+          ],
+          "answerGloss": "вспомогательный глагол",
+          "translation": "Почему ты работаешь так поздно сегодня вечером?",
+          "glosses": [
+            "почему",
+            "ты",
+            "работаешь",
+            "так",
+            "поздно",
+            "сегодня вечером"
+          ],
+          "explanation": "В вопросе Present Continuous с you на первое место ставится are."
+        }
+      ]
+    },
+    {
+      "id": "present-perfect",
+      "group": "Времена",
+      "title": "Present Perfect",
+      "level": "A2",
+      "rule": "Ставь have или has и третью форму глагола, когда сообщаешь об опыте до настоящего момента или о результате, который важен сейчас. С указанием законченного времени вроде yesterday используй Past Simple.",
+      "examples": [
+        [
+          "I've lost my key. Can you let me in?",
+          "Я потерял ключ. Можешь меня впустить?"
+        ],
+        [
+          "Have you ever tried sushi?",
+          "Ты когда-нибудь пробовал суши?"
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "present-perfect-see",
+          "sentence": "This is the best film I ___ so far this year.",
+          "cue": "see",
+          "answers": [
+            "have seen"
+          ],
+          "answerGloss": "видел",
+          "translation": "Это лучший фильм, который я видел в этом году.",
+          "glosses": [
+            "это",
+            "глагол-связка",
+            "артикль",
+            "лучший",
+            "фильм",
+            "я",
+            "до",
+            "сих пор",
+            "в этом",
+            "году"
+          ],
+          "explanation": "So far this year означает «с начала года до сих пор». Третья форма see — seen."
+        },
+        {
+          "id": "present-perfect-know",
+          "sentence": "I first met Leo in 2018 and I ___ him ever since.",
+          "cue": "know",
+          "answers": [
+            "have known"
+          ],
+          "answerGloss": "знаю",
+          "translation": "Я впервые встретил Лео в 2018 году и знаю его с тех пор.",
+          "glosses": [
+            "я",
+            "впервые",
+            "встретил",
+            "Лео",
+            "в",
+            "и",
+            "я",
+            "его",
+            "с",
+            "тех пор"
+          ],
+          "explanation": "Знакомство началось раньше и продолжается сейчас. Для know употребляется форма have known."
+        },
+        {
+          "id": "present-perfect-break",
+          "sentence": "Someone ___ the window. There is glass all over the floor.",
+          "cue": "break",
+          "answers": [
+            "has broken"
+          ],
+          "answerGloss": "разбил",
+          "translation": "Кто-то разбил окно. По всему полу осколки стекла.",
+          "glosses": [
+            "кто-то",
+            "артикль",
+            "окно",
+            "там",
+            "есть",
+            "стекло",
+            "по",
+            "всему",
+            "артикль",
+            "полу"
+          ],
+          "explanation": "По осколкам виден результат сейчас. С someone нужны has и третья форма broken."
+        },
+        {
+          "id": "present-perfect-finish",
+          "sentence": "We ___ our project, so we can go home early.",
+          "cue": "already / finish",
+          "answers": [
+            "have already finished",
+            "'ve already finished"
+          ],
+          "answerGloss": "уже закончили",
+          "translation": "Мы уже закончили проект, поэтому можем уйти домой пораньше.",
+          "glosses": [
+            "мы",
+            "наш",
+            "проект",
+            "поэтому",
+            "мы",
+            "можем",
+            "пойти",
+            "домой",
+            "пораньше"
+          ],
+          "explanation": "Already подчёркивает готовый результат к настоящему моменту."
+        },
+        {
+          "id": "present-perfect-visit",
+          "sentence": "Max ___ Japan, but he plans to go next spring.",
+          "cue": "never / visit",
+          "answers": [
+            "has never visited",
+            "'s never visited"
+          ],
+          "answerGloss": "никогда не бывал в",
+          "translation": "Макс никогда не был в Японии, но планирует поехать следующей весной.",
+          "glosses": [
+            "Макс",
+            "Японии",
+            "но",
+            "он",
+            "планирует",
+            "частица инфинитива",
+            "поехать",
+            "следующей",
+            "весной"
+          ],
+          "explanation": "Говорим о жизненном опыте до сегодняшнего дня. С Max ставим has never visited."
+        },
+        {
+          "id": "present-perfect-arrive",
+          "sentence": "Good news! The courier ___ with our parcels.",
+          "cue": "just / arrive",
+          "answers": [
+            "has just arrived",
+            "'s just arrived"
+          ],
+          "answerGloss": "только что прибыл",
+          "translation": "Хорошие новости! Курьер только что приехал с нашими посылками.",
+          "glosses": [
+            "хорошие",
+            "новости",
+            "артикль",
+            "курьер",
+            "с",
+            "нашими",
+            "посылками"
+          ],
+          "explanation": "Just указывает на только что свершившееся событие с результатом сейчас."
+        },
+        {
+          "id": "present-perfect-lose",
+          "sentence": "I cannot get in because I ___ my office badge.",
+          "cue": "lose",
+          "answers": [
+            "have lost",
+            "'ve lost"
+          ],
+          "answerGloss": "потерял",
+          "translation": "Я не могу войти, потому что потерял свой пропуск в офис.",
+          "glosses": [
+            "я",
+            "не могу",
+            "попасть",
+            "внутрь",
+            "потому что",
+            "я",
+            "мой",
+            "офисный",
+            "пропуск"
+          ],
+          "explanation": "Важен результат сейчас: без пропуска нельзя войти. Третья форма lose — lost."
+        }
+      ]
+    },
+    {
+      "id": "present-perfect-continuous",
+      "group": "Времена",
+      "title": "Present Perfect Continuous",
+      "level": "B1",
+      "rule": "Форма have или has been + глагол на -ing подчёркивает процесс до настоящего момента. Она часто показывает, как долго идёт действие, или объясняет видимые последствия недавно закончившегося действия.",
+      "examples": [
+        [
+          "I've been looking for my glasses all morning.",
+          "Я всё утро ищу очки."
+        ],
+        [
+          "Your hands are dirty. Have you been gardening?",
+          "У тебя грязные руки. Ты работал в саду?"
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "present-perfect-continuous-study",
+          "sentence": "You ___ for hours and you are still at your desk. Take a break!",
+          "cue": "study",
+          "answers": [
+            "have been studying"
+          ],
+          "answerGloss": "учишься",
+          "translation": "Ты учишься уже несколько часов и всё ещё за столом. Сделай перерыв!",
+          "glosses": [
+            "ты",
+            "в течение",
+            "часов",
+            "и",
+            "ты",
+            "глагол-связка",
+            "всё ещё",
+            "за",
+            "твоим",
+            "столом",
+            "сделай",
+            "артикль",
+            "перерыв"
+          ],
+          "explanation": "Подчёркиваем, что учёба длится уже несколько часов и ещё продолжается."
+        },
+        {
+          "id": "present-perfect-continuous-run",
+          "sentence": "Why are you out of breath? — I ___.",
+          "cue": "run",
+          "answers": [
+            "have been running"
+          ],
+          "answerGloss": "бегал",
+          "translation": "Почему ты запыхался? — Я бегал.",
+          "glosses": [
+            "почему",
+            "глагол-связка",
+            "ты",
+            "вне",
+            "предлог",
+            "дыхания",
+            "я"
+          ],
+          "explanation": "Действие до настоящего момента объясняет, почему говорящий запыхался."
+        },
+        {
+          "id": "present-perfect-continuous-rain",
+          "sentence": "It ___ since dawn, and it is still raining now.",
+          "cue": "rain",
+          "answers": [
+            "has been raining"
+          ],
+          "answerGloss": "идёт дождь",
+          "translation": "Дождь идёт с рассвета и всё ещё не прекратился.",
+          "glosses": [
+            "оно",
+            "с",
+            "рассвета",
+            "и",
+            "оно",
+            "глагол-связка",
+            "всё ещё",
+            "идёт дождь",
+            "сейчас"
+          ],
+          "explanation": "Дождь начался на рассвете и всё ещё идёт. С it ставим has been raining."
+        },
+        {
+          "id": "present-perfect-continuous-wait",
+          "sentence": "We ___ for this bus since half past four.",
+          "cue": "wait",
+          "answers": [
+            "have been waiting",
+            "'ve been waiting"
+          ],
+          "answerGloss": "ждём",
+          "translation": "Мы ждём этот автобус с половины пятого.",
+          "glosses": [
+            "мы",
+            "предлог после wait",
+            "этот",
+            "автобус",
+            "с",
+            "половины",
+            "после",
+            "четырёх"
+          ],
+          "explanation": "Since half past four подчёркивает длительность ожидания до настоящего момента."
+        },
+        {
+          "id": "present-perfect-continuous-learn",
+          "sentence": "Maya ___ Spanish for two years and speaks quite fluently now.",
+          "cue": "learn",
+          "answers": [
+            "has been learning",
+            "'s been learning"
+          ],
+          "answerGloss": "учит",
+          "translation": "Майя учит испанский уже два года и сейчас говорит довольно бегло.",
+          "glosses": [
+            "Майя",
+            "испанский",
+            "в течение",
+            "двух",
+            "лет",
+            "и",
+            "говорит",
+            "довольно",
+            "бегло",
+            "сейчас"
+          ],
+          "explanation": "For two years показывает длительный процесс, продолжающийся до сих пор."
+        },
+        {
+          "id": "present-perfect-continuous-paint",
+          "sentence": "Why is there paint on your sleeves? — I ___ the hallway.",
+          "cue": "paint",
+          "answers": [
+            "have been painting",
+            "'ve been painting"
+          ],
+          "answerGloss": "красил",
+          "translation": "Почему у тебя краска на рукавах? — Я красил коридор.",
+          "glosses": [
+            "почему",
+            "есть",
+            "там",
+            "краска",
+            "на",
+            "твоих",
+            "рукавах",
+            "я",
+            "артикль",
+            "коридор"
+          ],
+          "explanation": "Видимое последствие сейчас (краска на рукавах) объясняется недавним процессом."
+        },
+        {
+          "id": "present-perfect-continuous-sleep",
+          "sentence": "He looks exhausted because he ___ well lately.",
+          "cue": "not / sleep",
+          "answers": [
+            "has not been sleeping",
+            "hasn't been sleeping"
+          ],
+          "answerGloss": "плохо спит",
+          "translation": "Он выглядит вымотанным, потому что в последнее время плохо спит.",
+          "glosses": [
+            "он",
+            "выглядит",
+            "вымотанным",
+            "потому что",
+            "он",
+            "хорошо",
+            "в последнее время"
+          ],
+          "explanation": "Lately и состояние усталости указывают на недавний длительный процесс в отрицании."
+        }
+      ]
+    },
+    {
+      "id": "past-simple",
+      "group": "Времена",
+      "title": "Past Simple",
+      "level": "A1",
+      "rule": "Используй Past Simple для завершённых действий в прошлом, особенно когда известно, когда они произошли. У правильных глаголов добавляй -ed, а у неправильных используй вторую форму. После did нужна начальная форма.",
+      "examples": [
+        [
+          "We visited the museum yesterday.",
+          "Мы вчера посетили музей."
+        ],
+        [
+          "Did you find your keys?",
+          "Ты нашёл свои ключи?"
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "past-simple-go",
+          "sentence": "We ___ to the cinema last Saturday.",
+          "cue": "go",
+          "answers": [
+            "went"
+          ],
+          "answerGloss": "ходили",
+          "translation": "В прошлую субботу мы ходили в кино.",
+          "glosses": [
+            "мы",
+            "в",
+            "артикль",
+            "кино",
+            "в прошлую",
+            "субботу"
+          ],
+          "explanation": "Last Saturday указывает на завершённое прошлое. Вторая форма go — went."
+        },
+        {
+          "id": "past-simple-stop",
+          "sentence": "The rain ___ an hour ago.",
+          "cue": "stop",
+          "answers": [
+            "stopped"
+          ],
+          "answerGloss": "прекратился",
+          "translation": "Дождь прекратился час назад.",
+          "glosses": [
+            "артикль",
+            "дождь",
+            "артикль",
+            "час",
+            "назад"
+          ],
+          "explanation": "An hour ago требует Past Simple. В stopped удваивается p."
+        },
+        {
+          "id": "past-simple-hear",
+          "sentence": "I ___ the phone last night.",
+          "cue": "not / hear",
+          "answers": [
+            "did not hear",
+            "didn't hear"
+          ],
+          "answerGloss": "не слышал",
+          "translation": "Я не слышал телефон вчера вечером.",
+          "glosses": [
+            "я",
+            "артикль",
+            "телефон",
+            "прошлой",
+            "ночью"
+          ],
+          "explanation": "В отрицании прошедшее время выражает did. Hear остаётся в начальной форме."
+        },
+        {
+          "id": "past-simple-buy",
+          "sentence": "She ___ a warm scarf at the market yesterday.",
+          "cue": "buy",
+          "answers": [
+            "bought"
+          ],
+          "answerGloss": "купила",
+          "translation": "Вчера она купила тёплый шарф на рынке.",
+          "glosses": [
+            "она",
+            "артикль",
+            "тёплый",
+            "шарф",
+            "на",
+            "артикль",
+            "рынке",
+            "вчера"
+          ],
+          "explanation": "Yesterday указывает на завершённое действие в прошлом. Вторая форма buy — bought."
+        },
+        {
+          "id": "past-simple-forget",
+          "sentence": "Sorry, I completely ___ to reply to your message.",
+          "cue": "forget",
+          "answers": [
+            "forgot"
+          ],
+          "answerGloss": "забыл",
+          "translation": "Извини, я совсем забыл ответить на твоё сообщение.",
+          "glosses": [
+            "извини",
+            "я",
+            "совсем",
+            "частица инфинитива",
+            "ответить",
+            "на",
+            "твоё",
+            "сообщение"
+          ],
+          "explanation": "Речь о завершённом факте в прошлом. Вторая форма неправильного глагола forget — forgot."
+        },
+        {
+          "id": "past-simple-call",
+          "sentence": "___ you call the dentist this morning?",
+          "cue": "do / did",
+          "answers": [
+            "Did"
+          ],
+          "answerGloss": "вспомогательный глагол",
+          "translation": "Ты звонил стоматологу сегодня утром?",
+          "glosses": [
+            "ты",
+            "звонил",
+            "артикль",
+            "стоматологу",
+            "этим",
+            "утром"
+          ],
+          "explanation": "Вопрос о завершённом прошлом времени строится с помощью Did."
+        },
+        {
+          "id": "past-simple-meet",
+          "sentence": "They ___ outside the theatre ten minutes before the play started.",
+          "cue": "meet",
+          "answers": [
+            "met"
+          ],
+          "answerGloss": "встретились",
+          "translation": "Они встретились у театра за десять минут до начала спектакля.",
+          "glosses": [
+            "они",
+            "снаружи",
+            "артикль",
+            "театра",
+            "десять",
+            "минут",
+            "до",
+            "артикль",
+            "спектакль",
+            "начался"
+          ],
+          "explanation": "Событие произошло в конкретный момент прошлого. Вторая форма meet — met."
+        }
+      ]
+    },
+    {
+      "id": "past-continuous",
+      "group": "Времена",
+      "title": "Past Continuous",
+      "level": "A2",
+      "rule": "Ставь was или were и глагол на -ing, чтобы показать, что действие шло в определённый момент в прошлом. Эта форма часто задаёт фон для короткого события в Past Simple.",
+      "examples": [
+        [
+          "I was reading when you called.",
+          "Я читал, когда ты позвонил."
+        ],
+        [
+          "At six, they were still having dinner.",
+          "В шесть они всё ещё ужинали."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "past-continuous-sleep",
+          "sentence": "I ___ when the alarm went off.",
+          "cue": "sleep",
+          "answers": [
+            "was sleeping"
+          ],
+          "answerGloss": "спал",
+          "translation": "Я спал, когда сработал будильник.",
+          "glosses": [
+            "я",
+            "когда",
+            "артикль",
+            "будильник",
+            "сработал",
+            "часть went off"
+          ],
+          "explanation": "К моменту, когда сработал будильник, сон уже продолжался. С I ставим was."
+        },
+        {
+          "id": "past-continuous-play",
+          "sentence": "When I opened the door, the children ___ chess.",
+          "cue": "play",
+          "answers": [
+            "were playing"
+          ],
+          "answerGloss": "играли",
+          "translation": "Когда я открыл дверь, дети играли в шахматы.",
+          "glosses": [
+            "когда",
+            "я",
+            "открыл",
+            "артикль",
+            "дверь",
+            "артикль",
+            "дети",
+            "шахматы"
+          ],
+          "explanation": "К моменту открытия двери дети уже играли. С the children ставим were."
+        },
+        {
+          "id": "past-continuous-listen",
+          "sentence": "He missed the announcement because he ___ to the radio at the time.",
+          "cue": "not / listen",
+          "answers": [
+            "was not listening",
+            "wasn't listening"
+          ],
+          "answerGloss": "не слушал",
+          "translation": "Он пропустил объявление, потому что в тот момент не слушал радио.",
+          "glosses": [
+            "он",
+            "пропустил",
+            "артикль",
+            "объявление",
+            "потому что",
+            "он",
+            "предлог после listen",
+            "артикль",
+            "радио",
+            "в",
+            "артикль",
+            "время"
+          ],
+          "explanation": "At the time указывает на тот момент в прошлом. С he ставим was not listening."
+        },
+        {
+          "id": "past-continuous-cook",
+          "sentence": "While I ___ pasta, the lights suddenly went out.",
+          "cue": "cook",
+          "answers": [
+            "was cooking"
+          ],
+          "answerGloss": "готовил",
+          "translation": "Пока я готовил пасту, внезапно погас свет.",
+          "glosses": [
+            "пока",
+            "я",
+            "пасту",
+            "артикль",
+            "свет",
+            "внезапно",
+            "погас",
+            "часть went out"
+          ],
+          "explanation": "While вводит фоновое длительное действие в прошлом. С I ставим was cooking."
+        },
+        {
+          "id": "past-continuous-drive",
+          "sentence": "At eight o'clock last night, we ___ through heavy fog.",
+          "cue": "drive",
+          "answers": [
+            "were driving"
+          ],
+          "answerGloss": "ехали",
+          "translation": "Вчера в восемь вечера мы ехали сквозь густой туман.",
+          "glosses": [
+            "в",
+            "восемь",
+            "часов",
+            "прошлым",
+            "вечером",
+            "мы",
+            "через",
+            "густой",
+            "туман"
+          ],
+          "explanation": "Точное время в прошлом (at eight last night) задаёт действие в процессе. С we ставим were."
+        },
+        {
+          "id": "past-continuous-walk",
+          "sentence": "They ___ home along the river when the storm began.",
+          "cue": "walk",
+          "answers": [
+            "were walking"
+          ],
+          "answerGloss": "шли пешком",
+          "translation": "Они шли домой вдоль реки, когда началась гроза.",
+          "glosses": [
+            "они",
+            "домой",
+            "вдоль",
+            "артикль",
+            "реки",
+            "когда",
+            "артикль",
+            "гроза",
+            "началась"
+          ],
+          "explanation": "Прогулка шла в момент начала грозы. С they используем were walking."
+        },
+        {
+          "id": "past-continuous-study",
+          "sentence": "She ___ for her exam at midnight, so she did not see your text.",
+          "cue": "study",
+          "answers": [
+            "was studying"
+          ],
+          "answerGloss": "готовилась",
+          "translation": "В полночь она готовилась к экзамену, поэтому не увидела твоё сообщение.",
+          "glosses": [
+            "она",
+            "к",
+            "её",
+            "экзамену",
+            "в",
+            "полночь",
+            "поэтому",
+            "она",
+            "не",
+            "отрицание",
+            "видела",
+            "твоё",
+            "сообщение"
+          ],
+          "explanation": "At midnight указывает на момент в прошлом, когда процесс был в разгаре."
+        }
+      ]
+    },
+    {
+      "id": "past-perfect",
+      "group": "Времена",
+      "title": "Past Perfect",
+      "level": "B1",
+      "rule": "Ставь had и третью форму глагола, чтобы показать, что одно действие уже произошло к другому моменту в прошлом. Позднее событие обычно стоит в Past Simple.",
+      "examples": [
+        [
+          "When I got to the station, the train had already left.",
+          "Когда я пришёл на вокзал, поезд уже ушёл."
+        ],
+        [
+          "The shop was closed because the owner had gone home.",
+          "Магазин был закрыт, потому что владелец ушёл домой."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "past-perfect-eat",
+          "sentence": "By the time I arrived, everyone ___ dinner and was ready to leave.",
+          "cue": "already / eat",
+          "answers": [
+            "had already eaten"
+          ],
+          "answerGloss": "уже поужинал",
+          "translation": "К тому времени, как я пришёл, все уже поужинали и были готовы уходить.",
+          "glosses": [
+            "к",
+            "артикль",
+            "времени",
+            "я",
+            "пришёл",
+            "все",
+            "ужин",
+            "и",
+            "были",
+            "готовы",
+            "частица инфинитива",
+            "уходить"
+          ],
+          "explanation": "Ужин закончился до моего прихода. Третья форма eat — eaten."
+        },
+        {
+          "id": "past-perfect-see",
+          "sentence": "It was her first time at the sea. Until then, she ___ the ocean.",
+          "cue": "never / see",
+          "answers": [
+            "had never seen"
+          ],
+          "answerGloss": "никогда не видела",
+          "translation": "Она впервые приехала на море. До этого она никогда не видела океан.",
+          "glosses": [
+            "это",
+            "был",
+            "её",
+            "первый",
+            "раз",
+            "на",
+            "артикль",
+            "море",
+            "до",
+            "того момента",
+            "она",
+            "артикль",
+            "океан"
+          ],
+          "explanation": "Until then задаёт точку в прошлом. До неё у героини не было такого опыта."
+        },
+        {
+          "id": "past-perfect-forget",
+          "sentence": "When we reached the hotel, I realised that I ___ my passport at home.",
+          "cue": "forget",
+          "answers": [
+            "had forgotten"
+          ],
+          "answerGloss": "забыл",
+          "translation": "Когда мы добрались до отеля, я понял, что забыл паспорт дома.",
+          "glosses": [
+            "когда",
+            "мы",
+            "добрались",
+            "артикль",
+            "отеля",
+            "я",
+            "понял",
+            "что",
+            "я",
+            "мой",
+            "паспорт",
+            "в",
+            "доме"
+          ],
+          "explanation": "Сначала паспорт остался дома, а позже я это заметил. Используем had forgotten."
+        },
+        {
+          "id": "past-perfect-leave",
+          "sentence": "We ran to the platform, but the express train ___.",
+          "cue": "already / leave",
+          "answers": [
+            "had already left"
+          ],
+          "answerGloss": "уже ушёл",
+          "translation": "Мы прибежали на платформу, но скорый поезд уже ушёл.",
+          "glosses": [
+            "мы",
+            "прибежали",
+            "на",
+            "артикль",
+            "платформу",
+            "но",
+            "артикль",
+            "скорый",
+            "поезд"
+          ],
+          "explanation": "Поезд ушёл раньше, чем мы добежали до платформы. Третья форма leave — left."
+        },
+        {
+          "id": "past-perfect-finish",
+          "sentence": "Before the client called, the team ___ the revised draft.",
+          "cue": "finish",
+          "answers": [
+            "had finished"
+          ],
+          "answerGloss": "закончила",
+          "translation": "До звонка клиента команда уже закончила исправленный черновик.",
+          "glosses": [
+            "до того как",
+            "артикль",
+            "клиент",
+            "позвонил",
+            "артикль",
+            "команда",
+            "артикль",
+            "исправленный",
+            "черновик"
+          ],
+          "explanation": "Работа над черновиком завершилась до звонка клиента."
+        },
+        {
+          "id": "past-perfect-meet",
+          "sentence": "He recognised her name even though they ___ in person before.",
+          "cue": "not / meet",
+          "answers": [
+            "had not met",
+            "hadn't met"
+          ],
+          "answerGloss": "не встречались",
+          "translation": "Он узнал её имя, хотя раньше они лично не встречались.",
+          "glosses": [
+            "он",
+            "узнал",
+            "её",
+            "имя",
+            "даже",
+            "хотя",
+            "они",
+            "лично",
+            "человек",
+            "раньше"
+          ],
+          "explanation": "Отрицание в Past Perfect показывает отсутствие опыта до прошлого момента."
+        },
+        {
+          "id": "past-perfect-close",
+          "sentence": "By the time we got to the pharmacy, it ___ for the evening.",
+          "cue": "close",
+          "answers": [
+            "had closed"
+          ],
+          "answerGloss": "уже закрылась",
+          "translation": "К тому моменту, как мы дошли до аптеки, она уже закрылась на вечер.",
+          "glosses": [
+            "к",
+            "артикль",
+            "времени",
+            "мы",
+            "добрались",
+            "до",
+            "артикль",
+            "аптеки",
+            "она",
+            "на",
+            "артикль",
+            "вечер"
+          ],
+          "explanation": "Аптека закрылась ещё до нашего прихода. Ставим had closed."
+        }
+      ]
+    },
+    {
+      "id": "past-perfect-continuous",
+      "group": "Времена",
+      "title": "Past Perfect Continuous",
+      "level": "B2",
+      "rule": "Форма had been + глагол на -ing показывает, как долго действие шло до определённого момента в прошлом. Она также помогает объяснить состояние человека или вещи в этот момент.",
+      "examples": [
+        [
+          "The ground was wet because it had been raining all night.",
+          "Земля была мокрой, потому что всю ночь шёл дождь."
+        ],
+        [
+          "I'd been waiting for an hour when the bus finally came.",
+          "Я ждал уже час, когда автобус наконец приехал."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "past-perfect-continuous-work",
+          "sentence": "Before she finally rested, she ___ without a break for ten hours.",
+          "cue": "work",
+          "answers": [
+            "had been working"
+          ],
+          "answerGloss": "работала",
+          "translation": "Прежде чем наконец отдохнуть, она работала без перерыва десять часов.",
+          "glosses": [
+            "прежде чем",
+            "она",
+            "наконец",
+            "отдохнула",
+            "она",
+            "без",
+            "артикль",
+            "перерыва",
+            "в течение",
+            "десяти",
+            "часов"
+          ],
+          "explanation": "Десятичасовая работа шла до того, как она наконец отдохнула."
+        },
+        {
+          "id": "past-perfect-continuous-rain",
+          "sentence": "The ground was soaked because it ___ all night and was still raining at sunrise.",
+          "cue": "rain",
+          "answers": [
+            "had been raining"
+          ],
+          "answerGloss": "шёл дождь",
+          "translation": "Земля промокла насквозь, потому что дождь шёл всю ночь и на рассвете всё ещё продолжался.",
+          "glosses": [
+            "артикль",
+            "земля",
+            "была",
+            "промокшей",
+            "потому что",
+            "оно",
+            "всю",
+            "ночь",
+            "и",
+            "было",
+            "всё ещё",
+            "идущим дождём",
+            "на",
+            "рассвете"
+          ],
+          "explanation": "Подчёркиваем длительность дождя до указанного момента в прошлом."
+        },
+        {
+          "id": "past-perfect-continuous-drive",
+          "sentence": "He was exhausted. He ___ non-stop since five that morning.",
+          "cue": "drive",
+          "answers": [
+            "had been driving"
+          ],
+          "answerGloss": "вёл машину",
+          "translation": "Он был без сил. Он ехал без остановок с пяти утра того дня.",
+          "glosses": [
+            "он",
+            "был",
+            "вымотан",
+            "он",
+            "без",
+            "остановок",
+            "с",
+            "пяти",
+            "того",
+            "утра"
+          ],
+          "explanation": "Длительный процесс до того момента объясняет, почему он был уставшим."
+        },
+        {
+          "id": "past-perfect-continuous-wait",
+          "sentence": "We ___ at the gate for forty minutes before the boarding began.",
+          "cue": "wait",
+          "answers": [
+            "had been waiting"
+          ],
+          "answerGloss": "ждали",
+          "translation": "Мы ждали у выхода на посадку сорок минут, прежде чем началась посадка.",
+          "glosses": [
+            "мы",
+            "у",
+            "артикль",
+            "выхода",
+            "в течение",
+            "сорока",
+            "минут",
+            "прежде чем",
+            "артикль",
+            "посадка",
+            "началась"
+          ],
+          "explanation": "Ожидание длилось сорок минут до начала посадки в прошлом."
+        },
+        {
+          "id": "past-perfect-continuous-run",
+          "sentence": "Her knees ached because she ___ on steep trails all week.",
+          "cue": "run",
+          "answers": [
+            "had been running"
+          ],
+          "answerGloss": "бегала",
+          "translation": "У неё болели колени, потому что всю неделю она бегала по крутым тропам.",
+          "glosses": [
+            "её",
+            "колени",
+            "болели",
+            "потому что",
+            "она",
+            "по",
+            "крутым",
+            "тропам",
+            "всю",
+            "неделю"
+          ],
+          "explanation": "Боль в коленях в прошлом объясняется длительными пробежками до этого момента."
+        },
+        {
+          "id": "past-perfect-continuous-search",
+          "sentence": "They ___ for the missing receipt for an hour when Tom spotted it under the sofa.",
+          "cue": "search",
+          "answers": [
+            "had been searching"
+          ],
+          "answerGloss": "искали",
+          "translation": "Они уже час искали пропавший чек, когда Том заметил его под диваном.",
+          "glosses": [
+            "они",
+            "предлог после search",
+            "артикль",
+            "пропавший",
+            "чек",
+            "в течение",
+            "артикль",
+            "часа",
+            "когда",
+            "Том",
+            "заметил",
+            "его",
+            "под",
+            "артикль",
+            "диваном"
+          ],
+          "explanation": "Поиски длились час до момента находки. Используем had been searching."
+        },
+        {
+          "id": "past-perfect-continuous-live",
+          "sentence": "Before moving to Lyon, he ___ in Bristol for six years.",
+          "cue": "live",
+          "answers": [
+            "had been living"
+          ],
+          "answerGloss": "жил",
+          "translation": "До переезда в Лион он жил в Бристоле шесть лет.",
+          "glosses": [
+            "до",
+            "переезда",
+            "в",
+            "Лион",
+            "он",
+            "в",
+            "Бристоле",
+            "в течение",
+            "шести",
+            "лет"
+          ],
+          "explanation": "Подчёркиваем шестилетнюю длительность проживания до переезда в прошлом."
+        }
+      ]
+    },
+    {
+      "id": "future-simple",
+      "group": "Времена",
+      "title": "Future Simple",
+      "level": "A2",
+      "rule": "После will или will not ставь начальную форму глагола. Will подходит для предсказания, обещания, предложения помощи и решения, принятого в момент разговора.",
+      "examples": [
+        [
+          "I'll open the window.",
+          "Я открою окно."
+        ],
+        [
+          "I think the exam will be easy.",
+          "Думаю, экзамен будет лёгким."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "future-simple-carry",
+          "sentence": "That box looks heavy. Don't worry, I ___ it for you.",
+          "cue": "carry",
+          "answers": [
+            "will carry",
+            "'ll carry"
+          ],
+          "answerGloss": "понесу",
+          "translation": "Эта коробка выглядит тяжёлой. Не переживай, я понесу её за тебя.",
+          "glosses": [
+            "та",
+            "коробка",
+            "выглядит",
+            "тяжёлой",
+            "не",
+            "переживай",
+            "я",
+            "её",
+            "для",
+            "тебя"
+          ],
+          "explanation": "Говорящий предлагает помощь в момент разговора. Здесь подходит will carry."
+        },
+        {
+          "id": "future-simple-be",
+          "sentence": "I think the weather ___ better tomorrow.",
+          "cue": "be",
+          "answers": [
+            "will be"
+          ],
+          "answerGloss": "будет",
+          "translation": "Думаю, завтра погода будет лучше.",
+          "glosses": [
+            "я",
+            "думаю",
+            "артикль",
+            "погода",
+            "лучше",
+            "завтра"
+          ],
+          "explanation": "I think вводит прогноз. После will используем начальную форму be."
+        },
+        {
+          "id": "future-simple-tell",
+          "sentence": "I promise I ___ anyone.",
+          "cue": "not / tell",
+          "answers": [
+            "will not tell",
+            "won't tell"
+          ],
+          "answerGloss": "не расскажу",
+          "translation": "Обещаю, я никому не расскажу.",
+          "glosses": [
+            "я",
+            "обещаю",
+            "я",
+            "никому"
+          ],
+          "explanation": "В обещании с отрицанием используем will not или его сокращение won’t."
+        },
+        {
+          "id": "future-simple-help",
+          "sentence": "You have so many bags. Wait here, I ___ you load the car.",
+          "cue": "help",
+          "answers": [
+            "will help",
+            "'ll help"
+          ],
+          "answerGloss": "помогу",
+          "translation": "У тебя столько сумок. Подожди здесь, я помогу загрузить машину.",
+          "glosses": [
+            "у тебя",
+            "есть",
+            "так",
+            "много",
+            "сумок",
+            "подожди",
+            "здесь",
+            "я",
+            "тебе",
+            "загрузить",
+            "артикль",
+            "машину"
+          ],
+          "explanation": "Спонтанное предложение помощи выражается через will + начальную форму."
+        },
+        {
+          "id": "future-simple-rain",
+          "sentence": "Look at those grey clouds. I expect it ___ later this afternoon.",
+          "cue": "rain",
+          "answers": [
+            "will rain",
+            "'ll rain"
+          ],
+          "answerGloss": "пойдёт дождь",
+          "translation": "Посмотри на те серые тучи. Полагаю, позже днём пойдёт дождь.",
+          "glosses": [
+            "посмотри",
+            "на",
+            "те",
+            "серые",
+            "тучи",
+            "я",
+            "полагаю",
+            "оно",
+            "позже",
+            "этим",
+            "днём"
+          ],
+          "explanation": "I expect вводит прогноз на будущее. После will ставим начальную форму rain."
+        },
+        {
+          "id": "future-simple-forget",
+          "sentence": "Write down the code, or you ___ it by Monday.",
+          "cue": "forget",
+          "answers": [
+            "will forget",
+            "'ll forget"
+          ],
+          "answerGloss": "забудешь",
+          "translation": "Запиши код, иначе ты забудешь его к понедельнику.",
+          "glosses": [
+            "запиши",
+            "часть write down",
+            "артикль",
+            "код",
+            "иначе",
+            "ты",
+            "его",
+            "к",
+            "понедельнику"
+          ],
+          "explanation": "Предсказание результата в будущем передаётся через will forget."
+        },
+        {
+          "id": "future-simple-call",
+          "sentence": "Do not stay up waiting. I ___ you as soon as I land.",
+          "cue": "call",
+          "answers": [
+            "will call",
+            "'ll call"
+          ],
+          "answerGloss": "позвоню",
+          "translation": "Не жди меня допоздна. Я позвоню, как только приземлюсь.",
+          "glosses": [
+            "не",
+            "отрицание",
+            "оставайся",
+            "бодрствуя",
+            "в ожидании",
+            "я",
+            "тебе",
+            "как",
+            "только",
+            "как",
+            "я",
+            "приземлюсь"
+          ],
+          "explanation": "Обещание позвонить в будущем оформляется с помощью will call."
+        }
+      ]
+    },
+    {
+      "id": "future-continuous",
+      "group": "Времена",
+      "title": "Future Continuous",
+      "level": "B1",
+      "rule": "Форма will be + глагол на -ing подчёркивает действие, которое будет происходить в определённый момент в будущем.",
+      "examples": [
+        [
+          "This time tomorrow, we'll be flying to Rome.",
+          "Завтра в это время мы будем лететь в Рим."
+        ],
+        [
+          "Don't call at nine. I'll be driving.",
+          "Не звони в девять. Я буду за рулём."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "future-continuous-sleep",
+          "sentence": "Please be quiet when you get home at midnight. I ___ then.",
+          "cue": "sleep",
+          "answers": [
+            "will be sleeping",
+            "'ll be sleeping"
+          ],
+          "answerGloss": "буду спать",
+          "translation": "Пожалуйста, веди себя тихо, когда вернёшься в полночь. Я тогда уже буду спать.",
+          "glosses": [
+            "пожалуйста",
+            "будь",
+            "тихим",
+            "когда",
+            "ты",
+            "доберёшься",
+            "домой",
+            "в",
+            "полночь",
+            "я",
+            "тогда"
+          ],
+          "explanation": "Когда собеседник вернётся, сон уже будет идти."
+        },
+        {
+          "id": "future-continuous-work",
+          "sentence": "At three tomorrow, we ___ on the report together.",
+          "cue": "work",
+          "answers": [
+            "will be working",
+            "'ll be working"
+          ],
+          "answerGloss": "будем работать",
+          "translation": "Завтра в три мы будем вместе работать над отчётом.",
+          "glosses": [
+            "в",
+            "три",
+            "завтра",
+            "мы",
+            "над",
+            "артикль",
+            "отчётом",
+            "вместе"
+          ],
+          "explanation": "At three tomorrow задаёт момент, в который работа будет в процессе."
+        },
+        {
+          "id": "future-continuous-drive",
+          "sentence": "Do not call us at ten. We ___ through the mountains then.",
+          "cue": "drive",
+          "answers": [
+            "will be driving",
+            "'ll be driving"
+          ],
+          "answerGloss": "будем ехать",
+          "translation": "Не звони нам в десять. В это время мы будем ехать через горы.",
+          "glosses": [
+            "не",
+            "отрицание",
+            "звони",
+            "нам",
+            "в",
+            "десять",
+            "мы",
+            "через",
+            "артикль",
+            "горы",
+            "тогда"
+          ],
+          "explanation": "В десять поездка будет в процессе. Ставим will be driving."
+        },
+        {
+          "id": "future-continuous-fly",
+          "sentence": "This time next Friday, they ___ over the Alps.",
+          "cue": "fly",
+          "answers": [
+            "will be flying",
+            "'ll be flying"
+          ],
+          "answerGloss": "будут лететь",
+          "translation": "В следующую пятницу в это время они будут лететь над Альпами.",
+          "glosses": [
+            "в это",
+            "время",
+            "в следующую",
+            "пятницу",
+            "они",
+            "над",
+            "артикль",
+            "Альпами"
+          ],
+          "explanation": "This time next Friday обозначает конкретный момент в будущем, когда полёт будет в процессе."
+        },
+        {
+          "id": "future-continuous-wait",
+          "sentence": "When your train arrives, I ___ right outside the main entrance.",
+          "cue": "wait",
+          "answers": [
+            "will be waiting",
+            "'ll be waiting"
+          ],
+          "answerGloss": "буду ждать",
+          "translation": "Когда прибудет твой поезд, я буду ждать прямо у главного входа.",
+          "glosses": [
+            "когда",
+            "твой",
+            "поезд",
+            "прибудет",
+            "я",
+            "прямо",
+            "снаружи",
+            "артикль",
+            "главного",
+            "входа"
+          ],
+          "explanation": "Ожидание будет идти в момент прибытия поезда."
+        },
+        {
+          "id": "future-continuous-cook",
+          "sentence": "Come around seven if you like. I ___ soup by then.",
+          "cue": "cook",
+          "answers": [
+            "will be cooking",
+            "'ll be cooking"
+          ],
+          "answerGloss": "буду готовить",
+          "translation": "Заходи около семи, если хочешь. Я к тому времени буду готовить суп.",
+          "glosses": [
+            "приходи",
+            "около",
+            "семи",
+            "если",
+            "ты",
+            "хочешь",
+            "я",
+            "суп",
+            "к",
+            "тому времени"
+          ],
+          "explanation": "К семи часам готовка уже будет в самом разгаре."
+        },
+        {
+          "id": "future-continuous-study",
+          "sentence": "At nine tomorrow morning, Marta ___ in the quiet reading room.",
+          "cue": "study",
+          "answers": [
+            "will be studying",
+            "'ll be studying"
+          ],
+          "answerGloss": "будет заниматься",
+          "translation": "Завтра в девять утра Марта будет заниматься в тихом читальном зале.",
+          "glosses": [
+            "в",
+            "девять",
+            "завтра",
+            "утром",
+            "Марта",
+            "в",
+            "артикль",
+            "тихом",
+            "читальном",
+            "зале"
+          ],
+          "explanation": "Точное время завтра утром требует Future Continuous."
+        }
+      ]
+    },
+    {
+      "id": "future-perfect",
+      "group": "Времена",
+      "title": "Future Perfect",
+      "level": "B2",
+      "rule": "Используй will have и третью форму глагола, когда смотришь из будущего на результат, который уже будет достигнут к определённому сроку. Срок часто вводит by.",
+      "examples": [
+        [
+          "By Friday, we'll have sent all the invitations.",
+          "К пятнице мы уже разошлём все приглашения."
+        ],
+        [
+          "By the time you get here, the shop will have closed.",
+          "К тому моменту, как ты сюда доберёшься, магазин уже закроется."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "future-perfect-finish",
+          "sentence": "By the time you get home, we ___ dinner and washed the dishes.",
+          "cue": "finish",
+          "answers": [
+            "will have finished",
+            "'ll have finished"
+          ],
+          "answerGloss": "уже закончим",
+          "translation": "К тому моменту, как ты придёшь домой, мы уже поужинаем и помоем посуду.",
+          "glosses": [
+            "к",
+            "артикль",
+            "времени",
+            "ты",
+            "доберёшься",
+            "домой",
+            "мы",
+            "ужин",
+            "и",
+            "помыли",
+            "артикль",
+            "посуду"
+          ],
+          "explanation": "К моменту возвращения оба действия завершатся. Will have относится и к finished, и к washed."
+        },
+        {
+          "id": "future-perfect-read",
+          "sentence": "At the end of the month, I ___ all twelve chapters.",
+          "cue": "read",
+          "answers": [
+            "will have read",
+            "'ll have read"
+          ],
+          "answerGloss": "прочитаю",
+          "translation": "К концу месяца я уже прочитаю все двенадцать глав.",
+          "glosses": [
+            "в",
+            "артикль",
+            "конце",
+            "предлог",
+            "артикль",
+            "месяца",
+            "я",
+            "все",
+            "двенадцать",
+            "глав"
+          ],
+          "explanation": "Речь о количестве уже прочитанных глав к концу месяца."
+        },
+        {
+          "id": "future-perfect-save",
+          "sentence": "By December, they ___ enough money to move.",
+          "cue": "save",
+          "answers": [
+            "will have saved",
+            "'ll have saved"
+          ],
+          "answerGloss": "накопят",
+          "translation": "К декабрю они уже накопят достаточно денег для переезда.",
+          "glosses": [
+            "к",
+            "декабрю",
+            "они",
+            "достаточно",
+            "денег",
+            "чтобы",
+            "переехать"
+          ],
+          "explanation": "К декабрю накопленная сумма уже будет достаточной для переезда."
+        },
+        {
+          "id": "future-perfect-send",
+          "sentence": "By five o'clock today, I ___ every invoice on the list.",
+          "cue": "send",
+          "answers": [
+            "will have sent",
+            "'ll have sent"
+          ],
+          "answerGloss": "отправлю",
+          "translation": "К пяти часам сегодня я уже отправлю каждый счёт из списка.",
+          "glosses": [
+            "к",
+            "пяти",
+            "часам",
+            "сегодня",
+            "я",
+            "каждый",
+            "счёт",
+            "в",
+            "артикль",
+            "списке"
+          ],
+          "explanation": "By five o'clock задаёт крайний срок, к которому все счета уже будут отправлены."
+        },
+        {
+          "id": "future-perfect-build",
+          "sentence": "By next autumn, the city ___ the new footbridge over the canal.",
+          "cue": "build",
+          "answers": [
+            "will have built"
+          ],
+          "answerGloss": "построит",
+          "translation": "К следующей осени город уже построит новый пешеходный мост через канал.",
+          "glosses": [
+            "к",
+            "следующей",
+            "осени",
+            "артикль",
+            "город",
+            "артикль",
+            "новый",
+            "пешеходный мост",
+            "через",
+            "артикль",
+            "канал"
+          ],
+          "explanation": "К следующей осени строительство завершится. Третья форма build — built."
+        },
+        {
+          "id": "future-perfect-land",
+          "sentence": "Do not worry about the delay. Our flight ___ before noon.",
+          "cue": "land",
+          "answers": [
+            "will have landed"
+          ],
+          "answerGloss": "уже приземлится",
+          "translation": "Не волнуйся из-за задержки. Наш рейс уже приземлится до полудня.",
+          "glosses": [
+            "не",
+            "отрицание",
+            "волнуйся",
+            "о",
+            "артикль",
+            "задержке",
+            "наш",
+            "рейс",
+            "до",
+            "полудня"
+          ],
+          "explanation": "Before noon задаёт будущую границу, к которой самолёт уже сядет."
+        },
+        {
+          "id": "future-perfect-paint",
+          "sentence": "By Sunday evening, we ___ both bedrooms.",
+          "cue": "paint",
+          "answers": [
+            "will have painted",
+            "'ll have painted"
+          ],
+          "answerGloss": "покрасим",
+          "translation": "К вечеру воскресенья мы уже покрасим обе спальни.",
+          "glosses": [
+            "к",
+            "воскресенью",
+            "вечеру",
+            "мы",
+            "обе",
+            "спальни"
+          ],
+          "explanation": "К вечеру воскресенья результат уже будет готов: обе спальни будут покрашены."
+        }
+      ]
+    },
+    {
+      "id": "future-perfect-continuous",
+      "group": "Времена",
+      "title": "Future Perfect Continuous",
+      "level": "B2",
+      "rule": "Форма will have been + глагол на -ing показывает, сколько времени будет длиться процесс к выбранному моменту в будущем. Здесь важна длительность действия.",
+      "examples": [
+        [
+          "By July, I'll have been working here for five years.",
+          "К июлю исполнится пять лет с тех пор, как я здесь работаю."
+        ],
+        [
+          "At noon, they will have been hiking for six hours.",
+          "К полудню они будут идти уже шесть часов."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "future-perfect-continuous-study",
+          "sentence": "By the time the library closes, she ___ for six hours straight.",
+          "cue": "study",
+          "answers": [
+            "will have been studying",
+            "'ll have been studying"
+          ],
+          "answerGloss": "будет учиться",
+          "translation": "К моменту закрытия библиотеки она будет заниматься уже шесть часов подряд.",
+          "glosses": [
+            "к",
+            "артикль",
+            "времени",
+            "артикль",
+            "библиотека",
+            "закроется",
+            "она",
+            "в течение",
+            "шести",
+            "часов",
+            "подряд"
+          ],
+          "explanation": "Отсчитываем шесть часов непрерывной учёбы к моменту закрытия библиотеки."
+        },
+        {
+          "id": "future-perfect-continuous-wait",
+          "sentence": "When the next bus comes, we ___ in the cold for an hour.",
+          "cue": "wait",
+          "answers": [
+            "will have been waiting",
+            "'ll have been waiting"
+          ],
+          "answerGloss": "будем ждать",
+          "translation": "Когда приедет следующий автобус, мы будем ждать на холоде уже целый час.",
+          "glosses": [
+            "когда",
+            "артикль",
+            "следующий",
+            "автобус",
+            "приедет",
+            "мы",
+            "на",
+            "артикль",
+            "холоде",
+            "в течение",
+            "артикль",
+            "часа"
+          ],
+          "explanation": "Продолжительность ожидания измеряется к будущему моменту приезда автобуса."
+        },
+        {
+          "id": "future-perfect-continuous-drive",
+          "sentence": "At noon, I ___ without a break for four hours.",
+          "cue": "drive",
+          "answers": [
+            "will have been driving",
+            "'ll have been driving"
+          ],
+          "answerGloss": "буду за рулём",
+          "translation": "К полудню я буду за рулём без перерыва уже четыре часа.",
+          "glosses": [
+            "в",
+            "полдень",
+            "я",
+            "без",
+            "артикль",
+            "перерыва",
+            "в течение",
+            "четырёх",
+            "часов"
+          ],
+          "explanation": "К полудню вождение будет длиться уже четыре часа."
+        },
+        {
+          "id": "future-perfect-continuous-work",
+          "sentence": "By next April, Nora ___ at this studio for five years.",
+          "cue": "work",
+          "answers": [
+            "will have been working"
+          ],
+          "answerGloss": "будет работать",
+          "translation": "К следующему апрелю Нора будет работать в этой студии уже пять лет.",
+          "glosses": [
+            "к",
+            "следующему",
+            "апрелю",
+            "Нора",
+            "в",
+            "этой",
+            "студии",
+            "в течение",
+            "пяти",
+            "лет"
+          ],
+          "explanation": "К апрелю исполнится пять лет с начала её работы здесь."
+        },
+        {
+          "id": "future-perfect-continuous-hike",
+          "sentence": "By sunset, the group ___ along the ridge for seven hours.",
+          "cue": "hike",
+          "answers": [
+            "will have been hiking"
+          ],
+          "answerGloss": "будет идти",
+          "translation": "К закату группа будет идти вдоль хребта уже семь часов.",
+          "glosses": [
+            "к",
+            "закату",
+            "артикль",
+            "группа",
+            "вдоль",
+            "артикль",
+            "хребта",
+            "в течение",
+            "семи",
+            "часов"
+          ],
+          "explanation": "Подчёркиваем общую длительность похода к закату."
+        },
+        {
+          "id": "future-perfect-continuous-teach",
+          "sentence": "In September, Professor Lin ___ physics here for twenty years.",
+          "cue": "teach",
+          "answers": [
+            "will have been teaching"
+          ],
+          "answerGloss": "будет преподавать",
+          "translation": "В сентябре исполнится двадцать лет, как профессор Лин преподаёт здесь физику.",
+          "glosses": [
+            "в",
+            "сентябре",
+            "профессор",
+            "Лин",
+            "физику",
+            "здесь",
+            "в течение",
+            "двадцати",
+            "лет"
+          ],
+          "explanation": "Измеряем двадцатилетнюю длительность преподавания к будущей дате."
+        },
+        {
+          "id": "future-perfect-continuous-live",
+          "sentence": "By March, we ___ in this flat for a full decade.",
+          "cue": "live",
+          "answers": [
+            "will have been living",
+            "'ll have been living"
+          ],
+          "answerGloss": "будем жить",
+          "translation": "К марту мы будем жить в этой квартире ровно десять лет.",
+          "glosses": [
+            "к",
+            "марту",
+            "мы",
+            "в",
+            "этой",
+            "квартире",
+            "в течение",
+            "артикль",
+            "полного",
+            "десятилетия"
+          ],
+          "explanation": "К марту наберётся десять лет проживания в этой квартире."
+        }
+      ]
+    },
+    {
+      "id": "zero-conditional",
+      "group": "Условные предложения",
+      "title": "Zero Conditional",
+      "level": "A2",
+      "rule": "Для закономерностей, привычных результатов и фактов ставь Present Simple в обеих частях. If можно заменить на when, если имеется в виду «всякий раз, когда».",
+      "examples": [
+        [
+          "If water freezes, it turns into ice.",
+          "Когда вода замерзает, она превращается в лёд."
+        ],
+        [
+          "If I work late, I take the bus home.",
+          "Когда я работаю допоздна, я еду домой на автобусе."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "zero-conditional-melt",
+          "sentence": "If you heat ice, it ___.",
+          "cue": "melt",
+          "answers": [
+            "melts"
+          ],
+          "answerGloss": "тает",
+          "translation": "Если нагреть лёд, он тает.",
+          "glosses": [
+            "если",
+            "ты",
+            "нагреваешь",
+            "лёд",
+            "он"
+          ],
+          "explanation": "Это общий факт. С it ставим melts в Present Simple."
+        },
+        {
+          "id": "zero-conditional-turn",
+          "sentence": "Whenever this room gets hot, the fan ___ on automatically.",
+          "cue": "turn",
+          "answers": [
+            "turns"
+          ],
+          "answerGloss": "включается",
+          "translation": "Всякий раз, когда в комнате становится жарко, вентилятор включается автоматически.",
+          "glosses": [
+            "всякий раз",
+            "эта",
+            "комната",
+            "становится",
+            "жаркой",
+            "артикль",
+            "вентилятор",
+            "часть turn on",
+            "автоматически"
+          ],
+          "explanation": "Whenever обозначает привычный результат. У глагола появляется окончание -s."
+        },
+        {
+          "id": "zero-conditional-get",
+          "sentence": "If plants ___ enough light, they often grow slowly.",
+          "cue": "not / get",
+          "answers": [
+            "do not get",
+            "don't get"
+          ],
+          "answerGloss": "не получают",
+          "translation": "Если растения не получают достаточно света, они часто растут медленно.",
+          "glosses": [
+            "если",
+            "растения",
+            "достаточно",
+            "света",
+            "они",
+            "часто",
+            "растут",
+            "медленно"
+          ],
+          "explanation": "Это закономерность. С plants в отрицании используем do not get."
+        },
+        {
+          "id": "zero-conditional-freeze",
+          "sentence": "If water drops below zero degrees, it ___.",
+          "cue": "freeze",
+          "answers": [
+            "freezes"
+          ],
+          "answerGloss": "замерзает",
+          "translation": "Если температура воды падает ниже нуля градусов, она замерзает.",
+          "glosses": [
+            "если",
+            "вода",
+            "падает",
+            "ниже",
+            "нуля",
+            "градусов",
+            "она"
+          ],
+          "explanation": "Физическая закономерность передаётся через Present Simple в обеих частях."
+        },
+        {
+          "id": "zero-conditional-press",
+          "sentence": "If you ___ this red button, the machine stops immediately.",
+          "cue": "press",
+          "answers": [
+            "press"
+          ],
+          "answerGloss": "нажимаешь",
+          "translation": "Если нажать эту красную кнопку, машина немедленно останавливается.",
+          "glosses": [
+            "если",
+            "ты",
+            "эту",
+            "красную",
+            "кнопку",
+            "артикль",
+            "машина",
+            "останавливается",
+            "немедленно"
+          ],
+          "explanation": "Инструкция описывает постоянный результат. После if ставим Present Simple."
+        },
+        {
+          "id": "zero-conditional-skip",
+          "sentence": "When I skip breakfast, I always ___ a headache by noon.",
+          "cue": "get",
+          "answers": [
+            "get"
+          ],
+          "answerGloss": "получаю",
+          "translation": "Когда я пропускаю завтрак, у меня всегда к полудню болит голова.",
+          "glosses": [
+            "когда",
+            "я",
+            "пропускаю",
+            "завтрак",
+            "я",
+            "всегда",
+            "артикль",
+            "головную боль",
+            "к",
+            "полудню"
+          ],
+          "explanation": "Привычный повторяющийся результат выражается через Present Simple."
+        },
+        {
+          "id": "zero-conditional-mix",
+          "sentence": "If you mix blue and yellow paint, you ___ green.",
+          "cue": "get",
+          "answers": [
+            "get"
+          ],
+          "answerGloss": "получаешь",
+          "translation": "Если смешать синюю и жёлтую краски, получится зелёный цвет.",
+          "glosses": [
+            "если",
+            "ты",
+            "смешиваешь",
+            "синюю",
+            "и",
+            "жёлтую",
+            "краску",
+            "ты",
+            "зелёный"
+          ],
+          "explanation": "Это неизменное правило смешивания цветов. В обеих частях используется Present Simple."
+        }
+      ]
+    },
+    {
+      "id": "first-conditional",
+      "group": "Условные предложения",
+      "title": "First Conditional",
+      "level": "A2",
+      "rule": "Для реального будущего условия обычно ставь Present Simple после if и will + начальную форму в части с результатом. If обозначает условие, о котором ещё неизвестно, сбудется ли оно.",
+      "examples": [
+        [
+          "If it rains tomorrow, we'll stay home.",
+          "Если завтра пойдёт дождь, мы останемся дома."
+        ],
+        [
+          "You'll miss the bus if you don't hurry.",
+          "Ты опоздаешь на автобус, если не поторопишься."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "first-conditional-finish",
+          "sentence": "If she ___ early tomorrow, we'll have dinner together.",
+          "cue": "finish",
+          "answers": [
+            "finishes"
+          ],
+          "answerGloss": "закончит",
+          "translation": "Если она завтра закончит пораньше, мы поужинаем вместе.",
+          "glosses": [
+            "если",
+            "она",
+            "рано",
+            "завтра",
+            "мы",
+            "поужинаем",
+            "ужин",
+            "вместе"
+          ],
+          "explanation": "В части с if достаточно Present Simple, хотя речь о завтрашнем дне."
+        },
+        {
+          "id": "first-conditional-win",
+          "sentence": "If our team ___ tonight, they will play in the final.",
+          "cue": "win",
+          "answers": [
+            "wins"
+          ],
+          "answerGloss": "выиграет",
+          "translation": "Если наша команда сегодня победит, она сыграет в финале.",
+          "glosses": [
+            "если",
+            "наша",
+            "команда",
+            "сегодня вечером",
+            "они",
+            "будущее время",
+            "сыграют",
+            "в",
+            "артикль",
+            "финале"
+          ],
+          "explanation": "С our team в этой фразе используем глагол в единственном числе. После if ставим Present Simple."
+        },
+        {
+          "id": "first-conditional-hurry",
+          "sentence": "If you ___, you'll miss the last train tonight.",
+          "cue": "not / hurry",
+          "answers": [
+            "do not hurry",
+            "don't hurry"
+          ],
+          "answerGloss": "не поторопишься",
+          "translation": "Если ты не поторопишься, то опоздаешь сегодня на последний поезд.",
+          "glosses": [
+            "если",
+            "ты",
+            "ты",
+            "опоздаешь на",
+            "артикль",
+            "последний",
+            "поезд",
+            "сегодня вечером"
+          ],
+          "explanation": "Условие стоит в Present Simple. Для you отрицание образуется через do not."
+        },
+        {
+          "id": "first-conditional-stay",
+          "sentence": "If it rains on Saturday, we ___ inside and play board games.",
+          "cue": "stay",
+          "answers": [
+            "will stay",
+            "'ll stay"
+          ],
+          "answerGloss": "останемся",
+          "translation": "Если в субботу пойдёт дождь, мы останемся дома и поиграем в настольные игры.",
+          "glosses": [
+            "если",
+            "оно",
+            "пойдёт дождь",
+            "в",
+            "субботу",
+            "мы",
+            "внутри",
+            "и",
+            "поиграем",
+            "настольные",
+            "игры"
+          ],
+          "explanation": "После реального условия в Present Simple результат выражаем через will + stay."
+        },
+        {
+          "id": "first-conditional-miss",
+          "sentence": "We will be late for the ferry if the traffic ___ bad.",
+          "cue": "be",
+          "answers": [
+            "is"
+          ],
+          "answerGloss": "будет",
+          "translation": "Мы опоздаем на паром, если движение будет плотным.",
+          "glosses": [
+            "мы",
+            "будущее время",
+            "быть",
+            "опоздавшими",
+            "на",
+            "артикль",
+            "паром",
+            "если",
+            "артикль",
+            "движение",
+            "плохим"
+          ],
+          "explanation": "В придаточном с if не ставим will: с the traffic нужна форма Present Simple is."
+        },
+        {
+          "id": "first-conditional-call",
+          "sentence": "If you ___ me when you reach the station, I will meet you outside.",
+          "cue": "call",
+          "answers": [
+            "call"
+          ],
+          "answerGloss": "позвонишь",
+          "translation": "Если позвонишь мне, когда доедешь до вокзала, я встречу тебя у входа.",
+          "glosses": [
+            "если",
+            "ты",
+            "мне",
+            "когда",
+            "ты",
+            "доберёшься",
+            "артикль",
+            "вокзала",
+            "я",
+            "будущее время",
+            "встречу",
+            "тебя",
+            "снаружи"
+          ],
+          "explanation": "После if ставим Present Simple даже для будущего действия."
+        },
+        {
+          "id": "first-conditional-book",
+          "sentence": "If they ___ tickets soon, the concert will sell out.",
+          "cue": "not / book",
+          "answers": [
+            "do not book",
+            "don't book"
+          ],
+          "answerGloss": "не забронируют",
+          "translation": "Если они скоро не забронируют билеты, все места на концерт раскупят.",
+          "glosses": [
+            "если",
+            "они",
+            "билеты",
+            "скоро",
+            "артикль",
+            "концерт",
+            "будущее время",
+            "распродастся",
+            "часть sell out"
+          ],
+          "explanation": "В отрицательном условии после if с they используем do not book."
+        }
+      ]
+    },
+    {
+      "id": "second-conditional",
+      "group": "Условные предложения",
+      "title": "Second Conditional",
+      "level": "B1",
+      "rule": "Для воображаемой ситуации сейчас или в будущем ставь Past Simple после if и would + начальную форму в части с результатом. В условной конструкции с be форма were подходит для всех лиц.",
+      "examples": [
+        [
+          "If I had more time, I'd learn to play the guitar.",
+          "Если бы у меня было больше времени, я бы научился играть на гитаре."
+        ],
+        [
+          "If I were you, I'd take the earlier train.",
+          "На твоём месте я бы поехал на поезде пораньше."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "second-conditional-afford",
+          "sentence": "If we ___ a bigger flat, we would move this year.",
+          "cue": "can / afford",
+          "answers": [
+            "could afford"
+          ],
+          "answerGloss": "могли бы позволить",
+          "translation": "Если бы мы могли позволить себе квартиру побольше, мы бы переехали в этом году.",
+          "glosses": [
+            "если",
+            "мы",
+            "артикль",
+            "большую",
+            "квартиру",
+            "мы",
+            "бы",
+            "переехали",
+            "в этом",
+            "году"
+          ],
+          "explanation": "После if форма could показывает воображаемую возможность."
+        },
+        {
+          "id": "second-conditional-buy",
+          "sentence": "If I had enough money, I ___ that painting.",
+          "cue": "buy",
+          "answers": [
+            "would buy",
+            "'d buy"
+          ],
+          "answerGloss": "купил бы",
+          "translation": "Если бы у меня хватило денег, я бы купил ту картину.",
+          "glosses": [
+            "если",
+            "я",
+            "имел",
+            "достаточно",
+            "денег",
+            "я",
+            "ту",
+            "картину"
+          ],
+          "explanation": "Воображаемый результат образуется через would + buy."
+        },
+        {
+          "id": "second-conditional-be",
+          "sentence": "If she ___ here now, she would know what to do.",
+          "cue": "be",
+          "answers": [
+            "were",
+            "was"
+          ],
+          "answerGloss": "была бы",
+          "translation": "Если бы она была сейчас здесь, она бы знала, что делать.",
+          "glosses": [
+            "если",
+            "она",
+            "здесь",
+            "сейчас",
+            "она",
+            "бы",
+            "знала",
+            "что",
+            "частица инфинитива",
+            "делать"
+          ],
+          "explanation": "Were — нейтральный учебный вариант для воображаемого условия. Was тоже встречается в разговорной речи."
+        },
+        {
+          "id": "second-conditional-have",
+          "sentence": "If I ___ fewer meetings, I would finish the design today.",
+          "cue": "have",
+          "answers": [
+            "had"
+          ],
+          "answerGloss": "было бы",
+          "translation": "Если бы у меня было меньше встреч, я бы закончил макет сегодня.",
+          "glosses": [
+            "если",
+            "я",
+            "меньше",
+            "встреч",
+            "я",
+            "бы",
+            "закончил",
+            "артикль",
+            "макет",
+            "сегодня"
+          ],
+          "explanation": "Для нереального условия в настоящем после if ставим Past Simple — had."
+        },
+        {
+          "id": "second-conditional-live",
+          "sentence": "If they lived near the coast, they ___ every morning.",
+          "cue": "swim",
+          "answers": [
+            "would swim",
+            "'d swim"
+          ],
+          "answerGloss": "плавали бы",
+          "translation": "Если бы они жили у побережья, они бы плавали каждое утро.",
+          "glosses": [
+            "если",
+            "они",
+            "жили",
+            "возле",
+            "артикль",
+            "побережья",
+            "они",
+            "каждое",
+            "утро"
+          ],
+          "explanation": "Воображаемый результат передаётся через would + начальную форму swim."
+        },
+        {
+          "id": "second-conditional-work",
+          "sentence": "If he ___ on weekends, he would spend more time outdoors.",
+          "cue": "not / work",
+          "answers": [
+            "did not work",
+            "didn't work"
+          ],
+          "answerGloss": "не работал бы",
+          "translation": "Если бы он не работал по выходным, он проводил бы больше времени на свежем воздухе.",
+          "glosses": [
+            "если",
+            "он",
+            "по",
+            "выходным",
+            "он",
+            "бы",
+            "проводил",
+            "больше",
+            "времени",
+            "на улице"
+          ],
+          "explanation": "Отрицание в Past Simple после if образуется через did not + начальную форму."
+        },
+        {
+          "id": "second-conditional-know",
+          "sentence": "What would you say if you ___ the real reason?",
+          "cue": "know",
+          "answers": [
+            "knew"
+          ],
+          "answerGloss": "знал бы",
+          "translation": "Что бы ты сказал, если бы знал настоящую причину?",
+          "glosses": [
+            "что",
+            "бы",
+            "ты",
+            "сказал",
+            "если",
+            "ты",
+            "артикль",
+            "настоящую",
+            "причину"
+          ],
+          "explanation": "В условной части Second Conditional нужна вторая форма глагола: know → knew."
+        }
+      ]
+    },
+    {
+      "id": "third-conditional",
+      "group": "Условные предложения",
+      "title": "Third Conditional",
+      "level": "B2",
+      "rule": "Для воображаемой альтернативы в прошлом ставь had + третью форму после if. Результат выражай через would have + третью форму глагола.",
+      "examples": [
+        [
+          "If we had left earlier, we would have caught the train.",
+          "Если бы мы вышли раньше, то успели бы на поезд."
+        ],
+        [
+          "I would've stayed if I'd known you were coming.",
+          "Я бы остался, если бы знал, что ты придёшь."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "third-conditional-check",
+          "sentence": "If I ___ the address, I would have found the building yesterday.",
+          "cue": "check",
+          "answers": [
+            "had checked",
+            "'d checked"
+          ],
+          "answerGloss": "проверил бы",
+          "translation": "Если бы я проверил адрес, я бы вчера нашёл это здание.",
+          "glosses": [
+            "если",
+            "я",
+            "артикль",
+            "адрес",
+            "я",
+            "бы",
+            "вспомогательный глагол",
+            "нашёл",
+            "артикль",
+            "здание",
+            "вчера"
+          ],
+          "explanation": "В воображаемом условии про вчера используем had checked."
+        },
+        {
+          "id": "third-conditional-avoid",
+          "sentence": "If we had taken the other road, we ___ the traffic jam.",
+          "cue": "avoid",
+          "answers": [
+            "would have avoided",
+            "would've avoided",
+            "'d have avoided"
+          ],
+          "answerGloss": "избежали бы",
+          "translation": "Если бы мы поехали другой дорогой, мы бы избежали пробки.",
+          "glosses": [
+            "если",
+            "мы",
+            "вспомогательный глагол",
+            "выбрали",
+            "артикль",
+            "другую",
+            "дорогу",
+            "мы",
+            "артикль",
+            "дорожную",
+            "пробку"
+          ],
+          "explanation": "Прошлый результат, который не случился, выражается через would have avoided."
+        },
+        {
+          "id": "third-conditional-forget",
+          "sentence": "If she ___ her umbrella, she wouldn't have got wet on the way home.",
+          "cue": "not / forget",
+          "answers": [
+            "had not forgotten",
+            "hadn't forgotten"
+          ],
+          "answerGloss": "не забыла бы",
+          "translation": "Если бы она не забыла зонт, она бы не промокла по дороге домой.",
+          "glosses": [
+            "если",
+            "она",
+            "её",
+            "зонт",
+            "она",
+            "не бы",
+            "вспомогательный глагол",
+            "промокла",
+            "мокрой",
+            "по",
+            "артикль",
+            "дороге",
+            "домой"
+          ],
+          "explanation": "Условие в прошлом ставим в отрицательную форму Past Perfect."
+        },
+        {
+          "id": "third-conditional-leave",
+          "sentence": "If we ___ ten minutes earlier, we would have caught the ferry.",
+          "cue": "leave",
+          "answers": [
+            "had left",
+            "'d left"
+          ],
+          "answerGloss": "вышли бы",
+          "translation": "Если бы мы вышли на десять минут раньше, то успели бы на паром.",
+          "glosses": [
+            "если",
+            "мы",
+            "десять",
+            "минут",
+            "раньше",
+            "мы",
+            "бы",
+            "вспомогательный глагол",
+            "успели на",
+            "артикль",
+            "паром"
+          ],
+          "explanation": "Несбывшееся условие в прошлом требует had + третьей формы left."
+        },
+        {
+          "id": "third-conditional-tell",
+          "sentence": "If you had told me about the delay, I ___ at the station so early.",
+          "cue": "not / wait",
+          "answers": [
+            "would not have waited",
+            "wouldn't have waited"
+          ],
+          "answerGloss": "не ждал бы",
+          "translation": "Если бы ты сказал мне о задержке, я бы не ждал на вокзале так рано.",
+          "glosses": [
+            "если",
+            "ты",
+            "вспомогательный глагол",
+            "сказал",
+            "мне",
+            "о",
+            "артикль",
+            "задержке",
+            "я",
+            "на",
+            "артикль",
+            "вокзале",
+            "так",
+            "рано"
+          ],
+          "explanation": "Отрицательный нереальный результат в прошлом строится через would not have + V3."
+        },
+        {
+          "id": "third-conditional-study",
+          "sentence": "He would have passed the test if he ___ the last chapter.",
+          "cue": "study",
+          "answers": [
+            "had studied",
+            "'d studied"
+          ],
+          "answerGloss": "выучил бы",
+          "translation": "Он бы сдал тест, если бы выучил последнюю главу.",
+          "glosses": [
+            "он",
+            "бы",
+            "вспомогательный глагол",
+            "сдал",
+            "артикль",
+            "тест",
+            "если",
+            "он",
+            "артикль",
+            "последнюю",
+            "главу"
+          ],
+          "explanation": "Условие относится к прошлому экзамену, поэтому после if нужен Past Perfect."
+        },
+        {
+          "id": "third-conditional-miss",
+          "sentence": "If they had set an alarm, they ___ the morning train.",
+          "cue": "not / miss",
+          "answers": [
+            "would not have missed",
+            "wouldn't have missed"
+          ],
+          "answerGloss": "не пропустили бы",
+          "translation": "Если бы они поставили будильник, они бы не пропустили утренний поезд.",
+          "glosses": [
+            "если",
+            "они",
+            "вспомогательный глагол",
+            "поставили",
+            "артикль",
+            "будильник",
+            "они",
+            "артикль",
+            "утренний",
+            "поезд"
+          ],
+          "explanation": "Воображаемый исход в прошлом выражается через would not have missed."
+        }
+      ]
+    },
+    {
+      "id": "mixed-conditional",
+      "group": "Условные предложения",
+      "title": "Mixed Conditional",
+      "level": "B2",
+      "rule": "В смешанном условном разные части относятся к разному времени. Если прошлая причина даёт воображаемый результат сейчас, ставь had + третью форму после if и would + начальную форму в результате. Для воображаемой нынешней причины с прошлым результатом используй Past Simple и would have + третью форму.",
+      "examples": [
+        [
+          "If I'd gone to bed earlier, I wouldn't be so tired now.",
+          "Если бы я раньше лёг спать, сейчас я бы так не устал."
+        ],
+        [
+          "If I were more organised, I wouldn't have missed yesterday's deadline.",
+          "Если бы я был организованнее, то не пропустил бы вчерашний срок."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "mixed-conditional-live",
+          "sentence": "If I had accepted that job last year, I ___ in Berlin now.",
+          "cue": "live",
+          "answers": [
+            "would live",
+            "would be living",
+            "'d live",
+            "'d be living"
+          ],
+          "answerGloss": "жил бы",
+          "translation": "Если бы я принял ту работу в прошлом году, сейчас я бы жил в Берлине.",
+          "glosses": [
+            "если",
+            "я",
+            "вспомогательный глагол",
+            "принял",
+            "ту",
+            "работу",
+            "в прошлом",
+            "году",
+            "я",
+            "в",
+            "Берлине",
+            "сейчас"
+          ],
+          "explanation": "Условие относится к прошлому году, а воображаемый результат — к настоящему."
+        },
+        {
+          "id": "mixed-conditional-book",
+          "sentence": "If we ___ a room yesterday, we would have somewhere to stay tonight.",
+          "cue": "book",
+          "answers": [
+            "had booked",
+            "'d booked"
+          ],
+          "answerGloss": "забронировали бы",
+          "translation": "Если бы мы вчера забронировали номер, нам было бы где переночевать сегодня.",
+          "glosses": [
+            "если",
+            "мы",
+            "артикль",
+            "номер",
+            "вчера",
+            "мы",
+            "бы",
+            "имели",
+            "где-нибудь",
+            "частица инфинитива",
+            "остановиться",
+            "сегодня вечером"
+          ],
+          "explanation": "Вчерашнее условие требует Past Perfect. Результат относится к сегодняшнему вечеру."
+        },
+        {
+          "id": "mixed-conditional-leave",
+          "sentence": "If Maya were less forgetful, she ___ her phone on the bus yesterday.",
+          "cue": "not / leave",
+          "answers": [
+            "would not have left",
+            "wouldn't have left",
+            "'d not have left"
+          ],
+          "answerGloss": "не оставила бы",
+          "translation": "Если бы Майя была менее рассеянной, она бы не оставила вчера телефон в автобусе.",
+          "glosses": [
+            "если",
+            "Майя",
+            "была бы",
+            "менее",
+            "рассеянной",
+            "она",
+            "её",
+            "телефон",
+            "в",
+            "артикль",
+            "автобусе",
+            "вчера"
+          ],
+          "explanation": "Рассеянность описывает нынешнее качество Майи. Результат относится к вчерашнему дню."
+        },
+        {
+          "id": "mixed-conditional-sleep",
+          "sentence": "If you had gone to bed earlier last night, you ___ so tired now.",
+          "cue": "not / be",
+          "answers": [
+            "would not be",
+            "wouldn't be"
+          ],
+          "answerGloss": "не был бы",
+          "translation": "Если бы ты лёг спать пораньше вчера, сейчас ты бы не был таким уставшим.",
+          "glosses": [
+            "если",
+            "ты",
+            "вспомогательный глагол",
+            "лёг",
+            "в",
+            "кровать",
+            "раньше",
+            "прошлой",
+            "ночью",
+            "ты",
+            "таким",
+            "уставшим",
+            "сейчас"
+          ],
+          "explanation": "Прошлая причина даёт результат в настоящем (now), поэтому ставим would not be."
+        },
+        {
+          "id": "mixed-conditional-speak",
+          "sentence": "If he spoke French fluently, he ___ that guide job last month.",
+          "cue": "get",
+          "answers": [
+            "would have got",
+            "would have gotten",
+            "would've got"
+          ],
+          "answerGloss": "получил бы",
+          "translation": "Если бы он свободно говорил по-французски, он бы получил ту работу гида в прошлом месяце.",
+          "glosses": [
+            "если",
+            "он",
+            "говорил бы",
+            "по-французски",
+            "бегло",
+            "он",
+            "ту",
+            "гида",
+            "работу",
+            "в прошлом",
+            "месяце"
+          ],
+          "explanation": "Постоянное качество сейчас (spoke) связано с прошлым результатом (last month) через would have + V3."
+        },
+        {
+          "id": "mixed-conditional-umbrella",
+          "sentence": "If we ___ the forecast this morning, we would not be soaked right now.",
+          "cue": "check",
+          "answers": [
+            "had checked",
+            "'d checked"
+          ],
+          "answerGloss": "проверили бы",
+          "translation": "Если бы мы утром посмотрели прогноз, мы бы сейчас не промокли насквозь.",
+          "glosses": [
+            "если",
+            "мы",
+            "артикль",
+            "прогноз",
+            "этим",
+            "утром",
+            "мы",
+            "бы",
+            "не",
+            "были",
+            "промокшими",
+            "прямо",
+            "сейчас"
+          ],
+          "explanation": "Прошлое условие (this morning) с результатом сейчас требует had checked."
+        },
+        {
+          "id": "mixed-conditional-save",
+          "sentence": "If she had saved part of her bonus, she ___ stressed about rent today.",
+          "cue": "not / feel",
+          "answers": [
+            "would not feel",
+            "wouldn't feel"
+          ],
+          "answerGloss": "не переживала бы",
+          "translation": "Если бы она отложила часть премии, сегодня она бы не переживала из-за аренды.",
+          "glosses": [
+            "если",
+            "она",
+            "вспомогательный глагол",
+            "отложила",
+            "часть",
+            "предлог",
+            "её",
+            "премии",
+            "она",
+            "в стрессе",
+            "из-за",
+            "аренды",
+            "сегодня"
+          ],
+          "explanation": "Результат относится к сегодняшнему дню (today), поэтому используем would not feel."
+        }
+      ]
+    },
+    {
+      "id": "articles",
+      "group": "Другие правила",
+      "title": "Артикли a, an и the",
+      "level": "A1",
+      "rule": "С исчисляемым существительным в единственном числе a или an обозначает один предмет без уточнения. Выбор между a и an зависит от следующего звука. The указывает на конкретный предмет, который собеседник может определить.",
+      "examples": [
+        [
+          "I bought a book. The book was for my sister.",
+          "Я купил книгу. Эта книга была для моей сестры."
+        ],
+        [
+          "It took an hour to get there.",
+          "Дорога туда заняла час."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "articles-umbrella",
+          "sentence": "It's raining and I don't have ___ umbrella.",
+          "cue": "a / an / the",
+          "answers": [
+            "an"
+          ],
+          "answerGloss": "неопределённый артикль",
+          "translation": "Идёт дождь, а у меня нет зонта.",
+          "glosses": [
+            "сейчас",
+            "идёт дождь",
+            "и",
+            "я",
+            "не",
+            "имею",
+            "зонта"
+          ],
+          "explanation": "Umbrella начинается с гласного звука и обозначает любой зонт."
+        },
+        {
+          "id": "articles-university",
+          "sentence": "Lea wants to study at ___ university. She has not chosen one yet.",
+          "cue": "a / an / the",
+          "answers": [
+            "a"
+          ],
+          "answerGloss": "неопределённый артикль",
+          "translation": "Лея хочет учиться в университете. Она ещё не выбрала какой.",
+          "glosses": [
+            "Лея",
+            "хочет",
+            "частица инфинитива",
+            "учиться",
+            "в",
+            "университете",
+            "она",
+            "вспомогательный глагол",
+            "не",
+            "выбрала",
+            "один",
+            "пока"
+          ],
+          "explanation": "University начинается со звука /j/, как слово yes. Конкретный университет ещё не выбран."
+        },
+        {
+          "id": "articles-ticket",
+          "sentence": "I had two things in my pocket, a ticket and a coin. I gave ___ ticket to the driver.",
+          "cue": "a / an / the",
+          "answers": [
+            "the"
+          ],
+          "answerGloss": "определённый артикль",
+          "translation": "В кармане у меня лежали две вещи: билет и монета. Я отдал билет водителю.",
+          "glosses": [
+            "я",
+            "имел",
+            "две",
+            "вещи",
+            "в",
+            "моём",
+            "кармане",
+            "артикль",
+            "билет",
+            "и",
+            "артикль",
+            "монету",
+            "я",
+            "отдал",
+            "билет",
+            "предлог направления",
+            "артикль",
+            "водителю"
+          ],
+          "explanation": "Имеется в виду билет, который уже упомянут в предыдущем предложении."
+        },
+        {
+          "id": "articles-hour",
+          "sentence": "We waited for almost ___ hour before the gate opened.",
+          "cue": "a / an / the",
+          "answers": [
+            "an"
+          ],
+          "answerGloss": "неопределённый артикль",
+          "translation": "Мы ждали почти час, прежде чем открылся выход.",
+          "glosses": [
+            "мы",
+            "ждали",
+            "в течение",
+            "почти",
+            "часа",
+            "прежде чем",
+            "артикль",
+            "выход",
+            "открылся"
+          ],
+          "explanation": "В слове hour буква h не произносится, слово начинается с гласного звука."
+        },
+        {
+          "id": "articles-moon",
+          "sentence": "Look up! ___ moon is unusually bright tonight.",
+          "cue": "a / an / the",
+          "answers": [
+            "The"
+          ],
+          "answerGloss": "определённый артикль",
+          "translation": "Посмотри вверх! Луна сегодня необычно яркая.",
+          "glosses": [
+            "посмотри",
+            "вверх",
+            "луна",
+            "глагол-связка",
+            "необычно",
+            "яркая",
+            "сегодня вечером"
+          ],
+          "explanation": "Луна — единственный в своём роде объект, поэтому нужен определённый артикль The."
+        },
+        {
+          "id": "articles-honest",
+          "sentence": "Thank you for giving me ___ honest answer.",
+          "cue": "a / an / the",
+          "answers": [
+            "an"
+          ],
+          "answerGloss": "неопределённый артикль",
+          "translation": "Спасибо за честный ответ.",
+          "glosses": [
+            "спасибо",
+            "тебе",
+            "за",
+            "то что дал",
+            "мне",
+            "честный",
+            "ответ"
+          ],
+          "explanation": "В слове honest начальная h немая, поэтому перед гласным звуком ставим an."
+        },
+        {
+          "id": "articles-coffee",
+          "sentence": "Could you pass me ___ blue mug on the top shelf?",
+          "cue": "a / an / the",
+          "answers": [
+            "the"
+          ],
+          "answerGloss": "определённый артикль",
+          "translation": "Можешь передать мне ту синюю кружку с верхней полки?",
+          "glosses": [
+            "мог бы",
+            "ты",
+            "передать",
+            "мне",
+            "синюю",
+            "кружку",
+            "на",
+            "артикль",
+            "верхней",
+            "полке"
+          ],
+          "explanation": "Речь о конкретной синей кружке на верхней полке, которую собеседник сразу опознает."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "group": "Другие правила",
+      "title": "Сравнительная и превосходная степень",
+      "level": "A2",
+      "rule": "К коротким прилагательным обычно добавляй -er для сравнения и -est для превосходной степени. С длинными прилагательными используй more и most. У некоторых слов есть особые формы, например good → better → best.",
+      "examples": [
+        [
+          "This bag is lighter than mine.",
+          "Эта сумка легче моей."
+        ],
+        [
+          "That was the most interesting part.",
+          "Это была самая интересная часть."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "comparison-heavy",
+          "sentence": "The blue suitcase is ___ than the red one.",
+          "cue": "heavy",
+          "answers": [
+            "heavier"
+          ],
+          "answerGloss": "тяжелее",
+          "translation": "Синий чемодан тяжелее красного.",
+          "glosses": [
+            "артикль",
+            "синий",
+            "чемодан",
+            "глагол-связка",
+            "чем",
+            "артикль",
+            "красный",
+            "экземпляр"
+          ],
+          "explanation": "Than указывает на сравнение. В конце heavy буква y меняется на i перед -er."
+        },
+        {
+          "id": "comparison-expensive",
+          "sentence": "This is the ___ restaurant in town.",
+          "cue": "expensive",
+          "answers": [
+            "most expensive"
+          ],
+          "answerGloss": "самый дорогой",
+          "translation": "Это самый дорогой ресторан в городе.",
+          "glosses": [
+            "это",
+            "глагол-связка",
+            "артикль",
+            "ресторан",
+            "в",
+            "городе"
+          ],
+          "explanation": "Для превосходной степени длинного прилагательного ставим most. The уже дано."
+        },
+        {
+          "id": "comparison-good",
+          "sentence": "Your score today is ___ than yesterday.",
+          "cue": "good",
+          "answers": [
+            "better"
+          ],
+          "answerGloss": "лучше",
+          "translation": "Твой результат сегодня лучше, чем вчера.",
+          "glosses": [
+            "твой",
+            "результат",
+            "сегодня",
+            "глагол-связка",
+            "чем",
+            "вчера"
+          ],
+          "explanation": "У good особая сравнительная форма better."
+        },
+        {
+          "id": "comparison-fast",
+          "sentence": "The morning express is much ___ than the local bus.",
+          "cue": "fast",
+          "answers": [
+            "faster"
+          ],
+          "answerGloss": "быстрее",
+          "translation": "Утренний экспресс намного быстрее местного автобуса.",
+          "glosses": [
+            "артикль",
+            "утренний",
+            "экспресс",
+            "глагол-связка",
+            "намного",
+            "чем",
+            "артикль",
+            "местный",
+            "автобус"
+          ],
+          "explanation": "К короткому прилагательному fast в сравнительной степени добавляем -er."
+        },
+        {
+          "id": "comparison-bad",
+          "sentence": "Today was the ___ storm of the entire winter.",
+          "cue": "bad",
+          "answers": [
+            "worst"
+          ],
+          "answerGloss": "самая сильная",
+          "translation": "Сегодня была самая сильная буря за всю зиму.",
+          "glosses": [
+            "сегодня",
+            "была",
+            "артикль",
+            "буря",
+            "за",
+            "артикль",
+            "всю",
+            "зиму"
+          ],
+          "explanation": "У bad особая превосходная форма — worst. Артикль the уже стоит перед пропуском."
+        },
+        {
+          "id": "comparison-interesting",
+          "sentence": "The second lecture was ___ than the first one.",
+          "cue": "interesting",
+          "answers": [
+            "more interesting"
+          ],
+          "answerGloss": "интереснее",
+          "translation": "Вторая лекция была интереснее первой.",
+          "glosses": [
+            "артикль",
+            "вторая",
+            "лекция",
+            "была",
+            "чем",
+            "артикль",
+            "первая",
+            "лекция"
+          ],
+          "explanation": "Для сравнения длинного прилагательного interesting используем more."
+        },
+        {
+          "id": "comparison-far",
+          "sentence": "Our new office is ___ from the station than the old one.",
+          "cue": "far",
+          "answers": [
+            "farther",
+            "further"
+          ],
+          "answerGloss": "дальше",
+          "translation": "Наш новый офис дальше от вокзала, чем старый.",
+          "glosses": [
+            "наш",
+            "новый",
+            "офис",
+            "глагол-связка",
+            "от",
+            "артикль",
+            "вокзала",
+            "чем",
+            "артикль",
+            "старый",
+            "офис"
+          ],
+          "explanation": "У far сравнительная степень образуется особо: farther или further."
+        }
+      ]
+    },
+    {
+      "id": "passive-voice",
+      "group": "Другие правила",
+      "title": "Пассивный залог",
+      "level": "B1",
+      "rule": "Используй пассив, когда в центре внимания объект действия. Поставь be в нужное время и добавь третью форму глагола. При необходимости укажи исполнителя через by.",
+      "examples": [
+        [
+          "The bridge was built in 1960.",
+          "Мост построили в 1960 году."
+        ],
+        [
+          "The rooms are cleaned every morning.",
+          "Комнаты убирают каждое утро."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "passive-voice-make",
+          "sentence": "This table ___ by a local carpenter in 2010.",
+          "cue": "make",
+          "answers": [
+            "was made"
+          ],
+          "answerGloss": "был сделан",
+          "translation": "Этот стол сделал местный плотник в 2010 году.",
+          "glosses": [
+            "этот",
+            "стол",
+            "кем",
+            "артикль",
+            "местным",
+            "плотником",
+            "в"
+          ],
+          "explanation": "Стол — объект действия. In 2010 требует was, а третья форма make — made."
+        },
+        {
+          "id": "passive-voice-check",
+          "sentence": "The emergency exits ___ by the safety team every Monday.",
+          "cue": "check",
+          "answers": [
+            "are checked"
+          ],
+          "answerGloss": "проверяются",
+          "translation": "Аварийные выходы проверяются службой безопасности каждый понедельник.",
+          "glosses": [
+            "артикль",
+            "аварийные",
+            "выходы",
+            "кем",
+            "артикль",
+            "безопасности",
+            "командой",
+            "каждый",
+            "понедельник"
+          ],
+          "explanation": "Действие регулярно выполняют над exits. Множественное число требует are checked."
+        },
+        {
+          "id": "passive-voice-translate",
+          "sentence": "The book ___ from Spanish into three languages so far.",
+          "cue": "translate",
+          "answers": [
+            "has been translated"
+          ],
+          "answerGloss": "переведена",
+          "translation": "К настоящему моменту книгу перевели с испанского на три языка.",
+          "glosses": [
+            "артикль",
+            "книга",
+            "с",
+            "испанского",
+            "на",
+            "три",
+            "языка",
+            "до",
+            "сих пор"
+          ],
+          "explanation": "So far связывает результат с настоящим. Для пассива нужна форма has been translated."
+        },
+        {
+          "id": "passive-voice-build",
+          "sentence": "The stone bridge ___ more than two hundred years ago.",
+          "cue": "build",
+          "answers": [
+            "was built"
+          ],
+          "answerGloss": "был построен",
+          "translation": "Каменный мост построили более двухсот лет назад.",
+          "glosses": [
+            "артикль",
+            "каменный",
+            "мост",
+            "более",
+            "чем",
+            "двести",
+            "сотен",
+            "лет",
+            "назад"
+          ],
+          "explanation": "Прошлое время с указанием срока (ago) требует was + третьей формы built."
+        },
+        {
+          "id": "passive-voice-send",
+          "sentence": "The final invitations ___ tomorrow morning.",
+          "cue": "send",
+          "answers": [
+            "will be sent"
+          ],
+          "answerGloss": "будут отправлены",
+          "translation": "Окончательные приглашения отправят завтра утром.",
+          "glosses": [
+            "артикль",
+            "окончательные",
+            "приглашения",
+            "завтра",
+            "утром"
+          ],
+          "explanation": "Пассив в будущем времени строится по схеме will be + третья форма (sent)."
+        },
+        {
+          "id": "passive-voice-clean",
+          "sentence": "Fresh towels ___ in every room before guests arrive.",
+          "cue": "place",
+          "answers": [
+            "are placed"
+          ],
+          "answerGloss": "раскладываются",
+          "translation": "Свежие полотенца раскладывают в каждом номере до приезда гостей.",
+          "glosses": [
+            "свежие",
+            "полотенца",
+            "в",
+            "каждом",
+            "номере",
+            "до того как",
+            "гости",
+            "приезжают"
+          ],
+          "explanation": "Регулярное действие в настоящем со множественным числом требует are placed."
+        },
+        {
+          "id": "passive-voice-serve",
+          "sentence": "Breakfast ___ in the courtyard from seven until ten.",
+          "cue": "serve",
+          "answers": [
+            "is served"
+          ],
+          "answerGloss": "подаётся",
+          "translation": "Завтрак подаётся во внутреннем дворике с семи до десяти.",
+          "glosses": [
+            "завтрак",
+            "в",
+            "артикль",
+            "дворике",
+            "с",
+            "семи",
+            "до",
+            "десяти"
+          ],
+          "explanation": "Ежедневный факт о завтраке в единственном числе требует пассива is served."
+        }
+      ]
+    },
+    {
+      "id": "reported-speech",
+      "group": "Другие правила",
+      "title": "Косвенная речь",
+      "level": "B1",
+      "rule": "Когда передаёшь чьи-то слова о завершённой ситуации через said или told, время обычно сдвигается назад. Present Simple становится Past Simple, will — would. В косвенном вопросе используй порядок слов обычного утверждения.",
+      "examples": [
+        [
+          "“I am cold,” he said. → He said he was cold.",
+          "«Мне холодно», — сказал он. → Он сказал, что ему холодно."
+        ],
+        [
+          "“Where do you live?” → She asked where I lived.",
+          "«Где ты живёшь?» → Она спросила, где я живу."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "reported-speech-feel",
+          "sentence": "“I feel tired,” Dan said yesterday. Dan said that he ___ tired that day.",
+          "cue": "feel",
+          "answers": [
+            "felt"
+          ],
+          "answerGloss": "чувствовал себя",
+          "translation": "«Я чувствую усталость», — сказал Дэн вчера. Дэн сказал, что в тот день чувствовал усталость.",
+          "glosses": [
+            "я",
+            "чувствую",
+            "усталость",
+            "Дэн",
+            "сказал",
+            "вчера",
+            "Дэн",
+            "сказал",
+            "что",
+            "он",
+            "усталым",
+            "в тот",
+            "день"
+          ],
+          "explanation": "That day отсылает ко вчерашней ситуации. Present Simple в прямой речи стал Past Simple."
+        },
+        {
+          "id": "reported-speech-call",
+          "sentence": "“I will call later,” she said. She said she ___ later.",
+          "cue": "will / call",
+          "answers": [
+            "would call",
+            "'d call"
+          ],
+          "answerGloss": "позвонит",
+          "translation": "«Я позвоню позже», — сказала она. Она сказала, что позвонит позже.",
+          "glosses": [
+            "я",
+            "будущее время",
+            "позвоню",
+            "позже",
+            "она",
+            "сказала",
+            "она",
+            "сказала",
+            "она",
+            "позже"
+          ],
+          "explanation": "Will в сообщении о прошлых словах можно передать через would."
+        },
+        {
+          "id": "reported-speech-wait",
+          "sentence": "“Why are you waiting?” he asked me yesterday. He asked why I ___.",
+          "cue": "wait",
+          "answers": [
+            "was waiting"
+          ],
+          "answerGloss": "ждал",
+          "translation": "«Почему ты ждёшь?» — спросил он меня вчера. Он спросил, почему я ждал.",
+          "glosses": [
+            "почему",
+            "глагол-связка",
+            "ты",
+            "ждёшь",
+            "он",
+            "спросил",
+            "меня",
+            "вчера",
+            "он",
+            "спросил",
+            "почему",
+            "я"
+          ],
+          "explanation": "После why ставим порядок слов утверждения. Are waiting из прямой речи стало was waiting."
+        },
+        {
+          "id": "reported-speech-live",
+          "sentence": "“We live near the park,” they told us last year. They told us they ___ near the park.",
+          "cue": "live",
+          "answers": [
+            "lived"
+          ],
+          "answerGloss": "жили",
+          "translation": "«Мы живём рядом с парком», — сказали они нам в прошлом году. Они сказали нам, что жили рядом с парком.",
+          "glosses": [
+            "мы",
+            "живём",
+            "рядом",
+            "артикль",
+            "парком",
+            "они",
+            "сказали",
+            "нам",
+            "в прошлом",
+            "году",
+            "они",
+            "сказали",
+            "нам",
+            "они",
+            "рядом",
+            "артикль",
+            "парком"
+          ],
+          "explanation": "После told в прошлом Present Simple (live) сдвигается в Past Simple (lived)."
+        },
+        {
+          "id": "reported-speech-can",
+          "sentence": "“I can fix the lock,” Sam said. Sam said he ___ the lock.",
+          "cue": "can / fix",
+          "answers": [
+            "could fix"
+          ],
+          "answerGloss": "сможет починить",
+          "translation": "«Я могу починить замок», — сказал Сэм. Сэм сказал, что сможет починить замок.",
+          "glosses": [
+            "я",
+            "могу",
+            "починить",
+            "артикль",
+            "замок",
+            "Сэм",
+            "сказал",
+            "Сэм",
+            "сказал",
+            "он",
+            "артикль",
+            "замок"
+          ],
+          "explanation": "В косвенной речи после said модальный глагол can переходит в could."
+        },
+        {
+          "id": "reported-speech-finish",
+          "sentence": "“I have finished the slides,” Anna told her manager. Anna told her manager she ___ the slides.",
+          "cue": "finish",
+          "answers": [
+            "had finished",
+            "'d finished"
+          ],
+          "answerGloss": "закончила",
+          "translation": "«Я закончила слайды», — сказала Анна руководителю. Анна сказала руководителю, что закончила слайды.",
+          "glosses": [
+            "я",
+            "вспомогательный глагол",
+            "закончила",
+            "артикль",
+            "слайды",
+            "Анна",
+            "сказала",
+            "её",
+            "руководителю",
+            "Анна",
+            "сказала",
+            "её",
+            "руководителю",
+            "она",
+            "артикль",
+            "слайды"
+          ],
+          "explanation": "Present Perfect в прямой речи после told сдвигается в Past Perfect (had finished)."
+        },
+        {
+          "id": "reported-speech-where",
+          "sentence": "“Where does Leo work?” she asked me yesterday. She asked me where Leo ___.",
+          "cue": "work",
+          "answers": [
+            "worked"
+          ],
+          "answerGloss": "работал",
+          "translation": "«Где работает Лео?» — спросила она меня вчера. Она спросила меня, где работает Лео.",
+          "glosses": [
+            "где",
+            "вспомогательный глагол",
+            "Лео",
+            "работает",
+            "она",
+            "спросила",
+            "меня",
+            "вчера",
+            "она",
+            "спросила",
+            "меня",
+            "где",
+            "Лео"
+          ],
+          "explanation": "В косвенном вопросе убираем вспомогательный does и ставим глагол в Past Simple."
+        }
+      ]
+    },
+    {
+      "id": "modal-verbs",
+      "group": "Другие правила",
+      "title": "Модальные глаголы",
+      "level": "A2",
+      "rule": "После can, could, should и must ставь начальную форму смыслового глагола без to. Can выражает способность или разрешение, should даёт совет, а must говорит о необходимости.",
+      "examples": [
+        [
+          "He can swim very well.",
+          "Он очень хорошо плавает."
+        ],
+        [
+          "You should call a doctor.",
+          "Тебе стоит позвонить врачу."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "modal-verbs-read",
+          "sentence": "My little sister can ___ in English now.",
+          "cue": "read",
+          "answers": [
+            "read"
+          ],
+          "answerGloss": "читать",
+          "translation": "Моя младшая сестра уже умеет читать по-английски.",
+          "glosses": [
+            "моя",
+            "младшая",
+            "сестра",
+            "умеет",
+            "на",
+            "английском",
+            "сейчас"
+          ],
+          "explanation": "После can нужна начальная форма без to."
+        },
+        {
+          "id": "modal-verbs-rest",
+          "sentence": "You've been working all day. You ___ for a bit.",
+          "cue": "should / rest",
+          "answers": [
+            "should rest"
+          ],
+          "answerGloss": "стоит отдохнуть",
+          "translation": "Ты работаешь весь день. Тебе стоит немного отдохнуть.",
+          "glosses": [
+            "ты уже",
+            "вспомогательный глагол",
+            "работаешь",
+            "весь",
+            "день",
+            "ты",
+            "на",
+            "артикль",
+            "немного"
+          ],
+          "explanation": "Для совета ставим should + rest."
+        },
+        {
+          "id": "modal-verbs-show",
+          "sentence": "At this gate, every passenger must ___ a ticket.",
+          "cue": "show",
+          "answers": [
+            "show"
+          ],
+          "answerGloss": "показать",
+          "translation": "У этого выхода каждый пассажир обязан показать билет.",
+          "glosses": [
+            "у",
+            "этого",
+            "выхода",
+            "каждый",
+            "пассажир",
+            "обязан",
+            "артикль",
+            "билет"
+          ],
+          "explanation": "После must глагол остаётся в начальной форме даже с every passenger."
+        },
+        {
+          "id": "modal-verbs-wear",
+          "sentence": "Cyclists ___ a helmet on this mountain road. It is the law.",
+          "cue": "must / wear",
+          "answers": [
+            "must wear"
+          ],
+          "answerGloss": "обязаны надевать",
+          "translation": "На этой горной дороге велосипедисты обязаны надевать шлем. Таков закон.",
+          "glosses": [
+            "велосипедисты",
+            "артикль",
+            "шлем",
+            "на",
+            "этой",
+            "горной",
+            "дороге",
+            "это",
+            "глагол-связка",
+            "артикль",
+            "закон"
+          ],
+          "explanation": "Строгое правило по закону выражается через must + начальную форму wear."
+        },
+        {
+          "id": "modal-verbs-swim",
+          "sentence": "When I was six, I ___ across the whole pool.",
+          "cue": "could / swim",
+          "answers": [
+            "could swim"
+          ],
+          "answerGloss": "умел переплывать",
+          "translation": "Когда мне было шесть лет, я умел переплыть весь бассейн.",
+          "glosses": [
+            "когда",
+            "мне",
+            "было",
+            "шесть",
+            "я",
+            "через",
+            "артикль",
+            "весь",
+            "бассейн"
+          ],
+          "explanation": "Способность в прошлом передаётся с помощью could и начальной формы swim."
+        },
+        {
+          "id": "modal-verbs-park",
+          "sentence": "Look at the sign! You ___ in front of the fire exit.",
+          "cue": "must / not / park",
+          "answers": [
+            "must not park",
+            "mustn't park"
+          ],
+          "answerGloss": "нельзя парковаться",
+          "translation": "Посмотри на знак! Перед пожарным выходом парковаться нельзя.",
+          "glosses": [
+            "посмотри",
+            "на",
+            "артикль",
+            "знак",
+            "ты",
+            "перед",
+            "часть in front of",
+            "предлог",
+            "артикль",
+            "пожарным",
+            "выходом"
+          ],
+          "explanation": "Запрет выражается через must not + начальную форму без to."
+        },
+        {
+          "id": "modal-verbs-bring",
+          "sentence": "It might get chilly by the lake, so you ___ a sweater.",
+          "cue": "should / bring",
+          "answers": [
+            "should bring"
+          ],
+          "answerGloss": "стоит взять",
+          "translation": "У озера может похолодать, так что тебе стоит взять свитер.",
+          "glosses": [
+            "оно",
+            "может",
+            "стать",
+            "прохладно",
+            "у",
+            "артикль",
+            "озера",
+            "поэтому",
+            "ты",
+            "артикль",
+            "свитер"
+          ],
+          "explanation": "Дружеский совет оформляется через should и начальную форму bring."
+        }
+      ]
+    },
+    {
+      "id": "gerund-infinitive",
+      "group": "Другие правила",
+      "title": "Герундий и инфинитив",
+      "level": "B1",
+      "rule": "Форма следующего глагола зависит от первого. После enjoy, avoid и finish используй форму на -ing. После decide, hope и want обычно ставь to + начальную форму.",
+      "examples": [
+        [
+          "I enjoy cooking for friends.",
+          "Мне нравится готовить для друзей."
+        ],
+        [
+          "They decided to wait outside.",
+          "Они решили подождать снаружи."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "gerund-infinitive-walk",
+          "sentence": "We enjoy ___ by the river in the evening.",
+          "cue": "walk",
+          "answers": [
+            "walking"
+          ],
+          "answerGloss": "гулять",
+          "translation": "Нам нравится гулять у реки по вечерам.",
+          "glosses": [
+            "мы",
+            "любим",
+            "у",
+            "артикль",
+            "реки",
+            "в",
+            "артикль",
+            "вечером"
+          ],
+          "explanation": "После enjoy употребляется форма на -ing."
+        },
+        {
+          "id": "gerund-infinitive-leave",
+          "sentence": "After the meeting, they decided ___ early.",
+          "cue": "leave",
+          "answers": [
+            "to leave"
+          ],
+          "answerGloss": "уйти",
+          "translation": "После встречи они решили уйти пораньше.",
+          "glosses": [
+            "после",
+            "артикль",
+            "встречи",
+            "они",
+            "решили",
+            "рано"
+          ],
+          "explanation": "После decide ставим инфинитив с to."
+        },
+        {
+          "id": "gerund-infinitive-check",
+          "sentence": "I finished ___ the last page just before lunch.",
+          "cue": "check",
+          "answers": [
+            "checking"
+          ],
+          "answerGloss": "проверять",
+          "translation": "Я закончил проверять последнюю страницу прямо перед обедом.",
+          "glosses": [
+            "я",
+            "закончил",
+            "артикль",
+            "последнюю",
+            "страницу",
+            "прямо",
+            "перед",
+            "обедом"
+          ],
+          "explanation": "После finish ставим глагол на -ing."
+        },
+        {
+          "id": "gerund-infinitive-avoid",
+          "sentence": "Drivers avoid ___ through the city centre during rush hour.",
+          "cue": "drive",
+          "answers": [
+            "driving"
+          ],
+          "answerGloss": "ездить",
+          "translation": "Водители стараются не ездить через центр города в час пик.",
+          "glosses": [
+            "водители",
+            "избегают",
+            "через",
+            "артикль",
+            "города",
+            "центр",
+            "во время",
+            "пик",
+            "часа"
+          ],
+          "explanation": "После avoid всегда используется герундий (глагол с -ing)."
+        },
+        {
+          "id": "gerund-infinitive-hope",
+          "sentence": "We hope ___ our relatives in autumn.",
+          "cue": "visit",
+          "answers": [
+            "to visit"
+          ],
+          "answerGloss": "навестить",
+          "translation": "Мы надеемся навестить родственников осенью.",
+          "glosses": [
+            "мы",
+            "надеемся",
+            "наших",
+            "родственников",
+            "в",
+            "осенью"
+          ],
+          "explanation": "После hope обычно употребляется инфинитив с частицей to."
+        },
+        {
+          "id": "gerund-infinitive-mind",
+          "sentence": "Would you mind ___ the window for a minute?",
+          "cue": "open",
+          "answers": [
+            "opening"
+          ],
+          "answerGloss": "открыть",
+          "translation": "Ты не против открыть окно на минутку?",
+          "glosses": [
+            "бы",
+            "ты",
+            "возражал",
+            "артикль",
+            "окно",
+            "на",
+            "артикль",
+            "минуту"
+          ],
+          "explanation": "После вежливой конструкции would you mind всегда ставится форма на -ing."
+        },
+        {
+          "id": "gerund-infinitive-promise",
+          "sentence": "She promised ___ as soon as the train arrived.",
+          "cue": "call",
+          "answers": [
+            "to call"
+          ],
+          "answerGloss": "позвонить",
+          "translation": "Она пообещала позвонить, как только прибудет поезд.",
+          "glosses": [
+            "она",
+            "пообещала",
+            "как",
+            "только",
+            "как",
+            "артикль",
+            "поезд",
+            "прибыл"
+          ],
+          "explanation": "После promise используется инфинитив с to."
+        }
+      ]
+    },
+    {
+      "id": "quantifiers",
+      "group": "Другие правила",
+      "title": "Количество с much, many, few и little",
+      "level": "A2",
+      "rule": "Many и few используются с исчисляемыми существительными во множественном числе. Much и little используются с неисчисляемыми. A few и a little означают «немного», а few и little часто подчёркивают нехватку.",
+      "examples": [
+        [
+          "How much milk is left?",
+          "Сколько молока осталось?"
+        ],
+        [
+          "A few people stayed after class.",
+          "Несколько человек остались после занятия."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "quantifiers-how-much",
+          "sentence": "How ___ water do you drink in a day?",
+          "cue": "much / many",
+          "answers": [
+            "much"
+          ],
+          "answerGloss": "много",
+          "translation": "Сколько воды ты выпиваешь за день?",
+          "glosses": [
+            "как",
+            "воды",
+            "вспомогательный глагол",
+            "ты",
+            "пьёшь",
+            "за",
+            "артикль",
+            "день"
+          ],
+          "explanation": "Water в этом предложении неисчисляемое, поэтому подходит much."
+        },
+        {
+          "id": "quantifiers-how-many",
+          "sentence": "How ___ books would you like to borrow?",
+          "cue": "much / many",
+          "answers": [
+            "many"
+          ],
+          "answerGloss": "много",
+          "translation": "Сколько книг ты хотел бы взять?",
+          "glosses": [
+            "как",
+            "книг",
+            "бы",
+            "ты",
+            "хотел",
+            "частица инфинитива",
+            "одолжить"
+          ],
+          "explanation": "Books — исчисляемое существительное во множественном числе."
+        },
+        {
+          "id": "quantifiers-a-little",
+          "sentence": "I have enough time to help. I just need ___ patience.",
+          "cue": "a little / a few",
+          "answers": [
+            "a little"
+          ],
+          "answerGloss": "немного",
+          "translation": "У меня достаточно времени помочь. Мне просто нужно немного терпения.",
+          "glosses": [
+            "я",
+            "имею",
+            "достаточно",
+            "времени",
+            "чтобы",
+            "помочь",
+            "я",
+            "просто",
+            "нуждаюсь",
+            "терпения"
+          ],
+          "explanation": "Patience неисчисляемое. A little передаёт значение «немного терпения»."
+        },
+        {
+          "id": "quantifiers-a-few",
+          "sentence": "We only have ___ seats left for tonight.",
+          "cue": "a few / a little",
+          "answers": [
+            "a few"
+          ],
+          "answerGloss": "несколько",
+          "translation": "На сегодня вечером осталось всего несколько мест.",
+          "glosses": [
+            "мы",
+            "только",
+            "имеем",
+            "мест",
+            "оставшихся",
+            "на",
+            "сегодня вечером"
+          ],
+          "explanation": "Seats — исчисляемое существительное во множественном числе, поэтому выбираем a few."
+        },
+        {
+          "id": "quantifiers-little",
+          "sentence": "There is very ___ sugar left, so we cannot bake the cake.",
+          "cue": "little / few",
+          "answers": [
+            "little"
+          ],
+          "answerGloss": "мало",
+          "translation": "Сахара осталось совсем мало, так что мы не сможем испечь торт.",
+          "glosses": [
+            "там",
+            "есть",
+            "очень",
+            "сахара",
+            "оставшегося",
+            "поэтому",
+            "мы",
+            "не можем",
+            "испечь",
+            "артикль",
+            "торт"
+          ],
+          "explanation": "Sugar неисчисляемое. Very little подчёркивает нехватку сахара."
+        },
+        {
+          "id": "quantifiers-many",
+          "sentence": "Too ___ people tried to enter the hall at once.",
+          "cue": "much / many",
+          "answers": [
+            "many"
+          ],
+          "answerGloss": "много",
+          "translation": "Слишком много людей попыталось войти в зал одновременно.",
+          "glosses": [
+            "слишком",
+            "людей",
+            "попытались",
+            "частица инфинитива",
+            "войти",
+            "артикль",
+            "зал",
+            "за",
+            "раз"
+          ],
+          "explanation": "People — исчисляемое во множественном числе, поэтому ставим many."
+        },
+        {
+          "id": "quantifiers-much",
+          "sentence": "There was not ___ traffic on the bridge this morning.",
+          "cue": "much / many",
+          "answers": [
+            "much"
+          ],
+          "answerGloss": "много",
+          "translation": "Сегодня утром на мосту было не так много машин.",
+          "glosses": [
+            "там",
+            "было",
+            "не",
+            "движения",
+            "на",
+            "артикль",
+            "мосту",
+            "этим",
+            "утром"
+          ],
+          "explanation": "Traffic — неисчисляемое существительное, поэтому в отрицании используем much."
+        }
+      ]
+    },
+    {
+      "id": "relative-clauses",
+      "group": "Другие правила",
+      "title": "Определительные придаточные",
+      "level": "B1",
+      "rule": "Who относится к человеку, which — к предмету или животному, whose показывает принадлежность. В придаточном, которое помогает определить, о ком или о чём речь, who и which часто можно заменить на that. В придаточном между запятыми that не используется.",
+      "examples": [
+        [
+          "The woman who lives next door is a vet.",
+          "Женщина, которая живёт по соседству, работает ветеринаром."
+        ],
+        [
+          "The jacket, which I bought online, fits perfectly.",
+          "Куртка, которую я купил онлайн, сидит идеально."
+        ]
+      ],
+      "exercises": [
+        {
+          "id": "relative-clauses-who",
+          "sentence": "The person ___ answered the phone was very helpful.",
+          "cue": "who / which / that",
+          "answers": [
+            "who",
+            "that"
+          ],
+          "answerGloss": "который",
+          "translation": "Человек, который ответил на звонок, очень помог.",
+          "glosses": [
+            "артикль",
+            "человек",
+            "ответил",
+            "артикль",
+            "телефон",
+            "был",
+            "очень",
+            "отзывчивым"
+          ],
+          "explanation": "Person обозначает человека. Здесь придаточное без запятых, поэтому возможны who и that."
+        },
+        {
+          "id": "relative-clauses-which",
+          "sentence": "My phone, ___ I bought last month, has already broken.",
+          "cue": "who / which / that",
+          "answers": [
+            "which"
+          ],
+          "answerGloss": "который",
+          "translation": "Мой телефон, который я купил в прошлом месяце, уже сломался.",
+          "glosses": [
+            "мой",
+            "телефон",
+            "я",
+            "купил",
+            "в прошлом",
+            "месяце",
+            "вспомогательный глагол",
+            "уже",
+            "сломался"
+          ],
+          "explanation": "Телефон — предмет. Придаточное стоит между запятыми, поэтому нужна форма which."
+        },
+        {
+          "id": "relative-clauses-whose",
+          "sentence": "I spoke to the neighbour ___ cat was sitting in our garden.",
+          "cue": "whose / who / which",
+          "answers": [
+            "whose"
+          ],
+          "answerGloss": "чей",
+          "translation": "Я поговорил с соседом, чей кот сидел у нас в саду.",
+          "glosses": [
+            "я",
+            "поговорил",
+            "с",
+            "артикль",
+            "соседом",
+            "кот",
+            "был",
+            "сидящим",
+            "в",
+            "нашем",
+            "саду"
+          ],
+          "explanation": "Whose показывает, что кот принадлежит соседу."
+        },
+        {
+          "id": "relative-clauses-teacher",
+          "sentence": "The teacher ___ runs the evening class speaks four languages.",
+          "cue": "who / which / that",
+          "answers": [
+            "who",
+            "that"
+          ],
+          "answerGloss": "который",
+          "translation": "Преподаватель, который ведёт вечернюю группу, говорит на четырёх языках.",
+          "glosses": [
+            "артикль",
+            "преподаватель",
+            "ведёт",
+            "артикль",
+            "вечерний",
+            "курс",
+            "говорит",
+            "четыре",
+            "языка"
+          ],
+          "explanation": "Teacher — человек, придаточное без запятых, поэтому подходят who и that."
+        },
+        {
+          "id": "relative-clauses-book",
+          "sentence": "The book ___ you recommended was hard to put down.",
+          "cue": "which / who / that",
+          "answers": [
+            "which",
+            "that"
+          ],
+          "answerGloss": "которую",
+          "translation": "От книги, которую ты порекомендовал, было трудно оторваться.",
+          "glosses": [
+            "артикль",
+            "книга",
+            "ты",
+            "порекомендовал",
+            "была",
+            "трудной",
+            "чтобы",
+            "отложить",
+            "часть put down"
+          ],
+          "explanation": "Book — предмет в определяющем придаточном без запятых, поэтому подходят which и that."
+        },
+        {
+          "id": "relative-clauses-bike",
+          "sentence": "We helped a cyclist ___ chain had snapped on the hill.",
+          "cue": "whose / who / which",
+          "answers": [
+            "whose"
+          ],
+          "answerGloss": "у которого",
+          "translation": "Мы помогли велосипедисту, у которого на подъёме порвалась цепь.",
+          "glosses": [
+            "мы",
+            "помогли",
+            "артикль",
+            "велосипедисту",
+            "цепь",
+            "вспомогательный глагол",
+            "порвалась",
+            "на",
+            "артикль",
+            "холме"
+          ],
+          "explanation": "Whose указывает на принадлежность: цепь велосипедиста."
+        },
+        {
+          "id": "relative-clauses-paris",
+          "sentence": "Lyon, ___ sits between two rivers, is famous for its food.",
+          "cue": "which / who / that",
+          "answers": [
+            "which"
+          ],
+          "answerGloss": "который",
+          "translation": "Лион, расположенный между двумя реками, славится своей кухней.",
+          "glosses": [
+            "Лион",
+            "расположен",
+            "между",
+            "двумя",
+            "реками",
+            "глагол-связка",
+            "знаменит",
+            "за",
+            "его",
+            "кухню"
+          ],
+          "explanation": "Город — не человек, а придаточное выделено запятыми, поэтому that нельзя использовать."
+        }
+      ]
+    }
+  ],
+  "visuals": {
+    "present-simple": {
+      "formula": [
+        "подлежащее",
+        "глагол / глагол + s"
+      ],
+      "example": [
+        "works",
+        "doesn't drink"
+      ],
+      "timeline": {
+        "description": "Привычка повторяется в разные моменты, включая настоящее.",
+        "bars": [],
+        "dots": [
+          17,
+          36,
+          55,
+          74,
+          93
+        ],
+        "reference": 55
+      }
+    },
+    "present-continuous": {
+      "formula": [
+        "подлежащее",
+        "am / is / are",
+        "глагол + ing"
+      ],
+      "example": [
+        "'m making",
+        "'re staying"
+      ],
+      "timeline": {
+        "description": "Действие началось и продолжается в момент речи.",
+        "bars": [
+          [
+            32,
+            70
+          ]
+        ],
+        "dots": [],
+        "reference": 55
+      }
+    },
+    "present-perfect": {
+      "formula": [
+        "подлежащее",
+        "have / has",
+        "третья форма"
+      ],
+      "example": [
+        "'ve lost",
+        "Have you ever tried"
+      ],
+      "timeline": {
+        "description": "Действие произошло раньше, а его результат важен сейчас.",
+        "bars": [
+          [
+            34,
+            55
+          ]
+        ],
+        "dots": [
+          34
+        ],
+        "reference": 55
+      }
+    },
+    "present-perfect-continuous": {
+      "formula": [
+        "подлежащее",
+        "have / has been",
+        "глагол + ing"
+      ],
+      "example": [
+        "'ve been looking",
+        "Have you been gardening"
+      ],
+      "timeline": {
+        "description": "Процесс начался раньше и продолжается до настоящего момента или только что закончился.",
+        "bars": [
+          [
+            19,
+            55
+          ]
+        ],
+        "dots": [],
+        "reference": 55
+      }
+    },
+    "past-simple": {
+      "formula": [
+        "подлежащее",
+        "вторая форма / глагол + ed"
+      ],
+      "example": [
+        "visited",
+        "Did you find"
+      ],
+      "timeline": {
+        "description": "Завершённое действие произошло в прошлом.",
+        "bars": [],
+        "dots": [
+          29
+        ],
+        "reference": 55
+      }
+    },
+    "past-continuous": {
+      "formula": [
+        "подлежащее",
+        "was / were",
+        "глагол + ing"
+      ],
+      "example": [
+        "was reading",
+        "were still having"
+      ],
+      "timeline": {
+        "description": "Действие было в процессе в определённый момент прошлого.",
+        "bars": [
+          [
+            14,
+            43
+          ]
+        ],
+        "dots": [
+          29
+        ],
+        "reference": 55
+      }
+    },
+    "past-perfect": {
+      "formula": [
+        "подлежащее",
+        "had",
+        "третья форма"
+      ],
+      "example": [
+        "had already left",
+        "had gone"
+      ],
+      "timeline": {
+        "description": "Одно событие завершилось до другого события в прошлом.",
+        "bars": [],
+        "dots": [
+          15,
+          36
+        ],
+        "reference": 55
+      }
+    },
+    "past-perfect-continuous": {
+      "formula": [
+        "подлежащее",
+        "had been",
+        "глагол + ing"
+      ],
+      "example": [
+        "had been raining",
+        "'d been waiting"
+      ],
+      "timeline": {
+        "description": "Действие длилось до другого момента в прошлом.",
+        "bars": [
+          [
+            8,
+            37
+          ]
+        ],
+        "dots": [
+          37
+        ],
+        "reference": 55
+      }
+    },
+    "future-simple": {
+      "formula": [
+        "подлежащее",
+        "will",
+        "начальная форма"
+      ],
+      "example": [
+        "'ll open",
+        "will be"
+      ],
+      "timeline": {
+        "description": "Обещание, решение или прогноз относится к будущему.",
+        "bars": [],
+        "dots": [
+          78
+        ],
+        "reference": 55
+      }
+    },
+    "future-continuous": {
+      "formula": [
+        "подлежащее",
+        "will be",
+        "глагол + ing"
+      ],
+      "example": [
+        "'ll be flying",
+        "'ll be driving"
+      ],
+      "timeline": {
+        "description": "Действие будет в процессе в выбранный момент будущего.",
+        "bars": [
+          [
+            67,
+            94
+          ]
+        ],
+        "dots": [
+          80
+        ],
+        "reference": 55
+      }
+    },
+    "future-perfect": {
+      "formula": [
+        "подлежащее",
+        "will have",
+        "третья форма"
+      ],
+      "example": [
+        "'ll have sent",
+        "will have closed"
+      ],
+      "timeline": {
+        "description": "Результат будет достигнут к указанному моменту в будущем.",
+        "bars": [
+          [
+            68,
+            84
+          ]
+        ],
+        "dots": [
+          68,
+          84
+        ],
+        "reference": 55
+      }
+    },
+    "future-perfect-continuous": {
+      "formula": [
+        "подлежащее",
+        "will have been",
+        "глагол + ing"
+      ],
+      "example": [
+        "'ll have been working",
+        "will have been hiking"
+      ],
+      "timeline": {
+        "description": "К выбранному моменту в будущем действие будет длиться определённое время.",
+        "bars": [
+          [
+            61,
+            88
+          ]
+        ],
+        "dots": [
+          88
+        ],
+        "reference": 55
+      }
+    },
+    "zero-conditional": {
+      "formula": [
+        "if + Present Simple",
+        "Present Simple"
+      ],
+      "example": [
+        "If water freezes",
+        "If I work late"
+      ],
+      "relationship": [
+        "Условие",
+        "Закономерный результат"
+      ],
+      "description": "Общий факт или повторяющаяся ситуация."
+    },
+    "first-conditional": {
+      "formula": [
+        "if + Present Simple",
+        "will + начальная форма"
+      ],
+      "example": [
+        "If it rains tomorrow",
+        "You'll miss"
+      ],
+      "relationship": [
+        "Реальное условие",
+        "Возможный результат"
+      ],
+      "description": "Вероятная ситуация в будущем."
+    },
+    "second-conditional": {
+      "formula": [
+        "if + Past Simple",
+        "would + начальная форма"
+      ],
+      "example": [
+        "If I had more time",
+        "I'd take"
+      ],
+      "relationship": [
+        "Воображаемое условие",
+        "Воображаемый результат"
+      ],
+      "description": "Представляем маловероятную или нереальную ситуацию сейчас или в будущем."
+    },
+    "third-conditional": {
+      "formula": [
+        "if + had + третья форма",
+        "would have + третья форма"
+      ],
+      "example": [
+        "If we had left earlier",
+        "would've stayed"
+      ],
+      "relationship": [
+        "Несбывшееся условие в прошлом",
+        "Воображаемый результат в прошлом"
+      ],
+      "description": "Представляем, как прошлое могло сложиться иначе."
+    },
+    "mixed-conditional": {
+      "formula": [
+        "if + had + третья форма",
+        "would + начальная форма"
+      ],
+      "example": [
+        "If I'd gone to bed earlier",
+        "wouldn't have missed"
+      ],
+      "relationship": [
+        "Прошлое условие",
+        "Воображаемый результат сейчас"
+      ],
+      "description": "Один из вариантов: прошлое условие влияет на результат в настоящем."
+    },
+    "articles": {
+      "formula": [
+        "a / an",
+        "неопределённый предмет",
+        "the",
+        "конкретный предмет"
+      ],
+      "example": [
+        "a book",
+        "an hour"
+      ]
+    },
+    "comparison": {
+      "formula": [
+        "прилагательное + er / more",
+        "than",
+        "the + прилагательное + est / most"
+      ],
+      "example": [
+        "lighter",
+        "the most interesting"
+      ]
+    },
+    "passive-voice": {
+      "formula": [
+        "объект действия",
+        "be в нужном времени",
+        "третья форма"
+      ],
+      "example": [
+        "was built",
+        "are cleaned"
+      ]
+    },
+    "reported-speech": {
+      "formula": [
+        "said / told",
+        "кто",
+        "сообщение"
+      ],
+      "example": [
+        "he was cold",
+        "she asked where I lived"
+      ]
+    },
+    "modal-verbs": {
+      "formula": [
+        "подлежащее",
+        "can / should / must",
+        "начальная форма"
+      ],
+      "example": [
+        "can swim",
+        "should call"
+      ]
+    },
+    "gerund-infinitive": {
+      "formula": [
+        "enjoy / avoid / finish",
+        "глагол + ing",
+        "decide / hope / want",
+        "to + начальная форма"
+      ],
+      "example": [
+        "enjoy cooking",
+        "decided to wait"
+      ]
+    },
+    "quantifiers": {
+      "formula": [
+        "many / few",
+        "исчисляемые",
+        "much / little",
+        "неисчисляемые"
+      ],
+      "example": [
+        "much milk",
+        "A few people"
+      ]
+    },
+    "relative-clauses": {
+      "formula": [
+        "who",
+        "человек",
+        "which",
+        "предмет",
+        "whose",
+        "принадлежность"
+      ],
+      "example": [
+        "who lives next door",
+        "which I bought online"
+      ]
+    }
+  }
+}

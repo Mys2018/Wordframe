@@ -2,8 +2,10 @@
   "name": "wordframe",
   "private": true,
   "scripts": {
-    "start": "node server.cjs",
-    "test": "node --test test/*.test.cjs"
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "build:all": "npm --prefix services/content-service run build && npm --prefix services/auth-service run build && npm --prefix services/ai-service run build && npm --prefix services/api-gateway run build && npm --prefix frontend run build",
+    "test:all": "npm --prefix services/content-service test && npm --prefix services/auth-service test && npm --prefix services/ai-service test && npm --prefix services/api-gateway test && npm --prefix frontend test"
   },
   "dependencies": {
     "pg": "^8.23.1"

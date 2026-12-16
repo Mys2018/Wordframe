@@ -1,0 +1,69 @@
+.gapBlank {
+  display: inline-block;
+  min-width: 72px;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  border-bottom: 2px solid var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: 4px 4px 0 0;
+}
+
+.gapCue {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: 600 13px/1.4 Consolas, monospace;
+}
+
+.gapOk {
+  background: var(--ok-bg) !important;
+  color: var(--ok-ink) !important;
+}
+
+.gapBad {
+  background: var(--bad-bg) !important;
+  color: var(--bad-ink) !important;
+}
+
+.gapWrong {
+  color: var(--bad-ink);
+  text-decoration: line-through;
+}
+
+.gapRight {
+  color: var(--ok-ink);
+  font-weight: 650;
+}
+
+.gapActionsLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gapRuleBox {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.gapRuleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gapRuleBox p {
+  color: var(--muted);
+  line-height: 1.5;
+}

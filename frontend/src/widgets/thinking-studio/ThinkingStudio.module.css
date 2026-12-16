@@ -1,0 +1,526 @@
+.dailyGoal {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 3px 10px;
+  min-width: 112px;
+  width: max-content;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dailyGoal strong {
+  color: var(--accent-text);
+  font-size: 14px;
+}
+
+.dailyGoal .meter {
+  grid-column: 1 / -1;
+  height: 5px;
+}
+
+.thinkingSetup {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+}
+
+.thinkingSetupTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.thinkingModeSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.thinkingModeTab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.thinkingModeTab small {
+  font: 600 11px/1 Consolas, monospace;
+  color: var(--muted);
+}
+
+.thinkingModeTab[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+.thinkingModeTab[aria-pressed='true'] small {
+  color: var(--accent-text);
+}
+
+.thinkingSetupControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.filterSelect {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.filterSelect select {
+  width: 100%;
+  min-width: 140px;
+  min-height: 44px;
+  padding: 7px 34px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background-color: var(--input-bg);
+  color: var(--ink);
+  font: 600 14px/1.3 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2362685b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+}
+
+.filterSelect select::picker-icon {
+  display: none !important;
+}
+
+.filterSelect select::-ms-expand {
+  display: none;
+}
+
+.thinkingNewBtn {
+  min-height: 44px;
+  padding-inline: 13px;
+  font-weight: 600;
+}
+
+.thinkingProgressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.thinkingProgressRow strong {
+  color: var(--ink);
+}
+
+.thinkingAiBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.thinkingAiBarInput {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.thinkingAiBarInput input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font: 400 14px/1.35 'Segoe UI', Arial, sans-serif;
+}
+
+.thinkingAiBarInput input::placeholder {
+  color: var(--muted);
+}
+
+.thinkingAiGenBtn {
+  min-height: 42px;
+  padding-inline: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.thinkingAiGenBtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.thinkingAiHint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.thinkingAiHint a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.thinkingGenStatus {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.thinkingCompose {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.thinkingComposeHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.thinkingComposeHead label {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.thinkingCharCount {
+  font: 600 12px/1 Consolas, monospace;
+  color: var(--muted);
+}
+
+.thinkingTextarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 14px;
+  resize: vertical;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font: 400 16px/1.5 'Segoe UI', Arial, sans-serif;
+}
+
+.thinkingTextarea::placeholder {
+  color: var(--muted);
+}
+
+.thinkingEvalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+.thinkingEvalActions button {
+  min-height: 42px;
+}
+
+.feedbackBad {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 15px;
+  background: var(--bad-bg);
+  border: 1px solid var(--bad-border);
+}
+
+.feedbackBad b {
+  color: var(--bad-ink);
+}
+
+.thinkingAiFeedback {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+
+.scoreHigh {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+}
+
+.scoreMid {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+
+.scoreLow {
+  border-color: var(--bad-border);
+  background: var(--bad-bg);
+}
+
+.thinkingAiHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.thinkingScoreBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.thinkingScoreBadge strong {
+  font: 700 14px/1 Consolas, monospace;
+  color: var(--ink);
+}
+
+.scorePips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.scorePip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--surface-3);
+}
+
+.scorePip.filled {
+  background: var(--ok-border);
+}
+
+.scoreMid .scorePip.filled {
+  background: var(--warn-border);
+}
+
+.scoreLow .scorePip.filled {
+  background: var(--bad-border);
+}
+
+.thinkingAiVerdict {
+  flex: 1 1 220px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.thinkingAiSection {
+  display: grid;
+  gap: 4px;
+}
+
+.thinkingAiLabel {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.thinkingModelLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.thinkingNativeLine {
+  background: var(--accent-soft);
+}
+
+.thinkingCalqueBox {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  border-left: 3px solid var(--warn-border);
+}
+
+.thinkingCalqueBox p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--warn-ink);
+}
+
+.thinkingAiChunks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.thinkingChunkPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.thinkingChunkPill svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-text);
+}
+
+.thinkingChunkPill:hover {
+  background: var(--accent-soft);
+}
+
+.thinkingModelsBox {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 15px 17px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.thinkingModelsList {
+  display: grid;
+  gap: 7px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.thinkingModelsList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.thinkingTip {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.thinkingTip strong {
+  color: var(--accent-text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+:global(html[data-theme-mode='dark']) .filterSelect select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b0bbaa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+:global(html[data-theme-mode='dark']) .thinkingModeSwitch {
+  background: var(--input-bg);
+}
+
+@media (max-width: 680px) {
+  .thinkingModeSwitch {
+    width: 100%;
+  }
+
+  .thinkingModeTab {
+    flex: 1 1 auto;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 8px;
+  }
+
+  .thinkingSetupControls {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .filterSelect {
+    flex: 1;
+  }
+
+  .filterSelect select {
+    font-size: 16px;
+  }
+
+  .thinkingAiBarInput input {
+    font-size: 16px;
+  }
+
+  .thinkingAiGenBtn {
+    width: 100%;
+  }
+
+  .thinkingEvalActions button {
+    flex: 1 1 auto;
+  }
+
+  .dailyGoal {
+    min-width: 105px;
+    margin-left: 0;
+  }
+}

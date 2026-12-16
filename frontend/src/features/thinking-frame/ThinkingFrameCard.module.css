@@ -1,0 +1,113 @@
+.thinkingCard {
+  padding: 22px 25px;
+}
+
+.cardtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.doneBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.thinkingFrameBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+
+.thinkingFrameMain {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.thinkingEyebrow {
+  display: block;
+  margin-bottom: 5px;
+  font: 700 11px/1.2 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+}
+
+.thinkingFrameCode {
+  font-size: clamp(20px, 2.2vw, 26px);
+  letter-spacing: -0.5px;
+  color: var(--accent-text);
+  line-height: 1.2;
+}
+
+.thinkingFrameMeaning {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.thinkingInsertFrame {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prompt {
+  margin: 19px 0 20px;
+  background: var(--surface-2);
+  padding: 17px 22px 20px;
+  border-radius: 11px;
+  display: grid;
+  gap: 8px;
+}
+
+.thinkingSourcePhrase {
+  font: 600 clamp(19px, 2vw, 25px)/1.36 'Segoe UI', Arial, sans-serif;
+  letter-spacing: -0.9px;
+}
+
+.thinkingSourceRuWrap {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+
+.thinkingSourceRu {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.thinkingGoal {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.thinkingGoal strong {
+  color: var(--accent-text);
+}
+
+@media (max-width: 680px) {
+  .thinkingCard {
+    padding: 15px;
+  }
+
+  .prompt {
+    margin: 12px 0;
+    padding: 12px 15px;
+  }
+}

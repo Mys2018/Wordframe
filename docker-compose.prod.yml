@@ -1,0 +1,29 @@
+services:
+  auth-service:
+    environment:
+      WORDFRAME_SECURE_COOKIE: "1"
+
+  frontend:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      WORDFRAME_DOMAIN: ${WORDFRAME_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - wordframe-net
+
+volumes:
+  caddy_data:
+  caddy_config:

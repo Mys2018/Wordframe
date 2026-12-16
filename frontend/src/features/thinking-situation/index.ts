@@ -1,0 +1,1 @@
+export { ThinkingSituationCard } from './ThinkingSituationCard';

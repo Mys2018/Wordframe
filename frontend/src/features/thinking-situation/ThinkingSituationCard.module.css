@@ -1,0 +1,109 @@
+.thinkingCard {
+  padding: 22px 25px;
+}
+
+.cardtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.thinkingTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font: 600 12px/1.4 'Segoe UI', Arial, sans-serif;
+}
+
+.doneBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.prompt {
+  margin: 19px 0 20px;
+  background: var(--surface-2);
+  padding: 17px 22px 20px;
+  border-radius: 11px;
+  display: grid;
+  gap: 8px;
+}
+
+.thinkingEyebrow {
+  display: block;
+  margin-bottom: 5px;
+  font: 700 11px/1.2 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+}
+
+.thinkingSituationText {
+  font-size: clamp(17px, 1.7vw, 20px);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.thinkingGoal {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.thinkingGoal strong {
+  color: var(--accent-text);
+}
+
+.thinkingChunksWrap {
+  display: grid;
+  gap: 9px;
+  margin: -4px 0 14px;
+}
+
+.thinkingToggleBtn {
+  justify-self: start;
+}
+
+.thinkingChunksList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.thinkingChunkChip {
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  background: var(--surface-2);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.thinkingChunkChip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+@media (max-width: 680px) {
+  .thinkingCard {
+    padding: 15px;
+  }
+
+  .prompt {
+    margin: 12px 0;
+    padding: 12px 15px;
+  }
+}

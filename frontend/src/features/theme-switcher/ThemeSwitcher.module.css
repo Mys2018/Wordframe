@@ -1,0 +1,187 @@
+.themePanel {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+  padding: 19px 21px;
+  margin-bottom: 14px;
+}
+
+.themeHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.themeHeading h3 {
+  font-size: 17px;
+  letter-spacing: -0.2px;
+}
+
+.themeHeading p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.themeIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.themeCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+}
+
+.themeCard:hover {
+  border-color: var(--accent-border);
+}
+
+.themeCard[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+
+.themePreview {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+}
+
+.themePreview i {
+  flex: 1;
+  display: block;
+}
+
+.accentSettings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.accentLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.accentControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.accentSwatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.accentSwatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--swatch);
+  padding: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.accentSwatch:hover {
+  transform: scale(1.08);
+}
+
+.accentSwatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+
+.accentCustom {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px dashed var(--border-strong);
+  cursor: pointer;
+  overflow: hidden;
+  background: conic-gradient(
+    from 0deg,
+    hsl(0 85% 68%),
+    hsl(45 90% 62%),
+    var(--accent),
+    hsl(160 70% 60%),
+    hsl(210 90% 65%),
+    hsl(260 85% 72%),
+    hsl(0 85% 68%)
+  );
+}
+
+.accentCustom input {
+  position: absolute;
+  inset: -6px;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.accentReset {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+@media (max-width: 850px) {
+  .themeGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .themePanel {
+    padding: 16px;
+  }
+
+  .accentSettings {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .themeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

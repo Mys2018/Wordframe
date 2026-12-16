@@ -1,47 +1,139 @@
 # Wordframe
 
-Тренажёр английской лексики для русскоязычных учащихся. Выберите уровень A1–C1 или подборку «Casualties Unknown» и при желании отфильтруйте карточки по части речи. Для фразовых глаголов есть своя вкладка. Нажмите на подчёркнутое слово в примере, чтобы увидеть его значение.
+**Wordframe** — интерактивный тренажёр английской лексики, грамматики и мышления на английском для русскоязычных учащихся.
+*An interactive English vocabulary, grammar, and English-thinking trainer for Russian-speaking learners.*
 
-В поле **Упражнение** выберите **Варианты**, чтобы выбрать перевод из списка, или **Свой ответ**, чтобы ввести его с клавиатуры. Оба упражнения работают в направлениях **EN → RU** и **RU → EN**. Нажмите **Проверить** или Enter, чтобы увидеть результат и перевод из карточки. В режиме **Пропуски** нужно вписать форму в предложение, а в режиме **Карточки** можно открыть перевод и перейти к следующему слову.
+---
 
-Во вкладке **Грамматика** собраны правила и двуязычные примеры по временам, условным предложениям и другим темам. Из правила можно сразу перейти к упражнениям по теме. Материалы хранятся в `dist/grammar.js`.
+## Возможности / Features
 
-## Генерация примеров
+- **Лексика (A1–C1 + Casualties Unknown):** перевод EN → RU и RU → EN (варианты и свободный ввод с мягкой оценкой опечаток), пропуски (gap-fill), карточки с 3D-переворотом, аудирование (Web Speech API + LCS diff), контекстные подсказки по клику на слово (gloss bubbles).
+- **Грамматика:** справочник времён, условных предложений и конструкций с визуальными таймлайнами и быстрым переходом к упражнениям по теме.
+- **Студия мышления (Thinking Studio):** перефразирование EN → EN, ситуативные ответы и фреймы, с ИИ-оценкой и генерацией заданий.
+- **ИИ-генерация:** создание новых контекстных карточек (1–20), заданий с пропуском и упражнений мышления через PlusVibe или собственный OpenAI/Anthropic-совместимый API (с SSRF-защитой).
+- **Аккаунты и синхронизация:** регистрация, сессии (HttpOnly cookie), облачное сохранение прогресса (SRS, серии, тепловая карта), шифрование личных API-ключей (AES-256-GCM) и rolling-квота 500 карточек / 5 часов.
+- **6 тем оформления:** `light`, `sepia`, `dark`, `midnight`, `ocean`, `amethyst`.
 
-В локальной вкладке «Настройки» можно выбрать модели `gpt-6.1-terra`, `gpt-6-luna` и `deepseek-v4.1-flash-1017`. Для работы генерации требуется ключ PlusVibe или свой совместимый API.
+---
 
-В тренажёре переключатель «Готовые / С ИИ» выбирает источник заданий. В режиме ИИ можно создать от 1 до 20 новых словарных карточек или отдельное задание с пропуском. У словарных карточек есть варианты для EN → RU и RU → EN, проверка ответа и перевод слов по нажатию. Слова и фразы сверяются с основной базой и ранее сгенерированными пачками в этом браузере. Для Haiku сервер использует Messages API с параметром `thinking: { type: 'disabled' }`.
+## Архитектура микросервисов / Microservices Architecture
 
-Для локального запуска выполните `node server.cjs` и откройте `http://127.0.0.1:8080/#settings`. Вставьте ключ PlusVibe в поле «Ключ PlusVibe». Ключ и выбранная модель остаются в памяти сервера до перезапуска. Кнопка «Сохранить и проверить обе» делает один пробный запрос к каждой модели. При желании можно задать `PLUSVIBE_API_KEY` и `PLUSVIBE_MODEL` в локальном файле `.env`, который Git игнорирует, и запустить `node --env-file=.env server.cjs`.
-
-Для доступа с телефона через интернет сервер можно запустить на своём компьютере за HTTPS-прокси (например, Caddy). Сам Node-сервер оставьте на `127.0.0.1`: наружу открывайте только HTTPS-прокси. Нужен домен, указывающий на белый IP, и доступные извне порты для получения сертификата. Не открывайте Node-сервер напрямую по HTTP: токен и API-запросы могут быть перехвачены.
-
-Создайте токен командой `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. Храните его как пароль. Укажите в локальном `.env` (файл исключён из Git):
-
-```dotenv
-WORDFRAME_TOKEN=созданный_токен
-PLUSVIBE_API_KEY=ключ_PlusVibe
-PLUSVIBE_MODEL=claude-haiku-5.5
-PORT=8084
+```mermaid
+flowchart LR
+    Client["Browser / Client"] -->|"HTTP :8080 (local) / HTTPS :443 (prod Caddy)"| Frontend["frontend (nginx:1.27 + React 19 SPA)"]
+    Frontend -->|"/api/* & /healthz"| Gateway["api-gateway (:4000)"]
+    Gateway -->|"/api/account/* & /internal/*"| Auth["auth-service (:4001)"]
+    Gateway -->|"/api/content/* & /api/card-report"| Content["content-service (:4002)"]
+    Gateway -->|"/api/settings, /api/generate, /api/thinking/*"| AI["ai-service (:4003)"]
+    AI -->|"/internal/session, /ai-settings, /quota"| Auth
+    AI -->|"/internal/content/*"| Content
+    Auth --> PG[("PostgreSQL 17")]
+    Content --> PG
 ```
 
-Запустите `node --env-file=.env server.cjs`. Для Caddy используйте конфигурацию `ваш-домен { reverse_proxy 127.0.0.1:8084 }` и настройте HTTPS по документации Caddy. На телефоне откройте HTTPS-адрес, введите имя пользователя `wordframe`, а вместо пароля — токен. Локальные настройки через браузер в защищённом режиме отключены; ключ и модель задаются в `.env` и применяются после перезапуска. Старый параметр `WORDFRAME_PASSWORD` также поддерживается, но `WORDFRAME_TOKEN` имеет приоритет. Прогресс хранится отдельно для каждого адреса сайта.
+| Сервис / Service | Порт | Назначение / Responsibility |
+| --- | --- | --- |
+| `frontend` | `80` (`8080` host) | React 19 + TypeScript SPA (Vite) за Nginx с проксированием `/api/` и `/healthz` |
+| `api-gateway` | `4000` | Единая точка входа, `/api/config`, `/healthz`, опциональный Basic Auth, privacy gate для `/api/card-report` |
+| `auth-service` | `4001` | Пользователи, `scrypt` + `wf_session` cookie, прогресс (`JSONB`), AES-256-GCM ключи, квота |
+| `content-service` | `4002` | Каталог слов, глосс, грамматики, данных Thinking Studio и приём `POST /api/card-report` |
+| `ai-service` | `4003` | Генерация карточек/пропусков/thinking-заданий, PlusVibe и custom AI с SSRF-защитой |
+| `postgres` | `5432` | PostgreSQL 17 (`users`, `sessions`, `ai_quota`, `ai_credentials`, `ai_preferences`, `card_reports`) |
 
-## Аккаунты и база данных
+---
 
-Для аккаунтов на Node.js 24 укажите `WORDFRAME_ACCOUNTS=1`, общий `PLUSVIBE_API_KEY` и случайный 32-байтовый ключ `WORDFRAME_ENCRYPTION_KEY` (64 шестнадцатеричных символа) в локальном `.env`. Запустите `node --env-file=.env server.cjs` за HTTPS-прокси. Для общего ключа каждому аккаунту доступно до 500 запрошенных карточек за пять часов. Лимит списывается при отправке запроса, в том числе если модель вернула некорректный ответ. Регистрация открыта: лимит на аккаунт не защищает от создания новых аккаунтов, поэтому дополнительно установите ограничение расходов у провайдера. Пользователь может выбрать свой ключ без общей квоты; личные ключи хранятся в SQLite зашифрованными AES-256-GCM. Сохраняйте резервные копии и базы, и `WORDFRAME_ENCRYPTION_KEY` отдельно в защищённом месте: потеря ключа шифрования сделает личные ключи нечитаемыми. Администратор сервера, имеющий доступ к конфигурации и базе, технически может их расшифровать. Настройте прокси так, чтобы он перезаписывал `X-Wordframe-IP` фактическим адресом клиента; сам Node-сервер должен слушать только localhost.
+## Архитектура фронтенда / Frontend FSD Architecture
 
-По умолчанию SQLite создаёт базу `.env.wordframe.sqlite` в рабочем каталоге; можно указать путь переменной `WORDFRAME_DB`. База и её WAL должны оставаться закрытыми; не храните их в опубликованном каталоге и не добавляйте в Git. Делайте резервные копии базы штатными средствами SQLite. На устройстве с прежним прогрессом при первом входе можно согласиться на перенос в новый аккаунт. Сохранение в браузере остаётся запасной копией при потере связи. Одновременное редактирование на разных устройствах не объединяется автоматически — последняя запись заменяет предыдущую.
+Фронтенд построен по методологии **Feature-Sliced Design (FSD)** с жёсткой иерархией импортов (`shared` < `entities` < `features` < `widgets` < `pages` < `app`) и изоляцией стилей через **CSS Modules** (`*.module.css`):
 
-## Запуск
+- `frontend/src/app/` — инициализация, провайдеры (`AuthProvider`, `ContentProvider`, `AppStateProvider`, `AiProvider`, `GlossProvider`, `NoticeProvider`), глобальные токены 6 тем (`tokens.css`).
+- `frontend/src/pages/` — страницы вкладок: `practice`, `dictionary`, `grammar`, `thinking`, `stats`, `settings`.
+- `frontend/src/widgets/` — композитные блоки: `header`, `hero`, `daily-review-banner`, `training-setup`, `generation-status`, `dictionary-list`, `grammar-viewer`, `thinking-studio`, `stats-dashboard`.
+- `frontend/src/features/` — пользовательские сценарии: `auth`, `exercise-translation`, `exercise-gap`, `exercise-flash`, `exercise-listen`, `card-report`, `theme-switcher`, `ai-settings`, `ai-quota`, `progress-backup`, `thinking-en2en`, `thinking-situation`, `thinking-frame`.
+- `frontend/src/entities/` — доменные модели и карточки (`word`, `grammar`, `thinking`, `user`).
+- `frontend/src/shared/` — типизированный API-клиент, алгоритмы оценки ответа (`assessment.ts`), фразовые глаголы (`phrasal.ts`), даты/SRS (`dates.ts`), базовые UI-примитивы и иконки.
 
-Откройте `dist/index.html` в браузере. Для статического хостинга используйте папку `dist`. Прогресс хранится в браузере. Для озвучки используются установленные в браузере голоса.
+---
 
-## Лексика
+## Быстрый старт / Quick Start (Docker Compose)
 
-Дополнительные примеры лежат в `vocabulary-a2.txt`, `vocabulary-b1.txt` и `vocabulary-b2.txt`, `vocabulary-c1.txt`. Строки содержат часть речи (`n`, `v`, `a` или `p` для фразовых глаголов), предложение с пометками и перевод. Конструкция `[слово=перевод]` задаёт изучаемое слово. Запись `word=перевод` задаёт значение вспомогательного слова в этой фразе. Текст хранится в UTF-8.
+1. Скопируйте файл переменных окружения и заполните секреты:
+   ```bash
+   cp .env.example .env
+   ```
+   Сгенерируйте ключи `WORDFRAME_ENCRYPTION_KEY` и `INTERNAL_SERVICE_TOKEN`:
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
+2. Запустите весь стек:
+   ```bash
+   docker compose up -d --build
+   ```
+3. Откройте приложение в браузере:
+   - UI: `http://localhost:8080`
+   - Healthcheck: `http://localhost:8080/healthz`
 
-Лексика «Casualties Unknown» хранится в `vocabulary-casualties-unknown.txt` и также входит в общие уровни A2–B2. Каждая карточка содержит перефразированную игровую ситуацию из английской локализации и простой пример с тем же словом или выражением. В тренажёре между примерами можно переключаться, а в сохранённой карточке словаря видны оба примера. В исходном файле поля разделяются символом `|`, изучаемое выражение выделяется квадратными скобками. Последнее поле задаёт ориентировочный уровень карточки.
+Для production-развёртывания с автоматическим HTTPS через Caddy:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
 
-Лексика про выживание и снаряжение лежит в `vocabulary-casualties-unknown-survival.txt` в том же формате. Переводы слов из игровых примеров и уточнения к отдельным фразам лежат в `vocabulary-casualties-unknown-glosses.txt`. После изменения базы выполните `node compile-vocabulary.cjs`. Скомпилированные карточки находятся в `dist/words.js`. GitHub Pages публикует папку `docs`, поэтому перед отправкой изменений скопируйте обновлённые файлы из `dist` в `docs`.
+---
 
+## Переменные окружения / Environment Variables
+
+Полный шаблон находится в [`.env.example`](.env.example).
+
+| Переменная | По умолчанию | Описание |
+| --- | --- | --- |
+| `POSTGRES_DB` | `wordframe` | Имя базы данных PostgreSQL |
+| `POSTGRES_USER` | `wordframe` | Пользователь PostgreSQL |
+| `POSTGRES_PASSWORD` | — | Пароль PostgreSQL |
+| `WORDFRAME_PORT` | `8080` | Порт фронтенда на хосте |
+| `WORDFRAME_DOMAIN` | `localhost` | Домен для Caddy HTTPS (в `docker-compose.prod.yml`) |
+| `WORDFRAME_ACCOUNTS` | `1` | Включить систему аккаунтов и квот (`1` / `0`) |
+| `WORDFRAME_LOCAL_SETTINGS` | `0` | Локальные настройки ИИ без аккаунтов (`1` / `0`) |
+| `WORDFRAME_ENCRYPTION_KEY` | — | 64 hex-символа (32 байта) для шифрования личных API-ключей |
+| `WORDFRAME_SECURE_COOKIE` | `0` | Флаг `Secure` для `wf_session` (`1` за HTTPS) |
+| `WORDFRAME_TRUST_PROXY` | `1` | Доверять заголовку `X-Wordframe-IP` от прокси |
+| `INTERNAL_SERVICE_TOKEN` | — | Общий секрет для `x-internal-token` между микросервисами |
+| `PLUSVIBE_API_KEY` | — | Общий серверный ключ PlusVibe |
+| `PLUSVIBE_MODEL` | `deepseek-v4.1-flash-1017` | Модель ИИ по умолчанию |
+| `WORDFRAME_TOKEN` / `WORDFRAME_PASSWORD` | — | Опциональный Basic Auth на `api-gateway` (логин `wordframe`) |
+
+---
+
+## Локальная разработка и тестирование / Local Development & Testing
+
+Требования: **Node.js 24+**, **PostgreSQL 17** (для интеграционных проверок).
+
+```bash
+# Сборка и тесты каждого пакета
+cd services/content-service && npm install && npm run build && npm test
+cd services/auth-service && npm install && npm run build && npm test
+cd services/ai-service && npm install && npm run build && npm test
+cd services/api-gateway && npm install && npm run build && npm test
+cd frontend && npm install && npm run build && npm test
+```
+
+---
+
+## Обзор API / API Overview
+
+- `GET /healthz` — агрегированный статус шлюза и всех микросервисов
+- `GET /api/config` — флаги конфигурации клиента (`accounts`, `quota`, `aiEnabled`, ...)
+- `GET /api/content/bootstrap` — полный бандл слов, глосс, грамматики и Thinking Studio
+- `POST /api/account/register | login | logout | progress`, `GET /api/account/me` — аутентификация и синхронизация прогресса
+- `GET / POST /api/settings`, `POST /api/settings/test` — настройки модели и ключа ИИ
+- `POST /api/generate`, `POST /api/thinking/evaluate`, `POST /api/thinking/generate` — генерация и оценка с ИИ
+- `POST /api/card-report` — анонимная отправка жалобы на карточку
+
+---
+
+## Документация / Documentation
+
+- [Архитектура и безопасность](docs/architecture.md)
+- [Фронтенд и FSD](docs/frontend-fsd.md)
+- [Справочник API](docs/api.md)
+- [База данных и миграция с SQLite](docs/database.md)
+- [Развёртывание и бэкапы](docs/deployment.md)

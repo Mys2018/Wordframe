@@ -1,0 +1,301 @@
+.exercise {
+  padding: 22px 25px;
+}
+
+.cardtop,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.contexts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.contexts button[aria-pressed='true'] {
+  background: var(--surface-3);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.prompt {
+  margin: 19px 0 20px;
+  background: var(--surface-2);
+  padding: 17px 22px 20px;
+  border-radius: 11px;
+}
+
+.quote {
+  color: var(--muted);
+  font: bold 38px/0.65 Georgia, serif;
+  display: block;
+  height: 24px;
+  padding-top: 3px;
+}
+
+.phrase {
+  font: 600 clamp(23px, 2.3vw, 33px)/1.36 'Segoe UI', Arial, sans-serif;
+  letter-spacing: -0.9px;
+  max-width: 630px;
+}
+
+.phrase mark {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 4px;
+  padding: 0 4px;
+  box-decoration-break: clone;
+}
+
+.reverseMeaning {
+  display: block;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+
+.ask {
+  font-weight: 650;
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.choice {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  min-height: 47px;
+}
+
+:global(html[data-theme-mode='dark']) .choice {
+  background: var(--surface-2);
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.choice.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-ink);
+}
+
+.choice.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad-border);
+  color: var(--bad-ink);
+}
+
+.choice svg {
+  margin-left: auto;
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font: 600 12px/1 Consolas, monospace;
+}
+
+.choiceText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.choiceText small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 400;
+}
+
+.answerForm {
+  display: flex;
+  gap: 9px;
+  align-items: stretch;
+}
+
+.answerInput {
+  flex: 1 1 12ch;
+  min-inline-size: 0;
+  min-height: 46px;
+  padding: 8px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.answerInput::placeholder {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.answerForm button {
+  flex-shrink: 0;
+  min-height: 46px;
+}
+
+.feedback {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  background: var(--surface-2);
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.feedback b {
+  display: block;
+}
+
+.feedback small,
+.hint {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.hint {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.feedbackOk {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+}
+
+.feedbackOk b {
+  color: var(--ok-ink);
+}
+
+.feedbackBad {
+  background: var(--bad-bg);
+  border: 1px solid var(--bad-border);
+}
+
+.feedbackBad b {
+  color: var(--bad-ink);
+}
+
+.feedbackOverride {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--bad-border);
+}
+
+.actions {
+  margin-top: 17px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exercise {
+    animation: card-in 210ms ease-out both;
+  }
+  .feedback {
+    animation: feedback-in 170ms ease-out both;
+  }
+  .choice {
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0.65;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 850px) {
+  .exercise {
+    padding: 17px;
+  }
+  .choice {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 680px) {
+  .exercise {
+    padding: 15px;
+  }
+  .contexts {
+    margin: 10px 0;
+  }
+  .prompt {
+    margin: 12px 0;
+    padding: 12px 15px;
+  }
+  .quote {
+    height: 19px;
+  }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 12px;
+  }
+  .actions {
+    margin-top: 12px;
+  }
+  .choice {
+    font-size: 15px;
+  }
+  .answerInput {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .choice {
+    min-height: 46px;
+    gap: 10px;
+    padding: 9px 12px;
+  }
+}

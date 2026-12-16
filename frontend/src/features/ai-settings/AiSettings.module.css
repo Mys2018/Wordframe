@@ -1,0 +1,219 @@
+.aiSettings {
+  max-width: 760px;
+}
+
+.aiSettings > p {
+  margin-top: 10px;
+}
+
+.aiSettings [role='status']:empty {
+  display: none;
+}
+
+.aiSettings fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.aiSettings label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.answerInput {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background-color: var(--input-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.answerInput:hover {
+  border-color: var(--accent-border);
+}
+
+.selectInput {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2362685b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+}
+
+.selectInput::picker-icon {
+  display: none !important;
+}
+
+.selectInput::-ms-expand {
+  display: none;
+}
+
+.customAi {
+  margin-bottom: 14px;
+}
+
+.customAi summary {
+  cursor: pointer;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.customAi form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.settingsTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.keyOptions {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.aiSettings .keyOptions label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.aiSettings .keyOptions input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.modelField {
+  display: grid;
+  gap: 7px;
+}
+
+.modelFieldLabel {
+  font-weight: 600;
+}
+
+.modelPicker {
+  display: grid;
+  gap: 7px;
+}
+
+.aiSettings .modelOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.aiSettings .modelOption:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.aiSettings .modelOption:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.aiSettings .modelOption input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.modelOptionLabel {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.modelSpeedBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.speedFast {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.speedBalanced {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+.settingsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settingsResults {
+  display: grid;
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.settingsResults li {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+
+.settingsResultHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.statusText {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+:global(html[data-theme-mode='dark']) .selectInput {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b0bbaa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}

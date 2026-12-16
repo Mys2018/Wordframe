@@ -1,0 +1,238 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: var(--hero-bg);
+  color: #ffffff;
+  border-radius: 16px;
+  min-height: 124px;
+  padding: 19px 32px;
+}
+
+:global(html[data-theme-mode='dark']) .hero {
+  border: 1px solid var(--border);
+}
+
+.hcopy {
+  position: relative;
+  z-index: 2;
+}
+
+.hcopy h1 {
+  font-size: clamp(27px, 3.2vw, 44px);
+  letter-spacing: -1.8px;
+  line-height: 1.1;
+  margin: 0 0 5px;
+  font-weight: 700;
+}
+
+.hcopy h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hcopy p {
+  color: #d0d3c8;
+  font-size: 16px;
+}
+
+.art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 37%;
+  background-image: radial-gradient(#545a45 1px, transparent 1px);
+  background-size: 12px 12px;
+  mask-image: linear-gradient(to right, transparent, #000 20%);
+}
+
+.orbit {
+  position: absolute;
+  border: 1px solid #a0ad8075;
+  border-radius: 50%;
+  width: 320px;
+  height: 126px;
+  top: 4px;
+  left: 10%;
+  transform: rotate(-23deg);
+}
+
+.deck {
+  position: absolute;
+  background: linear-gradient(125deg, #e7f5c1, #b9d590);
+  width: 228px;
+  height: 157px;
+  top: 50%;
+  left: 49%;
+  transform: translate(-50%, -52%) rotate(-13deg) skewX(9deg) scale(var(--deck-scale, 0.68));
+  border: 2px solid #151810;
+  border-radius: 13px;
+  box-shadow: 0 6px 0 #91a575, 0 9px 0 #1e2418, 0 15px 0 #73865c, 0 18px 0 #191d15, 4px 27px 9px #1116;
+}
+
+.record {
+  position: absolute;
+  left: 12px;
+  top: 9px;
+  width: 153px;
+  height: 136px;
+  border: 3px solid #1a1d16;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    ellipse closest-side,
+    #252a24 0 2px,
+    #51574c 2.5px 3px,
+    #30352d 3.5px 5px
+  );
+  box-shadow: 2px 4px 0 #798667;
+}
+
+.record::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 8deg,
+    transparent,
+    #dee6c93b 55deg,
+    transparent 70deg,
+    transparent 185deg,
+    #dae2d533 220deg,
+    transparent 250deg
+  );
+}
+
+.label {
+  position: absolute;
+  inset: 33%;
+  background: #c6f179;
+  border: 1px solid #181d15;
+  display: grid;
+  place-items: start center;
+  border-radius: 50%;
+  color: #374424;
+  font: bold 9px/1 monospace;
+  padding-top: 7px;
+}
+
+.label::after {
+  content: '';
+  position: absolute;
+  top: 47%;
+  left: 48%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #282c23;
+}
+
+.dial {
+  position: absolute;
+  right: 19px;
+  top: 13px;
+  width: 27px;
+  height: 24px;
+  border: 3px solid #323827;
+  background: #a5b68d;
+  border-radius: 50%;
+  box-shadow: 1px 2px 0 #222;
+}
+
+.arm {
+  position: absolute;
+  right: 31px;
+  top: 24px;
+  height: 70px;
+  width: 7px;
+  background: #f2f3d9;
+  border: 1.5px solid #303626;
+  transform-origin: top;
+  transform: rotate(15deg);
+  box-shadow: 2px 0 1px #687361;
+}
+
+.arm::before {
+  content: '';
+  position: absolute;
+  top: 61px;
+  right: -1px;
+  width: 6px;
+  height: 33px;
+  background: #e1e8cc;
+  border: 1.5px solid #303626;
+  transform-origin: top;
+  transform: rotate(37deg);
+}
+
+.arm::after {
+  content: '';
+  position: absolute;
+  top: 80px;
+  right: 13px;
+  width: 11px;
+  height: 20px;
+  background: #35402c;
+  transform: rotate(39deg);
+  border-radius: 3px;
+}
+
+.switch {
+  position: absolute;
+  bottom: 11px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #32372a;
+  border-radius: 50%;
+  background: #849c69;
+}
+
+.vents {
+  position: absolute;
+  bottom: 12px;
+  right: 35px;
+  width: 26px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #626e54 0 2px, transparent 2px 4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck {
+    animation: deck-in 480ms ease-out both;
+  }
+}
+
+@keyframes deck-in {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 850px) {
+  .hero {
+    padding-inline: 25px;
+    min-height: 114px;
+  }
+  .art {
+    width: 34%;
+  }
+  .deck {
+    --deck-scale: 0.6;
+  }
+  .hcopy p {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero {
+    display: none;
+  }
+}

@@ -1,0 +1,142 @@
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.sidebox {
+  padding: 21px;
+}
+
+.tint {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.tile {
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.meter b {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.empty,
+.finish {
+  padding: 30px;
+  display: grid;
+  gap: 13px;
+  justify-items: start;
+}
+
+.empty h3,
+.finish h3 {
+  font-size: 25px;
+  letter-spacing: -0.8px;
+}
+
+.finishActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rowhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin: 19px 0 13px;
+}
+
+.rowhead h2 {
+  font-size: 26px;
+  letter-spacing: -1.1px;
+}
+
+.rowheadActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font: 600 13px/1.5 Consolas, monospace;
+}
+
+.counter strong {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.meta,
+.desc {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.shortcutsBar {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .sidebox {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 680px) {
+  .rowhead {
+    margin: 16px 0 12px;
+    gap: 8px;
+  }
+  .rowhead h2 {
+    font-size: 22px;
+  }
+  .tile {
+    width: 27px;
+    height: 27px;
+  }
+  .sidebox {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .rowhead h2 {
+    font-size: 20px;
+  }
+}

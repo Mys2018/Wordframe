@@ -1,0 +1,72 @@
+.dailyGoal {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 3px 10px;
+  width: max-content;
+  min-width: 90px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dailyGoal strong {
+  color: var(--accent-text);
+  font-size: 14px;
+}
+
+.dailyGoalMeter {
+  grid-column: 1 / -1;
+  height: 5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.aiThemeEmptyForm {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 480px);
+}
+
+.aiThemeInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.aiThemeInputWrap input {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 38px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.aiThemeClear {
+  position: absolute;
+  right: 5px;
+}
+
+.reviewBack {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .dailyGoal {
+    min-width: 95px;
+    margin-left: 0;
+  }
+  .reviewBack {
+    white-space: normal;
+    text-align: center;
+  }
+}
