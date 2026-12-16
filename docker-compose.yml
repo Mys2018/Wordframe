@@ -70,7 +70,7 @@ services:
       WORDFRAME_ACCOUNTS: ${WORDFRAME_ACCOUNTS:-1}
       WORDFRAME_LOCAL_SETTINGS: ${WORDFRAME_LOCAL_SETTINGS:-0}
       PLUSVIBE_API_KEY: ${PLUSVIBE_API_KEY:-}
-      PLUSVIBE_MODEL: ${PLUSVIBE_MODEL:-deepseek-v4.1-flash-1017}
+      PLUSVIBE_MODEL: ${PLUSVIBE_MODEL:-gpt-6-luna}
     depends_on:
       auth-service:
         condition: service_healthy

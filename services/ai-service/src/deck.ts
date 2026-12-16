@@ -81,6 +81,10 @@ export function deckSpec(
   if (theme && (theme.length > 200 || /[<>&\x00-\x1f]/.test(theme))) return undefined;
 
   const known = [...cards.values()];
+  const relevantKnown = known.filter(
+    w => w.level === level && w.collection !== 'Casualties Unknown'
+      && (part === 'all' || (part === 'phrasal' ? Boolean(w.phrasal) : w.part === part))
+  );
   const words = new Set([...known.map(w => w.word), ...history.map(([word]) => word)].map(wordKey));
   const sentences = [
     ...known.flatMap(w => (w.contexts ?? [w]).map(context => context.sentence)),
@@ -108,7 +112,7 @@ export function deckSpec(
       level,
       part,
       ...(theme ? { theme } : {}),
-      excludedWords: [...new Set([...known.map(w => w.word), ...history.slice(-100).map(([word]) => word)])],
+      excludedWords: [...new Set([...relevantKnown.map(w => w.word), ...history.slice(-100).map(([word]) => word)])],
       recentContexts: history.slice(-10).map(([, sentence]) => sentence)
     },
     validate(data: unknown) {

@@ -7,7 +7,7 @@ const serviceDir = path.resolve(__dirname, '..');
 const vocabDir = path.join(serviceDir, 'vocabulary');
 const dataDir = path.join(serviceDir, 'data');
 
-const expandedParts = { v: 'verb', n: 'noun', a: 'adj', d: 'adv', p: 'phrasal' };
+const expandedParts = { v: 'verb', n: 'noun', a: 'adj', d: 'adv', p: 'phrasal', pr: 'prep', c: 'conj', dt: 'det' };
 const partMetadata = part => (part === 'phrasal' ? { part: 'verb', phrasal: true } : { part });
 
 const common = {

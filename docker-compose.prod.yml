@@ -14,9 +14,7 @@ services:
         condition: service_healthy
     ports:
       - "80:80"
-      - "443:443"
-    environment:
-      WORDFRAME_DOMAIN: ${WORDFRAME_DOMAIN:-localhost}
+      - "2222:2222"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAi, useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
+import { applyLearningProgress, getRankProgress } from '@/entities/gamification';
 import { currentGap } from '@/entities/grammar';
 import { allLevels, allParts, contextIndex, currentContext, isTranslationMode } from '@/entities/word';
 import { workoutKey } from '@/entities/user';
@@ -18,7 +19,7 @@ import styles from './PracticePage.module.css';
 
 export function PracticePage() {
   const { topicsById, gapBank } = useContent();
-  const { aiEnabled, aiPending, generate } = useAi();
+  const { aiEnabled, aiPending, pendingWorkout, generate } = useAi();
   const { note } = useNotice();
   const {
     state,
@@ -126,17 +127,30 @@ export function PracticePage() {
           const cur = prev.sessions[wKey] ?? s;
           const nextRecords = { ...prev.records };
           const nextDays = { ...prev.days };
+          const dKey = day();
+          let gamFields: Partial<typeof prev> = {};
           if (cur.answers[id] === undefined) {
             const rec = { ...(nextRecords[id] ?? { n: 0, ok: 0 }) };
             rec.n++;
             if (rating === 0) rec.ok++;
             scheduleReview(rec, rating === 0, calendarDay());
             nextRecords[id] = rec;
-            const dKey = day();
             nextDays[dKey] = (nextDays[dKey] || 0) + 1;
+            const gam = applyLearningProgress(
+              { ...prev, records: nextRecords, days: nextDays },
+              { correct: rating === 0, todayCountAfter: nextDays[dKey] || 0, todayKey: dKey, bank }
+            );
+            gamFields = {
+              xp: gam.xp,
+              combo: gam.combo,
+              bestCombo: gam.bestCombo,
+              dailyMeta: gam.dailyMeta,
+              unlockedAchievements: gam.unlockedAchievements,
+            };
           }
           return {
             ...prev,
+            ...gamFields,
             records: nextRecords,
             days: nextDays,
             sessions: {
@@ -155,6 +169,8 @@ export function PracticePage() {
         const nextRecords = { ...prev.records };
         const nextDays = { ...prev.days };
         const nextAnswers = { ...cur.answers };
+        const dKey = day();
+        let gamFields: Partial<typeof prev> = {};
         if (nextAnswers[id] === undefined) {
           nextAnswers[id] = rating;
           const rec = { ...(nextRecords[id] ?? { n: 0, ok: 0 }) };
@@ -162,12 +178,23 @@ export function PracticePage() {
           if (rating === 0) rec.ok++;
           scheduleReview(rec, rating === 0, calendarDay());
           nextRecords[id] = rec;
-          const dKey = day();
           nextDays[dKey] = (nextDays[dKey] || 0) + 1;
+          const gam = applyLearningProgress(
+            { ...prev, records: nextRecords, days: nextDays },
+            { correct: rating === 0, todayCountAfter: nextDays[dKey] || 0, todayKey: dKey, bank }
+          );
+          gamFields = {
+            xp: gam.xp,
+            combo: gam.combo,
+            bestCombo: gam.bestCombo,
+            dailyMeta: gam.dailyMeta,
+            unlockedAchievements: gam.unlockedAchievements,
+          };
         }
         if (nextPos >= cur.ids.length && prev.infinite && !prev.review) {
           return {
             ...prev,
+            ...gamFields,
             records: nextRecords,
             days: nextDays,
             sessions: { ...prev.sessions, [wKey]: newWorkout({ ...prev, records: nextRecords }) },
@@ -175,11 +202,12 @@ export function PracticePage() {
         }
         const updated = { ...cur, answers: nextAnswers, pos: nextPos, flashFlipped: false };
         return prev.review
-          ? { ...prev, records: nextRecords, days: nextDays, review: updated }
-          : { ...prev, records: nextRecords, days: nextDays, sessions: { ...prev.sessions, [wKey]: updated } };
+          ? { ...prev, ...gamFields, records: nextRecords, days: nextDays, review: updated }
+          : { ...prev, ...gamFields, records: nextRecords, days: nextDays, sessions: { ...prev.sessions, [wKey]: updated } };
       });
     },
     [
+      bank,
       dailySession,
       generate,
       newWorkout,
@@ -288,7 +316,7 @@ export function PracticePage() {
   ]);
 
   const shortcutsHint = () => {
-    if (practiceMode === 'gap') return 'Клавиши: Enter проверить и дальше · H правило · R озвучка';
+    if (practiceMode === 'gap') return 'Клавиши: Enter проверить и дальше · H правило · R озвучка после ответа';
     if (practiceMode === 'flash') return 'Клавиши: Space переворот · 1 не помню · 2 помню · R озвучка · S в словарь';
     if (practiceMode === 'listen') return 'Клавиши: Space / R озвучка · Enter проверить и дальше · S в словарь';
     if (practiceFormat === 'typed') return 'Клавиши: Enter проверить и дальше · H подсказка · R озвучка · S в словарь';
@@ -297,6 +325,7 @@ export function PracticePage() {
 
   const todayCount = state.days[day()] || 0;
   const goal = state.dailyGoal || 10;
+  const rank = getRankProgress(state.xp);
 
   // Daily Review View (#practice/review)
   if (dailySession) {
@@ -342,8 +371,12 @@ export function PracticePage() {
     );
   }
 
+  const isGeneratingWorkout = Boolean(pendingWorkout?.matches());
+
   let cardNode: React.ReactNode;
-  if (currentItem) {
+  if (isGeneratingWorkout) {
+    cardNode = null;
+  } else if (currentItem) {
     if (gap) {
       cardNode = (
         <GapCard
@@ -484,6 +517,10 @@ export function PracticePage() {
         <p>
           {practiceMode === 'flash' ? 'Запомнил' : 'Верных ответов'} — {good} из {s.ids.length}.
         </p>
+        <p className={panelStyles.meta}>
+          Уровень {rank.level} · {rank.title} ({rank.currentXp} XP)
+          {state.combo >= 2 ? ` · Текущая серия ×${state.combo}` : ''}
+        </p>
         <div className={panelStyles.finishActions}>
           {good < s.ids.length && (
             <button
@@ -554,6 +591,20 @@ export function PracticePage() {
               К тренировке
             </button>
           )}
+          {state.combo >= 2 && (
+            <span className={styles.comboPill} title="Серия верных ответов подряд">
+              <Icon name="flame" /> ×{state.combo}
+            </span>
+          )}
+          <a
+            href="#stats"
+            className={styles.rankPill}
+            title={`${rank.title} · до следующего уровня ${rank.xpToNext} XP`}
+          >
+            <Icon name="trophy" />
+            <span>Ур. {rank.level}</span>
+            <b>{rank.currentXp} XP</b>
+          </a>
           <div className={styles.dailyGoal} aria-label={`Ответов сегодня: ${todayCount} из ${goal}`}>
             <span>Сегодня</span>
             <strong>
@@ -572,7 +623,7 @@ export function PracticePage() {
       <div className={styles.grid}>
         <GenerationStatus />
         {cardNode}
-        {currentItem && <p className={panelStyles.shortcutsBar}>{shortcutsHint()}</p>}
+        {!isGeneratingWorkout && currentItem && <p className={panelStyles.shortcutsBar}>{shortcutsHint()}</p>}
       </div>
 
       <CardReportModal target={reportTarget} onClose={() => setReportTarget(null)} />

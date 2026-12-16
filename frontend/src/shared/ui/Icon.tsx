@@ -24,7 +24,11 @@ export type IconName =
   | 'repeat'
   | 'skip'
   | 'grammar'
-  | 'logout';
+  | 'logout'
+  | 'flame'
+  | 'trophy'
+  | 'plus'
+  | 'trash';
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
@@ -126,5 +130,25 @@ function renderPaths(name: IconName) {
       return <path d="m3 17 4-10 4 10M4.5 13h5M14 8h7m-7 4h7m-7 4h5" />;
     case 'logout':
       return <path d="M10 17v3H4V4h6v3M14 8l4 4-4 4M8 12h10" />;
+    case 'flame':
+      return (
+        <path d="M12 3c.5 3-1.5 4.8-2.5 6.3C8.3 11 8 12.2 8 13.5A4 4 0 0 0 12 18a4 4 0 0 0 4-4.2c0-2.5-1.4-4.2-2-5.3-.3 1.4-1.2 2-2 2.2.2-1.8 1-3.8 0-7.7Z" />
+      );
+    case 'trophy':
+      return (
+        <>
+          <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+          <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
+        </>
+      );
+    case 'plus':
+      return <path d="M12 5v14M5 12h14" />;
+    case 'trash':
+      return (
+        <>
+          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+          <path d="M10 11v6M14 11v6" />
+        </>
+      );
   }
 }

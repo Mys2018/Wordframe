@@ -9,8 +9,22 @@ import {
   type ReactNode,
 } from 'react';
 import { api } from '@/shared/api/client';
-import { calendarDay, day, phrasalOptions, scheduleReview, shuffle, type PhrasalOptionsResult } from '@/shared/lib';
+import {
+  calendarDay,
+  day,
+  phrasalOptions,
+  scheduleReview,
+  setSpeechAccent,
+  shuffle,
+  type PhrasalOptionsResult,
+} from '@/shared/lib';
 import { useNotice } from '@/shared/model';
+import {
+  ACHIEVEMENTS,
+  applyLearningProgress,
+  DAILY_GOAL_BONUS_XP,
+  evaluateAchievements,
+} from '@/entities/gamification';
 import { allParts, cardsAtLevel, isTranslationMode, olderAiOptions } from '@/entities/word';
 import { DEFAULT_APP_STATE, normalizeAppState, workoutKey } from '@/entities/user';
 import type {
@@ -46,6 +60,10 @@ interface AppStateContextValue {
   newWorkout: (targetState?: AppState) => SessionState;
   answerCard: (n: number, response?: string, assessment?: Assessment | null) => void;
   saveWord: (id: string) => void;
+  addCustomCard: (card: WordCard) => void;
+  removeCustomCard: (id: string) => void;
+  resetWordErrors: (id: string) => void;
+  awardThinkingXp: (cardId: string, score?: number, countDay?: boolean) => void;
   aiCount: number;
   setAiCount: (count: number) => void;
   filtersOpen: boolean;
@@ -78,6 +96,39 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
   const latestStateRef = useRef<AppState>(state);
   latestStateRef.current = state;
+  const knownAchievementsRef = useRef<Set<string> | null>(null);
+  const goalBonusNotifiedDayRef = useRef<string>('');
+
+  useEffect(() => {
+    setSpeechAccent(state.speechAccent);
+  }, [state.speechAccent]);
+
+  useEffect(() => {
+    if (!initializedFor) return;
+    const current = new Set(state.unlockedAchievements);
+    if (!knownAchievementsRef.current) {
+      knownAchievementsRef.current = current;
+      if (state.dailyMeta.goalBonusClaimed) {
+        goalBonusNotifiedDayRef.current = state.dailyMeta.date;
+      }
+      return;
+    }
+    for (const id of state.unlockedAchievements) {
+      if (!knownAchievementsRef.current.has(id)) {
+        knownAchievementsRef.current.add(id);
+        const def = ACHIEVEMENTS.find((a) => a.id === id);
+        if (def) note(`Достижение открыто: ${def.title}`);
+      }
+    }
+    if (
+      state.dailyMeta.goalBonusClaimed &&
+      state.dailyMeta.date &&
+      goalBonusNotifiedDayRef.current !== state.dailyMeta.date
+    ) {
+      goalBonusNotifiedDayRef.current = state.dailyMeta.date;
+      note(`Цель дня выполнена! +${DAILY_GOAL_BONUS_XP} XP`);
+    }
+  }, [initializedFor, note, state.dailyMeta.date, state.dailyMeta.goalBonusClaimed, state.unlockedAchievements]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -122,6 +173,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
 
     const normalized = normalizeAppState(initial, validLevels, topicsById);
+    knownAchievementsRef.current = new Set(normalized.unlockedAchievements);
+    goalBonusNotifiedDayRef.current = normalized.dailyMeta.goalBonusClaimed ? normalized.dailyMeta.date : '';
     setState(normalized);
     setInitializedFor(initToken);
   }, [contentLoading, initializedFor, remoteProgress, storageKey, topicsById, user, validLevels]);
@@ -191,8 +244,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         if (repaired) legacyMap.set(card.id, repaired);
       }
     }
+    for (const card of state.customCards) {
+      map.set(card.id, card);
+    }
     return { bank: map, legacyPhrasalOptions: legacyMap };
-  }, [state.aiCards, state.aiDeckFilter?.part, state.aiDeckIds, verbHeads, words]);
+  }, [state.aiCards, state.aiDeckFilter?.part, state.aiDeckIds, state.customCards, verbHeads, words]);
 
   const buildSession = useCallback(
     (ids: string[], mode: PracticeMode = state.mode, targetState: AppState = state): SessionState => {
@@ -218,7 +274,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       const items: { id: string }[] =
         targetState.mode === 'gap'
           ? topicsById.get(targetState.gapTopic)?.exercises ?? [...gapBank.values()]
-          : cardsAtLevel(words, targetState.level).filter(
+          : cardsAtLevel(words, targetState.level, targetState.includeCasualties).filter(
               (w) =>
                 targetState.part === allParts ||
                 (targetState.part === 'phrasal' ? Boolean(w.phrasal) : w.part === targetState.part)
@@ -227,7 +283,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         (a, b) => (targetState.records[a.id]?.n || 0) - (targetState.records[b.id]?.n || 0)
       );
       const wKey = workoutKey(targetState);
-      if (wKey === 'A2' && !targetState.sessions.A2 && !targetState.records['A2-0']) {
+      if ((wKey === 'A2' || wKey === 'A2:no-cu') && !targetState.sessions[wKey] && !targetState.records['A2-0']) {
         const first = pool.findIndex((w) => w.id === 'A2-0');
         if (first >= 0) pool.unshift(pool.splice(first, 1)[0]);
       }
@@ -305,6 +361,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
         const nextRecords = { ...prev.records };
         const nextDays = { ...prev.days };
+        const todayKey = day();
         if (n !== -1) {
           const prevRec = nextRecords[id] ?? { n: 0, ok: 0 };
           const rec = { ...prevRec, n: prevRec.n + 1, ok: prevRec.ok + (n === 0 ? 1 : 0) };
@@ -313,18 +370,37 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             scheduleReview(rec, n === 0, calendarDay());
           }
           nextRecords[id] = rec;
-          const todayKey = day();
           nextDays[todayKey] = (nextDays[todayKey] || 0) + 1;
         }
 
+        const gam = applyLearningProgress(
+          { ...prev, records: nextRecords, days: nextDays },
+          {
+            correct: n === 0,
+            skipped: n === -1,
+            todayCountAfter: nextDays[todayKey] || 0,
+            todayKey,
+            bank,
+          }
+        );
+
+        const gamFields = {
+          xp: gam.xp,
+          combo: gam.combo,
+          bestCombo: gam.bestCombo,
+          dailyMeta: gam.dailyMeta,
+          unlockedAchievements: gam.unlockedAchievements,
+        };
+
         if (isDaily) {
-          return { ...prev, dailyReview: nextSession, records: nextRecords, days: nextDays };
+          return { ...prev, ...gamFields, dailyReview: nextSession, records: nextRecords, days: nextDays };
         }
         if (prev.review) {
-          return { ...prev, review: nextSession, records: nextRecords, days: nextDays };
+          return { ...prev, ...gamFields, review: nextSession, records: nextRecords, days: nextDays };
         }
         return {
           ...prev,
+          ...gamFields,
           sessions: { ...prev.sessions, [wKey]: nextSession },
           records: nextRecords,
           days: nextDays,
@@ -333,7 +409,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setHintOpen(false);
       setFiltersOpen(false);
     },
-    [activeSession, route, updateState]
+    [activeSession, bank, route, updateState]
   );
 
   const saveWord = useCallback(
@@ -343,11 +419,97 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         const idx = prev.saved.indexOf(id);
         nowSaved = idx < 0;
         const nextSaved = nowSaved ? [id, ...prev.saved] : prev.saved.filter((item) => item !== id);
-        return { ...prev, saved: nextSaved };
+        const nextState = { ...prev, saved: nextSaved };
+        const { unlockedIds } = evaluateAchievements(nextState, bank);
+        return { ...nextState, unlockedAchievements: unlockedIds };
       });
       note(nowSaved ? 'Слово сохранено' : 'Слово убрано из словаря');
     },
+    [bank, note, updateState]
+  );
+
+  const addCustomCard = useCallback(
+    (card: WordCard) => {
+      updateState((prev) => {
+        const customCards = [card, ...prev.customCards.filter((c) => c.id !== card.id)].slice(0, 300);
+        const saved = [card.id, ...prev.saved.filter((id) => id !== card.id)];
+        const nextState = { ...prev, customCards, saved };
+        const { unlockedIds } = evaluateAchievements(nextState, bank);
+        return { ...nextState, unlockedAchievements: unlockedIds };
+      });
+      note('Слово добавлено в твой словарь.');
+    },
+    [bank, note, updateState]
+  );
+
+  const removeCustomCard = useCallback(
+    (id: string) => {
+      updateState((prev) => ({
+        ...prev,
+        customCards: prev.customCards.filter((c) => c.id !== id),
+        saved: prev.saved.filter((item) => item !== id),
+      }));
+      note('Своя карточка удалена.');
+    },
     [note, updateState]
+  );
+
+  const resetWordErrors = useCallback(
+    (id: string) => {
+      updateState((prev) => {
+        const rec = prev.records[id];
+        if (!rec) return prev;
+        return {
+          ...prev,
+          records: {
+            ...prev.records,
+            [id]: { ...rec, ok: rec.n },
+          },
+        };
+      });
+      note('Ошибки по слову сброшены.');
+    },
+    [note, updateState]
+  );
+
+  const awardThinkingXp = useCallback(
+    (cardId: string, score?: number, countDay = true) => {
+      updateState((prev) => {
+        const prevDone = prev.thinkingDone?.[cardId];
+        const nextScore =
+          score !== undefined && Number.isInteger(score)
+            ? Math.max(Number(prevDone) || 0, score)
+            : prevDone || 1;
+        const todayKey = day();
+        const nextDays = { ...prev.days };
+        if (countDay) {
+          nextDays[todayKey] = (nextDays[todayKey] || 0) + 1;
+        }
+        const nextThinkingDone = { ...(prev.thinkingDone || {}), [cardId]: nextScore };
+        const gam = applyLearningProgress(
+          { ...prev, days: nextDays, thinkingDone: nextThinkingDone },
+          {
+            correct: true,
+            isThinking: true,
+            score,
+            todayCountAfter: nextDays[todayKey] || 0,
+            todayKey,
+            bank,
+          }
+        );
+        return {
+          ...prev,
+          thinkingDone: nextThinkingDone,
+          days: nextDays,
+          xp: gam.xp,
+          combo: gam.combo,
+          bestCombo: gam.bestCombo,
+          dailyMeta: gam.dailyMeta,
+          unlockedAchievements: gam.unlockedAchievements,
+        };
+      });
+    },
+    [bank, updateState]
   );
 
   return (
@@ -369,6 +531,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         newWorkout,
         answerCard,
         saveWord,
+        addCustomCard,
+        removeCustomCard,
+        resetWordErrors,
+        awardThinkingXp,
         aiCount,
         setAiCount,
         filtersOpen,

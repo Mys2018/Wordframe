@@ -1,6 +1,7 @@
-import { allParts, isTranslationMode, modeLabels, partLabels } from '@/entities/word';
+import { allParts, gameCollection, isTranslationMode, modeLabels, partLabels } from '@/entities/word';
+import { estimateBaselineXp, evaluateAchievements } from '@/entities/gamification';
 import { mixedTopics } from '@/entities/grammar';
-import type { AppState, GrammarTopic } from '@/shared/types';
+import type { AppState, GrammarTopic, WordCard } from '@/shared/types';
 
 export const DEFAULT_APP_STATE: AppState = {
   level: 'A2',
@@ -20,12 +21,20 @@ export const DEFAULT_APP_STATE: AppState = {
   gapCount: 6,
   aiGapHistory: [],
   infinite: false,
+  includeCasualties: false,
   sentenceStyle: 'standard',
   aiTheme: '',
   dailyReview: null,
   dailyGoal: 10,
   speechRate: 0.9,
+  speechAccent: 'en-US',
   customAliases: {},
+  customCards: [],
+  xp: 0,
+  combo: 0,
+  bestCombo: 0,
+  dailyMeta: { date: '', correct: 0, maxCombo: 0, thinking: 0 },
+  unlockedAchievements: [],
   thinkingDone: {},
   thinkingMode: 'en2en',
   thinkingLevel: 'all-levels',
@@ -44,6 +53,7 @@ export function normalizeAppState(
   };
 
   if (!['standard', 'complex'].includes(next.sentenceStyle)) next.sentenceStyle = 'standard';
+  next.includeCasualties = Boolean(input.includeCasualties);
   next.aiTheme = typeof next.aiTheme === 'string' ? next.aiTheme.slice(0, 200) : '';
 
   if (Array.isArray(next.thinkingDone)) {
@@ -65,12 +75,38 @@ export function normalizeAppState(
 
   if (!Number.isInteger(next.gapCount) || next.gapCount < 1 || next.gapCount > 20) next.gapCount = 6;
   if (![10, 20, 30, 50].includes(next.dailyGoal)) next.dailyGoal = 10;
-  if (![0.68, 0.9].includes(next.speechRate)) next.speechRate = 0.9;
+  if (![0.68, 0.9, 1.1].includes(next.speechRate)) next.speechRate = 0.9;
+  if (next.speechAccent !== 'en-GB') next.speechAccent = 'en-US';
+
+  if (!Array.isArray(next.customCards)) {
+    next.customCards = [];
+  } else {
+    next.customCards = next.customCards
+      .filter((c): c is WordCard => Boolean(c && typeof c === 'object' && typeof c.id === 'string' && typeof c.word === 'string' && typeof c.right === 'string'))
+      .slice(0, 300);
+  }
+  next.combo = Number.isFinite(next.combo) && next.combo > 0 ? Math.floor(next.combo) : 0;
+  next.bestCombo = Math.max(next.combo, Number.isFinite(next.bestCombo) && next.bestCombo > 0 ? Math.floor(next.bestCombo) : 0);
+  if (!next.dailyMeta || typeof next.dailyMeta !== 'object' || Array.isArray(next.dailyMeta)) {
+    next.dailyMeta = { date: '', correct: 0, maxCombo: 0, thinking: 0 };
+  }
+  next.unlockedAchievements = Array.isArray(next.unlockedAchievements)
+    ? next.unlockedAchievements.filter((v): v is string => typeof v === 'string')
+    : [];
 
   for (const k of ['records', 'days', 'sessions', 'customAliases'] as const) {
     if (!next[k] || typeof next[k] !== 'object' || Array.isArray(next[k])) {
       (next[k] as Record<string, unknown>) = {};
     }
+  }
+
+  if (input.xp === undefined || !Number.isFinite(input.xp) || input.xp < 0) {
+    next.xp = estimateBaselineXp(next);
+  } else {
+    next.xp = Math.floor(input.xp);
+  }
+  if (input.unlockedAchievements === undefined) {
+    next.unlockedAchievements = evaluateAchievements(next).unlockedIds;
   }
 
   if (validLevels && !validLevels.has(next.level)) next.level = 'A2';
@@ -88,6 +124,10 @@ export function workoutKey(state: AppState): string {
   if (state.mode === 'gap') return `${state.activeAiDeck ? 'ai-gap:' : 'gap:'}${state.gapTopic}`;
   const mode = isTranslationMode(state.mode) && state.answerFormat === 'typed' ? `typed:${state.mode}` : state.mode;
   if (state.activeAiDeck) return `ai-deck:${mode}`;
-  const selection = state.part === allParts ? state.level : `${state.level}:${state.part}`;
+  const baseSelection = state.part === allParts ? state.level : `${state.level}:${state.part}`;
+  const selection =
+    state.level !== gameCollection && !state.includeCasualties
+      ? `${baseSelection}:no-cu`
+      : baseSelection;
   return mode === 'en-ru' ? selection : `${mode}:${selection}`;
 }

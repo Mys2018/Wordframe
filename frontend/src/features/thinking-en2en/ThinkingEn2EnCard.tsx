@@ -68,30 +68,30 @@ export function ThinkingEn2EnCard({
   return (
     <section className={`${panelStyles.panel} ${styles.thinkingCard}`}>
       <div className={styles.cardtop}>
-        <span className={panelStyles.counter} lang="en">
+        <span className={panelStyles.counter}>
           <strong>{card.level}</strong>
-          {card.part && <span className={styles.thinkingTag}>{card.part}</span>}
+          {card.part && <span className={styles.thinkingTag} lang="en">{card.part}</span>}
           <span>
             {session.pos + 1} / {session.items.length}
-            {card.isAi ? ' · AI' : ''}
+            {card.isAi ? ' · ИИ' : ''}
           </span>
         </span>
         <div className={panelStyles.tools}>
           {!answered ? (
-            <div className={styles.thinkingEnFormat} role="group" aria-label="Answer mode">
+            <div className={styles.thinkingEnFormat} role="group" aria-label="Формат ответа">
               <button
                 type="button"
                 aria-pressed={format === 'choice'}
                 onClick={() => onFormatChange('choice')}
               >
-                Choice
+                Варианты
               </button>
               <button
                 type="button"
                 aria-pressed={format === 'typed'}
                 onClick={() => onFormatChange('typed')}
               >
-                Type
+                Свой ответ
               </button>
             </div>
           ) : (
@@ -108,11 +108,11 @@ export function ThinkingEn2EnCard({
         </div>
       </div>
 
-      <div className={styles.prompt} lang="en">
-        <span className={styles.thinkingEyebrow}>Definition</span>
-        <p className={styles.thinkingDefinition}>{card.definition}</p>
-        <span className={styles.thinkingEyebrow}>In context</span>
-        <p className={styles.thinkingClue}>
+      <div className={styles.prompt}>
+        <span className={styles.thinkingEyebrow}>Определение</span>
+        <p className={styles.thinkingDefinition} lang="en">{card.definition}</p>
+        <span className={styles.thinkingEyebrow}>В контексте</span>
+        <p className={styles.thinkingClue} lang="en">
           {clueParts.map((part, idx) => (
             <Fragment key={idx}>
               {part}
@@ -120,15 +120,15 @@ export function ThinkingEn2EnCard({
                 (answered ? (
                   <mark className={markClass || undefined}>{card.word}</mark>
                 ) : (
-                  <span className={styles.gapBlank} role="img" aria-label="blank" />
+                  <span className={styles.gapBlank} role="img" aria-label="пропуск" />
                 ))}
             </Fragment>
           ))}
         </p>
       </div>
 
-      <h3 className={styles.ask} lang="en">
-        {typed ? 'Type the missing word' : 'Pick the word that fits'}
+      <h3 className={styles.ask}>
+        {typed ? 'Впиши пропущенное слово' : 'Выбери подходящее слово'}
       </h3>
 
       {!typed ? (
@@ -160,19 +160,19 @@ export function ThinkingEn2EnCard({
             name="answer"
             type="text"
             lang="en"
-            aria-label="Missing English word"
+            aria-label="Пропущенное английское слово"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
             maxLength={100}
-            placeholder="Type the word in English"
+            placeholder="Введи слово на английском"
             required
             value={typedDraft}
             onChange={(e) => setTypedDraft(e.target.value)}
           />
           <button type="submit" className={buttonStyles.primary}>
-            Check
+            Проверить
           </button>
         </form>
       ) : null}
@@ -247,7 +247,7 @@ export function ThinkingEn2EnCard({
           <>
             <span />
             <button type="button" className={buttonStyles.textbtn} onClick={onSkip}>
-              Skip <Icon name="skip" />
+              Пропустить <Icon name="skip" />
             </button>
           </>
         )}

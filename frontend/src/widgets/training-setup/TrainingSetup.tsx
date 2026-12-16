@@ -1,7 +1,8 @@
+import { useMemo, useRef } from 'react';
 import { useAi, useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
 import { mixedTopics } from '@/entities/grammar';
-import { isTranslationMode, partLabels } from '@/entities/word';
+import { allParts, cardsAtLevel, gameCollection, isTranslationMode, partLabels } from '@/entities/word';
 import { Icon, buttonStyles, panelStyles } from '@/shared/ui';
 import type { PracticeMode } from '@/shared/types';
 import styles from './TrainingSetup.module.css';
@@ -33,7 +34,8 @@ export function AiThemePresets({
 }
 
 export function TrainingSetup({ gap }: { gap: boolean }) {
-  const { config, levels, levelLabels, topicsByGroup, topicsById } = useContent();
+  const { config, words, levels, levelLabels, topicsByGroup, topicsById } = useContent();
+  const prevPreparedLevelRef = useRef<string | null>(null);
   const { aiEnabled, setAiAuto } = useAi();
   const { note } = useNotice();
   const {
@@ -107,15 +109,30 @@ export function TrainingSetup({ gap }: { gap: boolean }) {
       return;
     }
     setAiAuto(false);
+    if (source === 'generated' && !state.activeAiDeck && !levels.includes(state.level)) {
+      prevPreparedLevelRef.current = state.level;
+    }
+    const restoredLevel = source === 'prepared' ? prevPreparedLevelRef.current : null;
+    if (source === 'prepared') {
+      prevPreparedLevelRef.current = null;
+    }
     updateState((prev) => ({
       ...prev,
       activeAiDeck: source === 'generated',
       review: null,
-      level: source === 'generated' && !levels.includes(prev.level) ? 'B1' : prev.level,
+      level:
+        source === 'generated'
+          ? !levels.includes(prev.level)
+            ? 'B1'
+            : prev.level
+          : restoredLevel ?? prev.level,
     }));
   };
 
   const handleLevelOrPart = (field: 'level' | 'part', val: string) => {
+    if (field === 'level') {
+      prevPreparedLevelRef.current = null;
+    }
     updateState((prev) => {
       const nextSessions = { ...prev.sessions };
       if (prev.activeAiDeck) {
@@ -157,13 +174,31 @@ export function TrainingSetup({ gap }: { gap: boolean }) {
     ? new Map(levels.map((l): [string, string] => [l, l]))
     : levelLabels;
   const selectedLevel = levelsAvailable.has(state.level) ? state.level : 'B1';
+  const partCounts = useMemo(() => {
+    if (gap || state.activeAiDeck) return null;
+    const levelCards = cardsAtLevel(words, selectedLevel, state.includeCasualties);
+    const counts = new Map<string, number>([[allParts, levelCards.length]]);
+    let phrasalCount = 0;
+    for (const card of levelCards) {
+      if (card.phrasal) phrasalCount++;
+      counts.set(card.part, (counts.get(card.part) ?? 0) + 1);
+    }
+    counts.set('phrasal', phrasalCount);
+    return counts;
+  }, [gap, selectedLevel, state.activeAiDeck, state.includeCasualties, words]);
   const activeTheme = state.aiTheme.trim();
 
   const baseSummary = gap
     ? topicsById.get(state.gapTopic)?.title ?? 'Все темы'
     : `${levelLabels.get(state.level) ?? state.level} · ${partLabels.get(state.part) ?? state.part}`;
+  const casualtiesNote =
+    !gap && !state.activeAiDeck && !state.review && state.level !== gameCollection && !state.includeCasualties
+      ? ' · без Casualties'
+      : '';
   const summary =
-    state.activeAiDeck && !state.review && activeTheme ? `${baseSummary} · ${activeTheme}` : baseSummary;
+    state.activeAiDeck && !state.review && activeTheme
+      ? `${baseSummary} · ${activeTheme}`
+      : `${baseSummary}${casualtiesNote}`;
 
   return (
     <section className={`${panelStyles.panel} ${styles.trainingSetup}`} aria-label="Настройки тренировки">
@@ -315,7 +350,7 @@ export function TrainingSetup({ gap }: { gap: boolean }) {
               >
                 {[...partLabels].map(([id, label]) => (
                   <option key={id} value={id}>
-                    {label}
+                    {partCounts ? `${label} (${partCounts.get(id) ?? 0})` : label}
                   </option>
                 ))}
               </select>
@@ -393,6 +428,23 @@ export function TrainingSetup({ gap }: { gap: boolean }) {
           >
             <Icon name="infinity" /> Бесконечно
           </button>
+
+          {!gap && !state.activeAiDeck && !state.review && state.level !== gameCollection && (
+            <button
+              type="button"
+              aria-pressed={Boolean(state.includeCasualties)}
+              title="Включать игровую лексику Casualties Unknown в общий пул уровней A1–C1"
+              onClick={() =>
+                updateState((prev) => ({
+                  ...prev,
+                  includeCasualties: !prev.includeCasualties,
+                  review: null,
+                }))
+              }
+            >
+              <Icon name="layers" /> Casualties в пуле
+            </button>
+          )}
 
           {state.activeAiDeck && !state.review && (
             <button

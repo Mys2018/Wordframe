@@ -5,6 +5,10 @@ node_modules/
 **/node_modules/
 dist/
 **/dist/
+dist-test/
+**/dist-test/
+*.tsbuildinfo
+backups/
 coverage/
 *.log
 *.sqlite*

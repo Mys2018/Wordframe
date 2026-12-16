@@ -29,9 +29,19 @@ export function isTranslationMode(mode: PracticeMode | string): boolean {
   return mode === 'en-ru' || mode === 'ru-en';
 }
 
-export function cardsAtLevel(words: WordCard[], level: string): WordCard[] {
-  if (level === allLevels) return words;
-  return words.filter((w) => w.level === level || w.collection === level);
+export function cardsAtLevel(
+  words: WordCard[],
+  level: string,
+  includeCasualties = true
+): WordCard[] {
+  if (level === gameCollection) {
+    return words.filter((w) => w.collection === gameCollection);
+  }
+  const pool = includeCasualties
+    ? words
+    : words.filter((w) => w.collection !== gameCollection);
+  if (level === allLevels) return pool;
+  return pool.filter((w) => w.level === level);
 }
 
 export function contextLabel(index: number | 'ai'): string {

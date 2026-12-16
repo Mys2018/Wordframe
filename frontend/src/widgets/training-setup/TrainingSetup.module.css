@@ -1,15 +1,17 @@
 .trainingSetup {
   --setup-track: var(--surface-2);
-  --setup-selected: var(--ink);
-  --setup-selected-ink: var(--surface);
+  --setup-selected: var(--surface);
+  --setup-selected-ink: var(--ink);
   margin-bottom: 16px;
-  padding: 16px 20px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: none;
 }
 
 :global(html[data-theme-mode='dark']) .trainingSetup {
   --setup-track: var(--input-bg);
-  --setup-selected: var(--accent);
-  --setup-selected-ink: var(--accent-ink);
+  --setup-selected: var(--surface-3);
+  --setup-selected-ink: var(--ink);
 }
 
 .setupRow,
@@ -25,6 +27,10 @@
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
+}
+
+.setupOptions[hidden] {
+  display: none;
 }
 
 .setupField,
@@ -130,6 +136,12 @@
 .directionSwitch button[aria-pressed='true'] {
   background: var(--setup-selected);
   color: var(--setup-selected-ink);
+  border: 1px solid var(--border);
+  box-shadow: var(--control-shadow);
+}
+
+.directionSwitch button[aria-pressed='true'] svg {
+  color: var(--accent-text);
 }
 
 .directionSwitch button:hover:not([aria-pressed='true']) {
@@ -284,8 +296,8 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--muted);
   padding: 6px 12px;
@@ -294,11 +306,15 @@
 
 .trainingOptions button:hover {
   background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--ink);
 }
 
 .trainingOptions button[aria-pressed='true'] {
   background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
   color: var(--accent-text);
+  font-weight: 600;
 }
 
 .trainingOptions svg {

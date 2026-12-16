@@ -123,7 +123,7 @@ function ThinkingAiFeedback({
 
 export function ThinkingStudio() {
   const { config, thinkingData } = useContent();
-  const { state, updateState } = useAppState();
+  const { state, updateState, awardThinkingXp } = useAppState();
   const { aiEnabled, customAi, refreshQuota } = useAi();
   const { note } = useNotice();
 
@@ -181,25 +181,9 @@ export function ThinkingStudio() {
           counted: { ...cur.counted, [cardId]: true },
         }));
       }
-      updateState((prev) => {
-        const prevDone = prev.thinkingDone?.[cardId];
-        const nextScore =
-          score !== undefined && Number.isInteger(score)
-            ? Math.max(Number(prevDone) || 0, score)
-            : prevDone || 1;
-        const nextDays = { ...prev.days };
-        if (countDay && !alreadyCounted) {
-          const todayKey = day();
-          nextDays[todayKey] = (nextDays[todayKey] || 0) + 1;
-        }
-        return {
-          ...prev,
-          thinkingDone: { ...(prev.thinkingDone || {}), [cardId]: nextScore },
-          days: nextDays,
-        };
-      });
+      awardThinkingXp(cardId, score, countDay && !alreadyCounted);
     },
-    [mutateSession, session.counted, updateState]
+    [awardThinkingXp, mutateSession, session.counted]
   );
 
   const handleEn2EnAnswer = useCallback(
@@ -274,10 +258,11 @@ export function ThinkingStudio() {
       ...cur,
       revealed: { ...cur.revealed, [card.id]: nextRevealed },
     }));
-    if (nextRevealed) {
+    const hasWrittenAnswer = (session.responses[card.id] ?? '').trim().length > 0;
+    if (nextRevealed && hasWrittenAnswer) {
       markDoneAndActivity(card.id, undefined, true);
     }
-  }, [markDoneAndActivity, mutateSession, session.items, session.pos, session.revealed]);
+  }, [markDoneAndActivity, mutateSession, session.items, session.pos, session.responses, session.revealed]);
 
   const handleInsertChunk = (val: string) => {
     const ta = textareaRef.current;
@@ -624,6 +609,17 @@ export function ThinkingStudio() {
                 {(c as ThinkingSituation & { thinkTip?: string }).thinkTip}
               </p>
             )}
+            {!ev && !isThinkingDone(state.thinkingDone, c.id) && (
+              <div className={styles.thinkingEvalActions}>
+                <button
+                  type="button"
+                  className={buttonStyles.quietbtn}
+                  onClick={() => markDoneAndActivity(c.id, undefined, true)}
+                >
+                  <Icon name="check" /> Отметить пройденным
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -872,10 +868,10 @@ export function ThinkingStudio() {
         )}
 
         {card && mode === 'en2en' && (
-          <p className={panelStyles.shortcutsBar} lang="en">
+          <p className={panelStyles.shortcutsBar}>
             {state.thinkingEnFormat === 'typed'
-              ? 'Keys: Enter check / next · R listen'
-              : 'Keys: 1–4 pick · Enter next · R listen'}
+              ? 'Клавиши: Enter проверить и дальше · R озвучка'
+              : 'Клавиши: 1–4 выбор · Enter дальше · R озвучка'}
           </p>
         )}
       </div>

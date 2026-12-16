@@ -56,8 +56,13 @@ export function DailyReviewBanner() {
     if (!dailySession) navigate('practice/review');
   };
 
+  const hasDue = pending || count > 0;
+
   return (
-    <section className={styles.dailyReview} aria-labelledby="daily-review-title">
+    <section
+      className={`${styles.dailyReview} ${hasDue ? styles.hasDue : ''}`}
+      aria-labelledby="daily-review-title"
+    >
       <span className={`${panelStyles.tile} ${styles.tile}`}>
         <Icon name="repeat" />
       </span>
@@ -67,7 +72,7 @@ export function DailyReviewBanner() {
         </h3>
         <p>{description}</p>
       </div>
-      {(pending || count > 0) && (
+      {hasDue && (
         <button
           type="button"
           className={`${buttonStyles.primary} ${styles.actionBtn}`}

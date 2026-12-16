@@ -79,7 +79,8 @@
 }
 
 .resultError {
-  border-inline-start: 3px solid var(--bad-border);
+  border-color: var(--bad-border);
+  background: var(--bad-bg);
 }
 
 .actions {

@@ -1,7 +1,8 @@
 import { Fragment, useEffect } from 'react';
 import { useAi, useAppState, useContent } from '@/entities/session';
-import { useGloss } from '@/shared/model';
-import { buttonStyles, panelStyles } from '@/shared/ui';
+import { useGloss, useNotice } from '@/shared/model';
+import { speakText } from '@/shared/lib';
+import { Icon, buttonStyles, panelStyles } from '@/shared/ui';
 import styles from './GrammarViewer.module.css';
 
 function AiGlossSentence({
@@ -60,9 +61,17 @@ function HighlightedSentence({ text, target }: { text: string; target?: string }
 
 export function GrammarViewer() {
   const { grammarTopics, grammarVisuals, topicsById, topicsByGroup } = useContent();
-  const { route, navigate, newWorkout, updateState } = useAppState();
-  const { aiEnabled, aiPending, aiExamples, generationResult, dismissGenerationResult, generate } =
-    useAi();
+  const { state, route, navigate, newWorkout, updateState } = useAppState();
+  const {
+    aiEnabled,
+    aiExamples,
+    grammarPendingTopics,
+    grammarErrors,
+    cancelGrammarExamples,
+    dismissGrammarError,
+    generate,
+  } = useAi();
+  const { note } = useNotice();
 
   const active = topicsById.get(route[1]) ?? grammarTopics[0];
 
@@ -72,6 +81,8 @@ export function GrammarViewer() {
 
   if (!active) return null;
 
+  const isTopicPending = grammarPendingTopics.has(active.id);
+  const topicError = grammarErrors.get(active.id);
   const visual = grammarVisuals[active.id];
   const timeline = visual?.timeline;
   const extraExamples = aiExamples.get(active.id) ?? [];
@@ -103,17 +114,17 @@ export function GrammarViewer() {
         <h2>Грамматика</h2>
       </div>
 
-      {generationResult?.error && generationResult.matches() && (
+      {topicError && (
         <div
           className={`${panelStyles.panel} ${styles.statusMessage}`}
           role="status"
         >
-          <strong>{generationResult.title}</strong>
-          {generationResult.message && <p className={panelStyles.desc}>{generationResult.message}</p>}
+          <strong>Не удалось создать примеры</strong>
+          <p className={panelStyles.desc}>{topicError}</p>
           <button
             type="button"
             className={buttonStyles.textbtn}
-            onClick={dismissGenerationResult}
+            onClick={() => dismissGrammarError(active.id)}
           >
             Скрыть
           </button>
@@ -235,14 +246,25 @@ export function GrammarViewer() {
               <ul className={styles.grammarExamples}>
                 {allExamples.map(([english, russian, exampleGlosses], idx) => (
                   <li key={idx}>
-                    <span lang="en">
-                      {Array.isArray(exampleGlosses) ? (
-                        <AiGlossSentence text={english} glosses={exampleGlosses} />
-                      ) : (
-                        <HighlightedSentence text={english} target={visual?.example?.[idx]} />
-                      )}
-                    </span>
-                    <span className={styles.grammarExampleTranslation}>{russian}</span>
+                    <div className={styles.grammarExampleCopy}>
+                      <span lang="en">
+                        {Array.isArray(exampleGlosses) ? (
+                          <AiGlossSentence text={english} glosses={exampleGlosses} />
+                        ) : (
+                          <HighlightedSentence text={english} target={visual?.example?.[idx]} />
+                        )}
+                      </span>
+                      <span className={styles.grammarExampleTranslation}>{russian}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`${buttonStyles.iconbtn} ${styles.grammarExampleAudio}`}
+                      aria-label="Прослушать пример"
+                      title="Прослушать пример"
+                      onClick={() => speakText(english, state.speechRate, note, state.speechAccent)}
+                    >
+                      <Icon name="volume" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -257,15 +279,28 @@ export function GrammarViewer() {
                 Упражнения по теме
               </button>
               {aiEnabled && (
-                <button
-                  type="button"
-                  className={buttonStyles.quietbtn}
-                  disabled={aiPending}
-                  aria-busy={aiPending || undefined}
-                  onClick={() => void generate('examples')}
-                >
-                  <span>{aiPending ? 'Генерация…' : 'Ещё примеры'}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={buttonStyles.quietbtn}
+                    title="Сгенерировать 2 дополнительных примера с помощью ИИ"
+                    disabled={isTopicPending}
+                    aria-busy={isTopicPending || undefined}
+                    onClick={() => void generate('examples', false, active.id)}
+                  >
+                    <Icon name="spark" />
+                    <span>{isTopicPending ? 'Генерация…' : 'Ещё примеры'}</span>
+                  </button>
+                  {isTopicPending && (
+                    <button
+                      type="button"
+                      className={buttonStyles.textbtn}
+                      onClick={() => cancelGrammarExamples(active.id)}
+                    >
+                      Отменить
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </article>

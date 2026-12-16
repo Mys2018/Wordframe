@@ -114,3 +114,52 @@ p|It is hard=трудно to [keep up=поспевать] with her pace=темп
 p|We really=очень [look forward to=ждём с нетерпением] seeing=встречи с our friends=друзьями in June=июне.|Мы с нетерпением ждём встречи с друзьями в июне.
 p|We need=нужно to [sort out=упорядочить] the travel=дорожные receipts=чеки before Friday=пятницы.|Нам нужно упорядочить дорожные чеки до пятницы.
 p|She had to [turn down=отклонить] the offer=предложение because of the long=долгой commute=дороги на работу.|Ей пришлось отклонить предложение из-за долгой дороги на работу.
+v|I need=нужно to [charge=зарядить] my laptop=ноутбук before the morning=утреннего call=звонка.|Мне нужно зарядить ноутбук перед утренним звонком.
+v|We [collected=собрали] warm=тёплую clothes=одежду for the local=местного shelter=приюта.|Мы собрали тёплую одежду для местного приюта.
+v|She [created=создала] a clear=понятный plan=план for the whole=всей team=команды.|Она составила понятный план для всей команды.
+v|They plan=планируют to [hire=нанять] a local=местного guide=гида for the hike=похода.|Они планируют нанять местного гида для похода.
+v|The new=новый lamp=светильник [provides=даёт] soft=мягкий light=свет across the desk=столом.|Новый светильник даёт мягкий свет на весь стол.
+v|Please [respond=ответь] to the email=письмо before Friday=пятницы afternoon=дня.|Пожалуйста, ответь на письмо до пятницы днём.
+v|She [trained=тренировалась] every morning=утро for the autumn=осеннего marathon=марафона.|Она тренировалась каждое утро к осеннему марафону.
+n|The flight=рейса [arrival=прибытие] was delayed=задержано by heavy=сильным fog=туманом.|Прибытие рейса задержалось из-за сильного тумана.
+n|Please check=проверь the [balance=баланс] on your card=карте before paying=оплатой.|Пожалуйста, проверь баланс на карте перед оплатой.
+n|Regular=регулярная practice=практика builds=развивает real=настоящую [confidence=уверенность] in speaking=разговорной речи.|Регулярная практика развивает настоящую уверенность в речи.
+n|They signed=подписали a one=один year=год [contract=контракт] for the office=офисное space=помещение.|Они подписали годовой контракт на офисное помещение.
+n|The museum=музея [exhibition=выставка] stays=остаётся open=открытой until Sunday=воскресенья.|Выставка в музее открыта до воскресенья.
+n|Good=хорошая [feedback=обратная связь] helps=помогает students=студентам fix=исправить small=мелкие mistakes=ошибки.|Хорошая обратная связь помогает студентам исправлять мелкие ошибки.
+n|He showed=проявил great=большое [patience=терпение] while teaching=обучал his son=сына to skate=кататься.|Он проявил большое терпение, когда учил сына кататься на коньках.
+a|This route=маршрут is [affordable=доступный по цене] and takes=занимает less time=времени.|Этот маршрут доступен по цене и занимает меньше времени.
+a|Clean=чистая water=вода is [essential=необходима] during long=долгих summer=летних hikes=походов.|Чистая вода необходима во время долгих летних походов.
+a|She became=стала [independent=самостоятельной] soon=вскоре after moving=переезда to the city=город.|Вскоре после переезда в город она стала самостоятельной.
+a|The coat=пальто is [lightweight=лёгкое] and fits=помещается inside a small=маленький backpack=рюкзак.|Пальто лёгкое и помещается в небольшой рюкзак.
+a|The quiet=тихий library=читальный зал feels=кажется [pleasant=приятным] on cold=холодные days=дни.|В холодные дни в тихой библиотеке очень приятно.
+d|The rain=дождь [completely=полностью] soaked=промочил our shoes=обувь on the walk=прогулке.|Дождь полностью промочил нашу обувь во время прогулки.
+d|She [frequently=часто] visits=посещает her hometown=родной город during winter=зимних holidays=праздников.|Она часто ездит в родной город на зимние праздники.
+d|He [immediately=сразу же] noticed=заметил the typo=опечатку on the first=первой page=странице.|Он сразу же заметил опечатку на первой странице.
+p|Our old=старая car=машина [broke down=сломалась] ten=десять miles=миль from the town=города.|Наша старая машина сломалась в десяти милях от города.
+p|Please [carry on=продолжай] with your story=рассказом while I pour=наливаю the tea=чай.|Пожалуйста, продолжай свой рассказ, пока я наливаю чай.
+p|We should [look into=изучить] the issue=вопрос before making=принятием a decision=решения.|Нам стоит изучить этот вопрос перед принятием решения.
+pr|The trail=тропа continues=продолжается [beyond=за пределами] the northern=северной fence=ограды.|Тропа продолжается за пределами северной ограды.
+pr|You must reply=ответить [within=в пределах] five=пяти working=рабочих days=дней.|Ты должен ответить в пределах пяти рабочих дней.
+pr|Clear=чистая water=вода flowed=текла [beneath=под поверхностью] the thin=тонкого ice=льда.|Под тонким льдом текла чистая вода.
+pr|The festival=фестиваль runs=проходит [throughout=на протяжении] the entire=всего summer=лета.|Фестиваль проходит на протяжении всего лета.
+pr|They smiled=улыбались [despite=несмотря на] the sudden=внезапную delay=задержку.|Они улыбались несмотря на внезапную задержку.
+pr|Everyone=все agreed=согласились [except=кроме] the tired=уставшего driver=водителя.|Все согласились, кроме уставшего водителя.
+pr|This model=модель works=работает quietly=тихо [unlike=в отличие от] older=старых units=приборов.|Эта модель работает тихо, в отличие от старых приборов.
+pr|We sent=отправили the signed=подписанный file=файл [via=посредством] secure=защищённой mail=почты.|Мы отправили подписанный файл посредством защищённой почты.
+c|My sister=сестра prefers=предпочитает jazz=джаз [whereas=тогда как] I enjoy=люблю rock=рок.|Моя сестра предпочитает джаз, тогда как я люблю рок.
+c|He joined=присоединился к the race=забегу [even though=даже несмотря на то что] his knee=колено ached=болело.|Он вышел на забег, даже несмотря на то что у него болело колено.
+c|You can borrow=одолжить my camera=камеру [as long as=при условии что] you keep=держишь it safe=в сохранности.|Можешь одолжить мою камеру при условии, что сбережёшь её.
+c|The picnic=пикник goes=состоится ahead=по плану [provided that=если только] the storm=шторм passes=пройдёт.|Пикник состоится, если только шторм пройдёт.
+c|We will hike=пойдём в поход [even if=даже если] the trail=тропа is muddy=грязная.|Мы пойдём в поход, даже если тропа будет грязной.
+c|She spoke=говорила calmly=спокойно [as if=как будто] nothing=ничего bad=плохого had happened=случилось.|Она говорила спокойно, как будто ничего плохого не случилось.
+c|The task=задача feels=кажется simple=простой [once=как только] you learn=усвоишь the pattern=схему.|Задача кажется простой, как только усвоишь схему.
+c|He carries=носит a notebook=блокнот [wherever=где бы ни] his job=работа sends=отправляет him.|Он носит блокнот всюду, куда бы его ни отправляла работа.
+dt|You may choose=выбрать [either=любой из двух] exit=выход at the end=конце of the hall=зала.|Ты можешь выбрать любой из двух выходов в конце зала.
+dt|Unfortunately=к сожалению [neither=ни один из двух] option=вариант fits=подходит our budget=бюджету.|К сожалению, ни один из двух вариантов не подходит нашему бюджету.
+dt|We rarely=редко see=видим [such=такой] clear=чистый light=свет in November=ноябре.|Мы редко видим такой чистый свет в ноябре.
+dt|Nearly=почти [half=половина] the crowd=толпы left=разошлась before the encore=выхода на бис.|Почти половина толпы разошлась до выхода на бис.
+dt|We still have [plenty of=предостаточно] fresh=свежей water=воды for the hike=похода.|У нас всё ещё предостаточно свежей воды для похода.
+dt|Only [a few=несколько] seats=мест remained=осталось near the stage=сцены.|Возле сцены осталось лишь несколько мест.
+dt|Add=добавь [a little=немного] warm=тёплого milk=молока to the sauce=соусу.|Добавь немного тёплого молока в соус.
+dt|That project=проект required=потребовал [a lot of=множество] patient=терпеливых edits=правок.|Тот проект потребовал множества терпеливых правок.

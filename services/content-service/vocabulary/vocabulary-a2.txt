@@ -113,3 +113,52 @@ p|We need=нужно to [get off=выйти из] the bus=автобуса at th
 p|I forgot=забыл my keys=ключи and had to [go back=вернуться] upstairs=наверх.|Я забыл ключи и пришлось вернуться наверх.
 p|We need=нужно to [look for=искать] a quiet=тихое café=кафе near the station=вокзала.|Нам нужно искать тихое кафе рядом с вокзалом.
 p|It is windy=ветрено outside=снаружи, so [put on=надень] a warm=тёплую jacket=куртку.|На улице ветрено, поэтому надень тёплую куртку.
+v|Please [answer=ответь на] my message=сообщение when you have time=время.|Пожалуйста, ответь на моё сообщение, когда будет время.
+v|We [decided=решили] to take=поехать на the early=раннем train=поезде home=домой.|Мы решили поехать домой на раннем поезде.
+v|She [enjoys=любит] baking=выпекать bread=хлеб on rainy=дождливые afternoons=дни.|Она любит печь хлеб в дождливые дни.
+v|Did=ли you [finish=закончил] reading=читать that book=книгу last=прошлым night=вечером?|Ты дочитал ту книгу вчера вечером?
+v|I [prefer=предпочитаю] green=зелёный tea=чай to black=чёрному coffee=кофе in the evening=вечером.|Вечером я предпочитаю зелёный чай чёрному кофе.
+v|Please [remember=не забудь] to lock=запереть the back=заднюю door=дверь tonight=сегодня вечером.|Пожалуйста, не забудь запереть заднюю дверь сегодня вечером.
+v|We [visited=навестили] our uncle=дядю in the mountains=горах last=прошлым summer=летом.|Прошлым летом мы навестили дядю в горах.
+n|Write=напиши your home=домашний [address=адрес] clearly=разборчиво on the form=бланке.|Напиши свой домашний адрес разборчиво на бланке.
+n|The [bill=счёт] for dinner=ужин was lower=ниже than we expected=ожидали.|Счёт за ужин оказался ниже, чем мы ожидали.
+n|My [calendar=календарь] shows=показывает a dentist=стоматологу visit=визит on Tuesday=вторник.|В моём календаре на вторник записан визит к стоматологу.
+n|She packed=упаковала a warm=тёплое [coat=пальто] for the trip=поездки north=на север.|Она упаковала тёплое пальто для поездки на север.
+n|There was a friendly=дружелюбная [crowd=толпа] outside=снаружи the theatre=театра.|У театра собралась дружелюбная толпа.
+n|Painting=рисование is a relaxing=расслабляющее [hobby=хобби] after a busy=напряжённой week=недели.|Рисование — расслабляющее хобби после напряжённой недели.
+n|We cooked=приготовили a simple=простой [meal=обед] with rice=рисом and beans=фасолью.|Мы приготовили простой обед из риса и фасоли.
+a|The sofa=диван is very [comfortable=удобный] for reading=чтения in the evening=вечером.|Диван очень удобный для вечернего чтения.
+a|The icy=обледенелая path=тропа was [dangerous=опасной] after the storm=шторма.|После бури обледенелая тропа была опасной.
+a|Our new=новые neighbours=соседи are [friendly=дружелюбные] and always=всегда say=говорят hello=привет.|Наши новые соседи дружелюбные и всегда здороваются.
+a|Fresh=свежие fruit=фрукты and oats=овсянка make=дают a [healthy=полезный] breakfast=завтрак.|Свежие фрукты и овсянка — полезный завтрак.
+a|A pocket=карманный flashlight=фонарик is very [useful=полезный] during camping=похода.|Карманный фонарик очень полезен в походе.
+d|She arrived=приехала [almost=почти] an hour=час before the concert=концерта began=начался.|Она приехала почти за час до начала концерта.
+d|He spoke=говорил [politely=вежливо] to the tired=уставшему cashier=кассиру.|Он вежливо обратился к уставшему кассиру.
+d|We moved=переехали to this street=улицу [recently=недавно] and love=любим the park=парк.|Мы недавно переехали на эту улицу и очень любим парк.
+p|Please [call back=перезвони] after six=шести when my meeting=встреча ends=закончится.|Пожалуйста, перезвони после шести, когда закончится моя встреча.
+p|We need=нужно to [clean up=убрать] the kitchen=кухню before our guests=гости arrive=придут.|Нам нужно убрать на кухне до прихода гостей.
+p|He had to [give back=вернуть] the library=библиотечную book=книгу on Friday=пятницу.|В пятницу ему пришлось вернуть библиотечную книгу.
+pr|They walked=перешли [across=через] the stone=каменный bridge=мост at sunset=закате.|Они перешли через каменный мост на закате.
+pr|The path=тропа runs=идёт [through=сквозь] a dense=густой pine=сосновый forest=лес.|Тропа идёт сквозь густой сосновый лес.
+pr|Please keep=соблюдай quiet=тишину [during=во время] the short=короткого concert=концерта.|Пожалуйста, соблюдай тишину во время короткого концерта.
+pr|He leaned=прислонил his bike=велосипед [against=против] the brick=кирпичной wall=стены.|Он прислонил велосипед к кирпичной стене.
+pr|A glass=стакан of water=воды stood=стоял [beside=рядом с] her bed=кроватью.|Стакан воды стоял рядом с её кроватью.
+pr|We found=нашли the missing=пропавшее letter=письмо [among=среди] old=старых photos=фотографий.|Мы нашли пропавшее письмо среди старых фотографий.
+pr|Children=дети sat=сели [around=вокруг] the warm=тёплого campfire=костра.|Дети сели вокруг тёплого костра.
+pr|The small=маленькая boat=лодка moved=двинулась [toward=по направлению к] the distant=далёкому shore=берегу.|Маленькая лодка двинулась по направлению к далёкому берегу.
+c|We kept=продолжили walking=идти [although=хотя] the wind=ветер grew=стал stronger=сильнее.|Мы продолжили идти, хотя ветер стал сильнее.
+c|The plant=растение will dry=высохнет [unless=если не] you water=польёшь it soon=скоро.|Растение высохнет, если ты скоро его не польёшь.
+c|I asked=спросил [whether=ли] the last=последний ferry=паром had left=ушёл.|Я спросил, ушёл ли последний паром.
+c|We took=взяли a taxi=такси [since=поскольку] our bags=сумки were heavy=тяжёлыми.|Мы взяли такси, поскольку наши сумки были тяжёлыми.
+c|He finished=доделал the task=задачу [though=хотя и] he felt=чувствовал себя tired=уставшим.|Он доделал задачу, хотя и чувствовал себя уставшим.
+c|Call=звони me [whenever=всякий раз когда] you need=нуждаешься в help=помощи.|Звони мне всякий раз, когда тебе нужна помощь.
+c|Text=напиши me [as soon as=как только] your flight=рейс lands=приземлится.|Напиши мне, как только приземлится твой рейс.
+c|Speak=говори louder=громче [so that=для того чтобы] everyone=все can hear=слышать you.|Говори громче, для того чтобы все могли тебя слышать.
+dt|The guide=гид gave=дал [each=каждый] guest=гостю a paper=бумажную map=карту.|Гид дал каждому гостю бумажную карту.
+dt|We tried=перепробовали [several=несколько] local=местных dishes=блюд in that cafe=кафе.|Мы попробовали несколько местных блюд в том кафе.
+dt|Could=мог бы I have [another=ещё один] hot=горячий cup=чашку of tea=чая?|Можно мне ещё одну горячую чашку чая?
+dt|Some guests=гости left=ушли early=рано while [other=другие] people=люди stayed=остались.|Одни гости ушли рано, тогда как другие остались.
+dt|In this town=городе [most=большинство] shops=магазинов close=закрываются at eight=восемь.|В этом городе большинство магазинов закрывается в восемь.
+dt|Only [few=мало] hikers=туристов reach=доходят до the snowy=снежной peak=вершины.|Лишь немногие туристы доходят до снежной вершины.
+dt|We had [little=немного] sleep=сна before the early=раннего train=поезда.|Перед ранним поездом мы мало поспали.
+dt|She packed=уложила [all=все] her winter=зимние coats=пальто in one box=коробку.|Она уложила все свои зимние пальто в одну коробку.

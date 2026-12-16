@@ -122,3 +122,88 @@ export function createGenerationSpec(
     return undefined;
   };
 }
+
+const customCardEnglishWord = /^[a-z]+(?:[' -][a-z]+)*$/i;
+const customCardLevels = new Set(['A1', 'A2', 'B1', 'B2', 'C1']);
+const customCardParts = new Set(['noun', 'verb', 'adj', 'adv', 'phrasal', 'prep', 'conj', 'det']);
+const customTextKey = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'")
+  .replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
+
+export function customCardSpec(
+  body: Record<string, unknown>
+): GenerationSpec<Record<string, unknown>> | undefined {
+  if (typeof body.word !== 'string') return undefined;
+  const word = body.word.trim();
+  if (!word || word.length > 70 || !customCardEnglishWord.test(word)) return undefined;
+
+  const level = typeof body.level === 'string' && customCardLevels.has(body.level) ? body.level : 'B1';
+  const requestedPart = typeof body.part === 'string' && customCardParts.has(body.part) ? body.part : 'noun';
+  const meaningHint = typeof body.meaningHint === 'string' && safeText(body.meaningHint, 110)
+    ? body.meaningHint.trim()
+    : '';
+
+  const englishVal = (v: unknown, limit: number): v is string =>
+    safeText(v, limit) && /[a-z]/i.test(v) && !/\p{Script=Cyrillic}/u.test(v);
+
+  return {
+    instruction: 'Create one English vocabulary exercise card for a Russian speaker for the exact English word or phrase in input.word. '
+      + 'Return JSON as {"word":"exact input word","right":"concise Russian meaning in context","sentence":"natural English sentence (6-14 words) containing [exact input word] once",'
+      + '"translation":"natural Russian translation of the sentence","glosses":{"word":"Russian gloss for each English word outside brackets"},'
+      + '"wrongRu":["three plausible but strictly wrong Russian meanings"],"wrongRuEn":["English translation for each wrongRu in the same order"],'
+      + '"wrongEn":["three plausible but strictly wrong English words"],"wrongEnRu":["Russian translation for each wrongEn in the same order"]}. '
+      + 'If input.meaningHint is provided, match that Russian sense. '
+      + 'Do not repeat the target outside brackets, do not use synonyms as wrong answers, use plain ASCII for English words and straight apostrophes.',
+    input: {
+      word,
+      level,
+      part: requestedPart,
+      ...(meaningHint ? { meaningHint } : {})
+    },
+    validate(rawResult: unknown) {
+      const card = rawResult as Record<string, unknown> | null | undefined;
+      if (!card || !englishVal(card.sentence, 320) || !translated(card.translation, 420)
+        || !translated(card.right, 110)) {
+        return undefined;
+      }
+      const marked = [...card.sentence.matchAll(/\[([^\[\]]+)\]/g)];
+      const outside = card.sentence.replace(/\[[^\[\]]+\]/g, '');
+      if (marked.length !== 1 || /[\[\]]/.test(outside)
+        || customTextKey(marked[0][1]) !== customTextKey(word)) {
+        return undefined;
+      }
+      const glosses = resolveGlosses(outside, card.glosses, translated);
+      if (!glosses) return undefined;
+
+      const wrongRu = card.wrongRu;
+      const wrongRuEn = card.wrongRuEn;
+      const wrongEn = card.wrongEn;
+      const wrongEnRu = card.wrongEnRu;
+      if (!Array.isArray(wrongRu) || wrongRu.length !== 3 || !wrongRu.every(v => translated(v, 110))
+        || new Set([card.right, ...wrongRu].map(customTextKey)).size !== 4
+        || !Array.isArray(wrongEn) || wrongEn.length !== 3 || !wrongEn.every(v => englishVal(v, 110))
+        || new Set([word, ...wrongEn].map(customTextKey)).size !== 4
+        || !Array.isArray(wrongRuEn) || wrongRuEn.length !== 3 || !wrongRuEn.every(v => englishVal(v, 110))
+        || !Array.isArray(wrongEnRu) || wrongEnRu.length !== 3 || !wrongEnRu.every(v => translated(v, 110))) {
+        return undefined;
+      }
+
+      const isPhrasal = requestedPart === 'phrasal';
+      return {
+        card: {
+          word,
+          right: card.right.trim(),
+          level,
+          part: isPhrasal ? 'verb' : requestedPart,
+          ...(isPhrasal ? { phrasal: true } : {}),
+          sentence: card.sentence.trim(),
+          translation: card.translation.trim(),
+          glosses,
+          options: [card.right.trim(), ...(wrongRu as string[]).map(s => s.trim())],
+          optionTranslations: [word, ...(wrongRuEn as string[]).map(s => s.trim())],
+          reverseOptions: [word, ...(wrongEn as string[]).map(s => s.trim())],
+          reverseTranslations: [card.right.trim(), ...(wrongEnRu as string[]).map(s => s.trim())]
+        }
+      };
+    }
+  };
+}

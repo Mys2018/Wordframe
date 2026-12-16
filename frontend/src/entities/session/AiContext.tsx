@@ -51,6 +51,10 @@ interface AiContextValue {
   dismissGenerationResult: () => void;
   acceptGenerationResult: () => void;
   aiExamples: Map<string, [string, string, string[]?][]>;
+  grammarPendingTopics: Set<string>;
+  grammarErrors: Map<string, string>;
+  cancelGrammarExamples: (topicId: string) => void;
+  dismissGrammarError: (topicId: string) => void;
   loadSettings: () => Promise<void>;
   saveAiSettings: (
     payload: { model: string; keySource?: 'shared' | 'personal'; apiKey?: string },
@@ -59,7 +63,7 @@ interface AiContextValue {
   saveCustomAi: (cfg: CustomAiConfig) => void;
   disableCustomAi: () => void;
   refreshQuota: () => Promise<void>;
-  generate: (kind: 'context' | 'examples' | 'gap' | 'deck', auto?: boolean) => Promise<void>;
+  generate: (kind: 'context' | 'examples' | 'gap' | 'deck', auto?: boolean, explicitTopicId?: string) => Promise<void>;
 }
 
 const AiContext = createContext<AiContextValue | null>(null);
@@ -67,7 +71,10 @@ const AiContext = createContext<AiContextValue | null>(null);
 function readInitialCustomAi(available: boolean): CustomAiConfig | null {
   if (!available) return null;
   try {
-    return JSON.parse(sessionStorage.getItem('wordframe-custom-ai') || 'null');
+    const raw =
+      sessionStorage.getItem('wordframe-custom-ai') ??
+      localStorage.getItem('wordframe-custom-ai');
+    return JSON.parse(raw || 'null');
   } catch {
     return null;
   }
@@ -106,6 +113,10 @@ export function AiProvider({ children }: { children: ReactNode }) {
   const [aiExamples, setAiExamples] = useState<Map<string, [string, string, string[]?][]>>(
     () => new Map()
   );
+  const [grammarPendingTopics, setGrammarPendingTopics] = useState<Set<string>>(() => new Set());
+  const [grammarErrors, setGrammarErrors] = useState<Map<string, string>>(() => new Map());
+  const grammarControllersRef = useRef<Map<string, AbortController>>(new Map());
+  const grammarCanceledRef = useRef<Set<string>>(new Set());
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -195,9 +206,15 @@ export function AiProvider({ children }: { children: ReactNode }) {
     (cfg: CustomAiConfig) => {
       setCustomAiState(cfg);
       try {
-        sessionStorage.setItem('wordframe-custom-ai', JSON.stringify(cfg));
+        if (cfg.persist) {
+          localStorage.setItem('wordframe-custom-ai', JSON.stringify(cfg));
+          sessionStorage.removeItem('wordframe-custom-ai');
+        } else {
+          sessionStorage.setItem('wordframe-custom-ai', JSON.stringify(cfg));
+          localStorage.removeItem('wordframe-custom-ai');
+        }
       } catch {}
-      note('Свой API выбран для генерации.');
+      note(cfg.persist ? 'Свой API подключён и сохранён в этом браузере.' : 'Свой API выбран для генерации.');
     },
     [note]
   );
@@ -206,7 +223,32 @@ export function AiProvider({ children }: { children: ReactNode }) {
     setCustomAiState(null);
     try {
       sessionStorage.removeItem('wordframe-custom-ai');
+      localStorage.removeItem('wordframe-custom-ai');
     } catch {}
+  }, []);
+
+  const cancelGrammarExamples = useCallback((topicId: string) => {
+    const ctrl = grammarControllersRef.current.get(topicId);
+    if (ctrl) {
+      grammarCanceledRef.current.add(topicId);
+      ctrl.abort();
+      grammarControllersRef.current.delete(topicId);
+    }
+    setGrammarPendingTopics((prev) => {
+      if (!prev.has(topicId)) return prev;
+      const next = new Set(prev);
+      next.delete(topicId);
+      return next;
+    });
+  }, []);
+
+  const dismissGrammarError = useCallback((topicId: string) => {
+    setGrammarErrors((prev) => {
+      if (!prev.has(topicId)) return prev;
+      const next = new Map(prev);
+      next.delete(topicId);
+      return next;
+    });
   }, []);
 
   const generationQuotaText = useCallback(
@@ -350,18 +392,80 @@ export function AiProvider({ children }: { children: ReactNode }) {
   ]);
 
   const generate = useCallback(
-    async (kind: 'context' | 'examples' | 'gap' | 'deck', auto = false) => {
-      if (!aiEnabled || aiPending) return;
+    async (kind: 'context' | 'examples' | 'gap' | 'deck', auto = false, explicitTopicId?: string) => {
+      if (!aiEnabled) return;
       const st = stateRef.current;
+
+      if (kind === 'examples') {
+        const topicId = explicitTopicId ?? (topicsById.get(routeRef.current[1]) ?? grammarTopics[0])?.id;
+        if (!topicId || grammarControllersRef.current.has(topicId)) return;
+        const controller = new AbortController();
+        grammarControllersRef.current.set(topicId, controller);
+        grammarCanceledRef.current.delete(topicId);
+        setGrammarPendingTopics((prev) => new Set(prev).add(topicId));
+        setGrammarErrors((prev) => {
+          if (!prev.has(topicId)) return prev;
+          const next = new Map(prev);
+          next.delete(topicId);
+          return next;
+        });
+        const timeoutId = window.setTimeout(() => controller.abort(), 60_000);
+        try {
+          const theme = st.aiTheme.trim();
+          const data = await api.generate(
+            {
+              kind: 'examples',
+              id: topicId,
+              sentenceStyle: st.sentenceStyle,
+              ...(theme ? { theme } : {}),
+            },
+            customAi,
+            controller.signal
+          );
+          const examples = (data as { examples?: [string, string, string[]?][] }).examples ?? [];
+          if (examples.length) {
+            setAiExamples((prev) => {
+              const next = new Map(prev);
+              const existing = next.get(topicId) ?? [];
+              next.set(topicId, [...existing, ...examples].slice(-6));
+              return next;
+            });
+          }
+        } catch (err) {
+          const wasCanceled = grammarCanceledRef.current.has(topicId);
+          if (!wasCanceled) {
+            const isAbort = err instanceof DOMException && err.name === 'AbortError';
+            const msg = isAbort
+              ? 'Модель не успела ответить за 60 секунд. Попробуй ещё раз.'
+              : err instanceof Error
+                ? err.message
+                : 'Не удалось получить примеры. Попробуй ещё раз.';
+            setGrammarErrors((prev) => new Map(prev).set(topicId, msg));
+          }
+        } finally {
+          window.clearTimeout(timeoutId);
+          grammarControllersRef.current.delete(topicId);
+          grammarCanceledRef.current.delete(topicId);
+          setGrammarPendingTopics((prev) => {
+            if (!prev.has(topicId)) return prev;
+            const next = new Set(prev);
+            next.delete(topicId);
+            return next;
+          });
+          void refreshQuota();
+        }
+        return;
+      }
+
+      if (aiPending) return;
       if (kind === 'gap' && !auto && st.activeAiDeck && !st.review) {
         await generateGapBatch();
         return;
       }
 
-      const inRules = kind === 'examples';
       const batch = kind === 'deck';
       const requestedCount = aiCount;
-      const s = inRules ? null : sessionRef.current;
+      const s = sessionRef.current;
       const cardId = s?.ids[s.pos];
       const originalHash = window.location.hash;
       const originalMode = st.mode;
@@ -377,8 +481,7 @@ export function AiProvider({ children }: { children: ReactNode }) {
             stateRef.current.level === originalLevel &&
             stateRef.current.part === originalPart &&
             !stateRef.current.review
-          : inRules ||
-            (stateRef.current.mode === originalMode && sessionRef.current.ids[sessionRef.current.pos] === cardId));
+          : stateRef.current.mode === originalMode && sessionRef.current.ids[sessionRef.current.pos] === cardId);
 
       const currentEx = s && cardId ? (s.aiGaps?.[cardId] ?? gapBank.get(cardId)) : undefined;
       const gapTopic =
@@ -387,13 +490,7 @@ export function AiProvider({ children }: { children: ReactNode }) {
             topicsById.get(st.gapTopic) ??
             grammarTopics[Math.floor(Math.random() * grammarTopics.length)]
           : null;
-      const id = batch
-        ? 'deck'
-        : inRules
-          ? (topicsById.get(routeRef.current[1]) ?? grammarTopics[0])?.id
-          : kind === 'gap'
-            ? gapTopic?.id
-            : cardId;
+      const id = batch ? 'deck' : kind === 'gap' ? gapTopic?.id : cardId;
       if (!id) return;
 
       if (batch && st.level === 'C1' && !config.aiC1) {
@@ -496,16 +593,6 @@ export function AiProvider({ children }: { children: ReactNode }) {
               matches,
             });
           }
-          return;
-        }
-
-        if (inRules) {
-          const examples = (data as { examples?: [string, string, string[]?][] }).examples ?? [];
-          setAiExamples((prev) => {
-            const next = new Map(prev);
-            next.set(id, examples);
-            return next;
-          });
           return;
         }
 
@@ -614,6 +701,10 @@ export function AiProvider({ children }: { children: ReactNode }) {
       dismissGenerationResult,
       acceptGenerationResult,
       aiExamples,
+      grammarPendingTopics,
+      grammarErrors,
+      cancelGrammarExamples,
+      dismissGrammarError,
       loadSettings,
       saveAiSettings,
       saveCustomAi,
@@ -628,11 +719,15 @@ export function AiProvider({ children }: { children: ReactNode }) {
       aiExamples,
       aiPending,
       aiSettings,
+      cancelGrammarExamples,
       customAi,
       disableCustomAi,
       dismissGenerationResult,
+      dismissGrammarError,
       generate,
       generationResult,
+      grammarErrors,
+      grammarPendingTopics,
       loadSettings,
       modelTests,
       pendingWorkout,

@@ -112,3 +112,52 @@ p|We need=нужно to [come up with=придумать] a cleaner=более �
 p|The deal=сделка might [fall through=сорваться] if the warehouse=склада inspection=проверка fails=провалится.|Сделка может сорваться, если проверка склада провалится.
 p|The city=город plans=планирует to [phase out=постепенно вывести из эксплуатации] diesel=дизельные buses=автобусы over five=пять years=лет.|Город планирует постепенно вывести дизельные автобусы за пять лет.
 p|A senior=старший architect=архитектор will [take over=возьмёт на себя] the review=проверку next=в следующем month=месяце.|В следующем месяце проверку возьмёт на себя старший архитектор.
+v|The new=новый bridge=мост will [accelerate=ускорить] travel=поездки between the two towns=городами.|Новый мост ускорит поездки между двумя городами.
+v|We must [anticipate=предвидеть] higher=более высокие costs=расходы during the winter=зимнего season=сезона.|Мы должны предвидеть более высокие расходы в зимний сезон.
+v|The coach=тренер tried=пытался to [motivate=мотивировать] the players=игроков after the tough=тяжёлого match=матча.|Тренер старался мотивировать игроков после тяжёлого матча.
+v|The gallery=галерея will [exhibit=выставлять] rare=редкие maps=карты from the sixteenth=шестнадцатого century=века.|Галерея будет выставлять редкие карты шестнадцатого века.
+v|Several=несколько companies=компаний [invested=вложили средства] in clean=чистую solar=солнечную energy=энергию.|Несколько компаний вложили средства в чистую солнечную энергию.
+v|The manager=руководитель will [oversee=контролировать] the launch=запуск of the regional=регионального office=офиса.|Руководитель будет контролировать запуск регионального офиса.
+v|Good=хорошая insulation=теплоизоляция helps=помогает [conserve=экономить] heat=тепло in older=старых homes=домах.|Хорошая теплоизоляция помогает экономить тепло в старых домах.
+n|The study=исследование revealed=выявило a clear=чёткую [correlation=взаимосвязь] between sleep=сном and focus=вниманием.|Исследование выявило чёткую взаимосвязь между сном и концентрацией.
+n|The city=город faces=сталкивается с a budget=бюджетным [deficit=дефицитом] after road=дорожных repairs=ремонтов.|Город столкнулся с дефицитом бюджета после ремонта дорог.
+n|There was a sharp=резкий [decline=спад] in ticket=билетов sales=продажах last=прошлой autumn=осенью.|Прошлой осенью произошёл резкий спад продаж билетов.
+n|The contract=контракт includes=включает a strict=строгое [clause=условие] on late=просроченной delivery=доставке.|Контракт включает строгое условие о просроченной доставке.
+n|Her [initiative=инициатива] saved=сэкономила the department=отделу hours=часы of manual=ручной work=работы.|Её инициатива сэкономила отделу часы ручной работы.
+n|The report=отчёт offers=предлагает a realistic=реалистичную [assessment=оценку] of the risks=рисков.|В отчёте дана реалистичная оценка рисков.
+n|The archive=архив holds=хранит valuable=ценное [heritage=наследие] from early=ранних builders=строителей.|В архиве хранится ценное наследие первых строителей.
+a|The software=программа is [compatible=совместима] with both=обоими desktop=настольными and mobile=мобильными systems=системами.|Программа совместима и с настольными, и с мобильными системами.
+a|The plan=план requires=требует [moderate=умеренных] changes=изменений rather than a full=полной redesign=переделки.|План требует умеренных изменений, а не полной переделки.
+a|The witness=свидетель gave=дал a [credible=правдоподобное] explanation=объяснение of what happened=случилось.|Свидетель дал правдоподобное объяснение произошедшему.
+a|Their new=новая store=торговая точка sits=находится in a [prominent=заметном] spot=месте near the square=площади.|Их новый магазин расположен на заметном месте у площади.
+a|The manual=руководство provides=даёт [concise=лаконичные] answers=ответы to common=частым questions=вопросам.|Руководство даёт лаконичные ответы на частые вопросы.
+d|The two proposals=предложения differ=различаются [significantly=существенно] in total=общей cost=стоимости.|Эти два предложения существенно различаются по общей стоимости.
+d|The rule=правило applies=применяется [strictly=строго] to all external=внешних contractors=подрядчиков.|Правило строго применяется ко всем внешним подрядчикам.
+d|The bridge=мост was [temporarily=временно] closed=закрыт for safety=безопасности checks=проверок.|Мост временно закрыли для проверки безопасности.
+p|We need=нужно to [cut back on=сократить] printing=печати costs=расходы this quarter=квартале.|В этом квартале нам нужно сократить расходы на печать.
+p|The team=команда had to [follow up=проследить] on three=три unanswered=неотвеченных client=клиентских requests=запроса.|Команде пришлось довести до ответа три клиентских запроса.
+p|After a busy=напряжённого month=месяца, she likes=любит to [wind down=расслабиться] by reading=чтением novels=романов.|После напряжённого месяца она любит расслабиться за чтением романов.
+pr|We received=получили an email=письмо [regarding=относительно] the revised=обновлённого schedule=расписания.|Мы получили письмо относительно обновлённого расписания.
+pr|The committee=комиссия raised=подняла questions=вопросы [concerning=касательно] data=данных privacy=приватности.|Комиссия подняла вопросы касательно приватности данных.
+pr|Junior=младшие engineers=инженеры worked=работали [alongside=наряду с] senior=старшими architects=архитекторами.|Младшие инженеры работали наряду со старшими архитекторами.
+pr|The store=магазин opened=открылся [amid=посреди] fierce=острой market=рыночной competition=конкуренции.|Магазин открылся посреди острой рыночной конкуренции.
+pr|Please submit=отправь all slides=слайды [prior to=накануне] the Monday=понедельничной review=проверки.|Пожалуйста, отправь все слайды накануне понедельничной проверки.
+pr|Flights=рейсы were delayed=задержаны [owing to=ввиду] dense=густого coastal=прибрежного fog=тумана.|Рейсы задержали ввиду густого прибрежного тумана.
+pr|The rule=правило applies=действует [regardless of=независимо от] your prior=прошлого rank=статуса.|Правило действует независимо от твоего прошлого статуса.
+pr|They launched=запустили the app=приложение [in spite of=вопреки] tight=жёстким deadlines=срокам.|Они запустили приложение вопреки жёстким срокам.
+c|We can relax=расслабиться [now that=теперь когда] the final=финальный report=отчёт is sent=отправлен.|Теперь, когда финальный отчёт отправлен, мы можем расслабиться.
+c|The plan=план seems=кажется risky=рискованным [given that=учитывая что] costs=расходы keep=продолжают rising=расти.|План кажется рискованным, учитывая что расходы продолжают расти.
+c|Let=давай us=мы leave=уедем early=рано [seeing that=поскольку] traffic=пробки gets worse=хуже later=позже.|Давай уедем пораньше, поскольку позже пробки становятся хуже.
+c|They signed=подписали the lease=договор [on condition that=при условии что] the roof=крыша is fixed=починена.|Они подписали договор при условии, что крышу починят.
+c|He spoke=говорил fluently=бегло [as though=словно] he had lived=жил there for years=годы.|Он говорил так бегло, словно прожил там много лет.
+c|Stay=оставайся polite=вежливым [no matter how=как бы ни] tense=напряжённым the debate=спор becomes=становится.|Оставайся вежливым, как бы напряжённым ни становился спор.
+c|The test=тест was tough=трудным [even so=тем не менее] almost=почти everyone=все passed=сдали.|Тест был трудным, тем не менее почти все сдали.
+c|She lowered=понизила her voice=голос [for fear that=из опасения что] someone=кто-то might listen=подслушать.|Она понизила голос из опасения, что кто-то может подслушать.
+dt|Pick=выбирай [whatever=какой бы ни] route=маршрут saves=экономит you the most=больше всего stress=стресса.|Выбирай какой угодно маршрут, лишь бы он экономил тебе нервы.
+dt|We will support=поддержим [whichever=который бы ни] candidate=кандидата wins=выиграет the vote=голосование.|Мы поддержим того кандидата, который выиграет голосование.
+dt|Only [certain=определённые] browsers=браузеры support=поддерживают this audio=аудио codec=кодек.|Лишь определённые браузеры поддерживают этот аудиокодек.
+dt|The museum=музей displays=показывает [various=различные] tools=инструменты from Roman=римских times=времён.|Музей показывает различные инструменты римской эпохи.
+dt|We spotted=заметили [numerous=многочисленные] errors=ошибки in the draft=черновой table=таблице.|Мы заметили многочисленные ошибки в черновой таблице.
+dt|The repair=ремонт took=занял [a great deal of=огромное количество] careful=кропотливого effort=труда.|Ремонт потребовал огромного количества кропотливого труда.
+dt|Wait=подожди [a couple of=пара] quiet=спокойных minutes=минут before restarting=перезапуска.|Подожди пару минут перед перезапуском.
+dt|She spent=потратила [the whole=целый] afternoon=день tuning=настраивая the server=сервер.|Она потратила целый день на настройку сервера.

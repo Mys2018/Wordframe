@@ -20,6 +20,47 @@
   height: 5px;
 }
 
+.rankPill,
+.comboPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rankPill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.rankPill svg,
+.comboPill svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent-text);
+}
+
+.rankPill b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.comboPill {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -46,3 +46,57 @@ p|Students=ученики [stand up=встают] when the principal=дирек�
 p|The door=дверь is open=открыта, so please [come in=входи] and take=сними your coat=пальто off=часть фразового глагола.|Дверь открыта, так что заходи и снимай пальто.
 p|We rarely=редко [go out=выходим куда-то] for dinner=ужин during the work=рабочей week=недели.|В течение рабочей недели мы редко ходим ужинать вне дома.
 p|Please [turn off=выключи] the lights=свет before you leave=выходишь из the house=дома.|Пожалуйста, выключи свет перед выходом из дома.
+v|Please [ask=спроси] the teacher=учителя if you do not understand=понимаешь.|Пожалуйста, спроси учителя, если ты не понимаешь.
+v|I [call=звоню] my mother=маме every Sunday=воскресенье evening=вечером.|Я звоню маме каждое воскресенье вечером.
+v|We [eat=едим] soup=суп and salad=салат for lunch=обед at noon=полдень.|Мы едим суп и салат на обед в полдень.
+v|Can you [hear=слышать] the birds=птиц in the trees=деревьях?|Ты слышишь птиц на деревьях?
+v|I [know=знаю] the answer=ответ to this question=вопрос.|Я знаю ответ на этот вопрос.
+v|They [live=живут] in a quiet=тихом town=городе near the sea=моря.|Они живут в тихом городе у моря.
+v|We [make=готовим] hot=горячий soup=суп when it is cold=холодно outside=снаружи.|Мы готовим горячий суп, когда на улице холодно.
+v|Please [show=покажи] me the way=дорогу to the station=станции.|Пожалуйста, покажи мне дорогу к станции.
+n|We eat=едим eggs=яйца and toast=тосты for [breakfast=завтрак] at seven=семь.|Мы едим яйца и тосты на завтрак в семь.
+n|My whole=вся [family=семья] meets=собирается at my grandparents=бабушки и дедушки home=доме.|Вся моя семья собирается дома у бабушки и дедушки.
+n|Their [house=дом] has a blue=синюю door=дверь and a big=большой yard=двор.|У их дома синяя дверь и большой двор.
+n|The [kitchen=кухня] smells=пахнет of fresh=свежим cake=пирогом every morning=утро.|Каждое утро на кухне пахнет свежим пирогом.
+n|She saves=откладывает [money=деньги] every month=месяц for a new=новый bike=велосипед.|Она откладывает деньги каждый месяц на новый велосипед.
+n|The [morning=утро] air=воздух is cool=прохладный and fresh=свежий in autumn=осенью.|Утренний воздух осенью прохладный и свежий.
+n|Soft=тихая [music=музыка] helps=помогает me relax=расслабиться after work=работы.|Тихая музыка помогает мне расслабиться после работы.
+n|Leave=оставь your [phone=телефон] on the desk=столе during class=урока.|Оставь телефон на столе во время урока.
+n|Our local=местная [school=школа] opens=открывается at eight=восемь every weekday=будний день.|Наша местная школа открывается в восемь по будням.
+n|The [river=река] flows=течёт slowly=медленно through the green=зелёную valley=долину.|Река медленно течёт через зелёную долину.
+a|The floor=пол is [clean=чистый] after she swept=подмела the room=комнату.|Пол чистый после того, как она подмела комнату.
+a|We had a [good=хороший] meal=ужин at the little=маленьком cafe=кафе.|Мы хорошо поужинали в маленьком кафе.
+a|It is a [long=длинная] walk=прогулка from the station=станции to the hotel=отеля.|От станции до отеля долгая прогулка.
+a|He bought=купил a [new=новую] coat=куртку before winter=зимы started=началась.|Он купил новую куртку до наступления зимы.
+a|She is a very [nice=приятная] person=человек who always=всегда smiles=улыбается.|Она очень приятный человек, который всегда улыбается.
+a|My soup=суп is still [hot=горячий], so wait=подожди a minute=минуту.|Мой суп всё ещё горячий, так что подожди минуту.
+d|Please read=прочитай that line=строку [again=снова] so we can hear=услышать it.|Пожалуйста, прочитай эту строку снова, чтобы мы её услышали.
+d|We can visit=навестить them [tomorrow=завтра] if the rain=дождь stops=прекратится.|Мы можем навестить их завтра, если дождь закончится.
+d|We will [maybe=возможно] go=пойдём to the beach=пляж this weekend=выходные.|Возможно, мы пойдём на пляж в эти выходные.
+p|I [wake up=просыпаюсь] at six=шесть every weekday=будний день morning=утром.|Я просыпаюсь в шесть каждое буднее утро.
+p|Please [put down=положи] your heavy=тяжёлую bag=сумку near the door=двери.|Пожалуйста, поставь свою тяжёлую сумку у двери.
+p|Please [look at=посмотри на] the map=карту before we start=начнём walking=идти.|Пожалуйста, посмотри на карту, прежде чем мы пойдём.
+pr|The cat=кот sleeps=спит [behind=позади] the warm=тёплой sofa=дивана.|Кот спит позади тёплого дивана.
+pr|Our bench=скамейка stands=стоит [between=между] two tall=высокими trees=деревьями.|Наша скамейка стоит между двумя высокими деревьями.
+pr|A cozy=уютное cafe=кафе opened=открылось [near=возле] the main=главного station=вокзала.|Уютное кафе открылось возле главного вокзала.
+pr|The lamp=лампа hangs=висит [above=над] the wooden=деревянным table=столом.|Лампа висит над деревянным столом.
+pr|The valley=долина lies=лежит [below=ниже] the snowy=снежных hills=холмов.|Долина лежит ниже снежных холмов.
+pr|Keep=держи your keys=ключи [inside=внутри] your coat=пальто pocket=кармана.|Держи ключи внутри кармана пальто.
+pr|She drinks=пьёт black=чёрный coffee=кофе [without=без] any sugar=сахара.|Она пьёт чёрный кофе без сахара.
+pr|We read=читали a short=короткую book=книгу [about=про] space=космические ships=корабли.|Мы читали короткую книгу про космические корабли.
+c|We stayed=остались home=дома [because=потому что] heavy=сильный rain=дождь started=пошёл.|Мы остались дома, потому что пошёл сильный дождь.
+c|Wash=помой your hands=руки [before=прежде чем] you sit=сядешь at the table=стол.|Помой руки, прежде чем сядешь за стол.
+c|She felt=почувствовала calm=спокойствие [after=после того как] the exam=экзамен ended=закончился.|Она почувствовала спокойствие после того, как экзамен закончился.
+c|He cooked=готовил soup=суп [while=пока] his sister=сестра set=накрывала the plates=тарелки.|Он готовил суп, пока его сестра расставляла тарелки.
+c|Wait=подожди here [until=пока не] the green=зелёный bus=автобус arrives=приедет.|Подожди здесь, пока не приедет зелёный автобус.
+c|Birds=птицы sing=поют [when=когда] the morning=утреннее sun=солнце rises=встаёт.|Птицы поют, когда встаёт утреннее солнце.
+c|The soup=суп was hot=горячим [but=однако] the bread=хлеб was cold=холодным.|Суп был горячим, однако хлеб был холодным.
+c|The shop=магазин was closed=закрыт [so=поэтому] we walked=пошли back=обратно home=домой.|Магазин был закрыт, поэтому мы пошли обратно домой.
+dt|She reads=читает [every=каждый] fresh=свежий page=лист in the evening=вечером.|Она читает каждую новую страницу вечером.
+dt|We bought=купили [some=немного] sweet=сладких berries=ягод at the market=рынке.|Мы купили немного сладких ягод на рынке.
+dt|You can pick=выбрать [any=любой] free=свободный seat=место in this row=ряду.|Ты можешь выбрать любое свободное место в этом ряду.
+dt|There are [many=многие] old=старинные bridges=мосты across the river=реку.|Через реку перекинуты многие старинные мосты.
+dt|We do not have [much=много] free=свободного time=времени today=сегодня.|Сегодня у нас немного свободного времени.
+dt|They invited=пригласили [both=оба] young=молодых brothers=братьев to dinner=ужин.|Они пригласили обоих младших братьев на ужин.
+dt|Please pack=упакуй [these=эти] clean=чистые shirts=рубашки into the bag=сумку.|Пожалуйста, упакуй эти чистые рубашки в сумку.
+dt|Look=посмотри at [those=те самые] bright=яркие stars=звёзды in the sky=небе.|Посмотри на те самые яркие звёзды на небе.

@@ -13,6 +13,7 @@ export function CustomAiForm() {
   const [endpoint, setEndpoint] = useState(customAi?.endpoint ?? '');
   const [model, setModel] = useState(customAi?.model ?? '');
   const [key, setKey] = useState('');
+  const [persist, setPersist] = useState(Boolean(customAi?.persist));
 
   if (!config.customAi) return null;
 
@@ -46,6 +47,7 @@ export function CustomAiForm() {
       endpoint: ep,
       model: mod,
       key: nextKey,
+      persist,
     });
     setKey('');
   };
@@ -104,10 +106,24 @@ export function CustomAiForm() {
             type="password"
             maxLength={512}
             autoComplete="off"
-            placeholder={customAi?.key ? 'Ключ сохранён в этой вкладке' : 'Если требуется'}
+            placeholder={
+              customAi?.key
+                ? customAi.persist
+                  ? 'Ключ сохранён в этом браузере'
+                  : 'Ключ сохранён в этой вкладке'
+                : 'Если требуется'
+            }
             value={key}
             onChange={(e) => setKey(e.target.value)}
           />
+        </label>
+        <label className={styles.rememberCheck}>
+          <input
+            type="checkbox"
+            checked={persist}
+            onChange={(e) => setPersist(e.target.checked)}
+          />
+          <span>Запомнить подключение в этом браузере</span>
         </label>
         <div className={styles.settingsActions}>
           <button type="submit" className={buttonStyles.primary}>
@@ -119,7 +135,11 @@ export function CustomAiForm() {
             </button>
           )}
         </div>
-        <p className={panelStyles.desc}>Публичный HTTPS. Подключение сохраняется до закрытия вкладки.</p>
+        <p className={panelStyles.desc}>
+          {persist
+            ? 'Публичный HTTPS. Ключ сохранится в localStorage на этом устройстве — не включай на чужом ПК.'
+            : 'Публичный HTTPS. Подключение сохраняется только до закрытия вкладки.'}
+        </p>
       </form>
     </details>
   );

@@ -107,6 +107,21 @@
   accent-color: var(--accent);
 }
 
+.aiSettings .rememberCheck {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.aiSettings .rememberCheck input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .modelField {
   display: grid;
   gap: 7px;

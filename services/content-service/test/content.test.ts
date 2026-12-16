@@ -65,7 +65,7 @@ describe('content-service', () => {
     assert.equal(body.ok, true);
     assert.equal(body.service, 'content-service');
     assert.deepEqual(body.counts, {
-      words: 800,
+      words: 1055,
       grammarTopics: 25,
       thinkingTotal: 148
     });
@@ -102,8 +102,8 @@ describe('content-service', () => {
       thinkingData: { en2en: unknown[]; situations: unknown[]; frames: unknown[] };
     };
 
-    assert.equal(body.words.length, 800);
-    assert.equal(Object.keys(body.glosses).length, 556);
+    assert.equal(body.words.length, 1055);
+    assert.equal(Object.keys(body.glosses).length, 811);
     assert.deepEqual(body.levels, ['A1', 'A2', 'B1', 'B2', 'C1']);
     assert.equal(Object.keys(body.authoredDistractors).length, 45);
     assert.equal(body.grammarTopics.length, 25);
@@ -129,7 +129,7 @@ describe('content-service', () => {
     const resA1 = await fetch(`${baseUrl}/api/content/words?level=A1`);
     assert.equal(resA1.status, 200);
     const bodyA1 = (await resA1.json()) as { words: Array<{ level: string; part: string; phrasal?: boolean }> };
-    assert.ok(bodyA1.words.length > 0 && bodyA1.words.length < 800);
+    assert.ok(bodyA1.words.length > 0 && bodyA1.words.length < 1055);
     assert.ok(bodyA1.words.every(w => w.level === 'A1'));
 
     const resPhrasal = await fetch(`${baseUrl}/api/content/words?part=phrasal`);
@@ -245,7 +245,7 @@ describe('content-service', () => {
     });
     assert.equal(cardsRes.status, 200);
     const cardsBody = (await cardsRes.json()) as { cards: Array<{ id: string }> };
-    assert.equal(cardsBody.cards.length, 800);
+    assert.equal(cardsBody.cards.length, 1055);
 
     const cardRes = await fetch(`${baseUrl}/internal/content/cards/A1-0`, {
       headers: { 'x-internal-token': internalToken }
@@ -278,5 +278,23 @@ describe('content-service', () => {
       headers: { 'x-internal-token': internalToken }
     });
     assert.equal(missingTopicRes.status, 404);
+  });
+
+  it('Every CEFR level A1-C1 has at least 8 standard cards for prep, conj, and det with 4 distinct options', async () => {
+    const res = await fetch(`${baseUrl}/api/content/bootstrap`);
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as {
+      words: Array<{ id: string; level: string; part: string; collection?: string; options?: string[] }>;
+    };
+    const standard = body.words.filter(w => w.collection !== 'Casualties Unknown');
+    for (const level of ['A1', 'A2', 'B1', 'B2', 'C1']) {
+      for (const part of ['prep', 'conj', 'det']) {
+        const subset = standard.filter(w => w.level === level && w.part === part);
+        assert.ok(subset.length >= 8, `Expected >= 8 standard cards for ${level}/${part}, got ${subset.length}`);
+        for (const card of subset) {
+          assert.equal(new Set(card.options).size, 4, `Expected 4 distinct options for ${card.id}`);
+        }
+      }
+    }
   });
 });

@@ -340,3 +340,148 @@ test('/api/settings, /api/settings/test, and body size limits work in localSetti
     await srv.close();
   }
 });
+
+test('DeepSeek models receive reasoning max_tokens headroom and deck filters excludedWords by level', async () => {
+  const captured: Array<{ model: string; max_tokens: number; messages: Array<{ role: string; content: string }> }> = [];
+  const app = createAiApp({
+    apiKey: 'test-only',
+    localSettings: true,
+    model: 'deepseek-v4.1-flash-1017',
+    contentProvider: createSampleContentProvider(),
+    request: async (_url, options) => {
+      const body = JSON.parse(options.body) as {
+        model: string;
+        max_tokens: number;
+        messages: Array<{ role: string; content: string }>;
+      };
+      captured.push(body);
+      if (body.messages[1].content.includes('"excludedWords"')) {
+        return Response.json({
+          choices: [{
+            message: {
+              content: JSON.stringify({
+                cards: [{
+                  word: 'milestone',
+                  sentence: 'The launch was a major [milestone] for us.',
+                  translation: 'Запуск стал важной вехой для нас.',
+                  right: 'веха',
+                  glosses: ['артикль', 'запуск', 'был', 'артикль', 'важной', 'для', 'нас'],
+                  wrongRu: ['препятствие', 'черновик', 'ошибка'],
+                  wrongRuEn: ['obstacle', 'draft', 'mistake'],
+                  wrongEn: ['hurdle', 'sketch', 'blunder'],
+                  wrongEnRu: ['барьер', 'набросок', 'промах']
+                }]
+              })
+            }
+          }]
+        });
+      }
+      return Response.json({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              sentence: 'She ___ coffee every morning.',
+              cue: 'drink',
+              answers: ['drinks'],
+              answerGloss: 'пьёт',
+              translation: 'Она пьёт кофе каждое утро.',
+              glosses: ['она', 'кофе', 'каждое', 'утро'],
+              explanation: 'В Present Simple для she добавляется -s.'
+            })
+          }
+        }]
+      });
+    }
+  });
+
+  const srv = await startTestServer(app);
+  try {
+    const testRes = await fetch(`${srv.baseUrl}/api/settings/test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },
+      body: JSON.stringify({ model: 'deepseek-v4.1-flash-1017' })
+    });
+    assert.equal(testRes.status, 200);
+    assert.ok(captured[0].max_tokens >= 4096);
+
+    const deckRes = await fetch(`${srv.baseUrl}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },
+      body: JSON.stringify({ kind: 'deck', level: 'B2', part: 'all', count: 6, history: [] })
+    });
+    assert.equal(deckRes.status, 200);
+    assert.ok(captured[1].max_tokens >= 15000);
+    const userPayload = JSON.parse(captured[1].messages[1].content) as { excludedWords: string[] };
+    // A1 card 'cup' from sampleCards should NOT bloat B2 excludedWords
+    assert.equal(userPayload.excludedWords.includes('cup'), false);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('/api/generate kind=custom-card creates a validated vocabulary card and rejects invalid words', async () => {
+  const app = createAiApp({
+    apiKey: 'sk-pv-shared',
+    contentProvider: createSampleContentProvider(),
+    request: async () => Response.json({
+      choices: [{
+        message: {
+          content: JSON.stringify({
+            word: 'resilient',
+            right: 'стойкий',
+            sentence: 'The team stayed [resilient] during the outage.',
+            translation: 'Команда оставалась стойкой во время сбоя.',
+            glosses: {
+              the: 'артикль',
+              team: 'команда',
+              stayed: 'оставалась',
+              during: 'во время',
+              outage: 'сбоя'
+            },
+            wrongRu: ['хрупкий', 'случайный', 'временный'],
+            wrongRuEn: ['fragile', 'random', 'temporary'],
+            wrongEn: ['fragile', 'casual', 'brief'],
+            wrongEnRu: ['хрупкий', 'небрежный', 'краткий']
+          })
+        }
+      }]
+    })
+  });
+
+  const srv = await startTestServer(app);
+  try {
+    const badRes = await fetch(`${srv.baseUrl}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },
+      body: JSON.stringify({ kind: 'custom-card', word: 'слово<script>', level: 'B2', part: 'adj' })
+    });
+    assert.equal(badRes.status, 400);
+
+    const okRes = await fetch(`${srv.baseUrl}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },
+      body: JSON.stringify({ kind: 'custom-card', word: 'resilient', level: 'B2', part: 'adj' })
+    });
+    assert.equal(okRes.status, 200);
+    const body = (await okRes.json()) as {
+      card: {
+        word: string;
+        right: string;
+        level: string;
+        part: string;
+        options: string[];
+        reverseOptions: string[];
+        glosses: string[];
+      };
+    };
+    assert.equal(body.card.word, 'resilient');
+    assert.equal(body.card.right, 'стойкий');
+    assert.equal(body.card.level, 'B2');
+    assert.equal(body.card.part, 'adj');
+    assert.equal(body.card.options.length, 4);
+    assert.equal(body.card.reverseOptions.length, 4);
+    assert.equal(body.card.glosses.length, 6);
+  } finally {
+    await srv.close();
+  }
+});

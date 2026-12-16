@@ -2,7 +2,7 @@ import express, { type Request, type Response } from 'express';
 import { customConfig, customRequest } from './custom-ai';
 import { deckSpec } from './deck';
 import { gapBatchSpec } from './gap-batch';
-import { createGenerationSpec, validTheme } from './generation-spec';
+import { createGenerationSpec, customCardSpec, validTheme } from './generation-spec';
 import { allowedModel, DEFAULT_MODEL, MODELS } from './models';
 import { evaluateSpec, thinkingGenerateSpec } from './thinking-ai';
 import type {
@@ -310,6 +310,7 @@ export function createAiApp(options: AiAppOptions) {
     const theme = generating && typeof body.theme === 'string' ? body.theme.trim() : '';
     const deckBatch = generating && body.kind === 'deck';
     const gapBatch = generating && body.kind === 'gap-batch';
+    const customCard = generating && body.kind === 'custom-card';
     const batch = deckBatch || gapBatch;
 
     let cards: Awaited<ReturnType<ContentProvider['getCards']>>;
@@ -332,7 +333,9 @@ export function createAiApp(options: AiAppOptions) {
             ? deckSpec(body, cards)
             : gapBatch
               ? gapBatchSpec(body, topics, generationSpec)
-              : generationSpec(body.kind, body.id, theme);
+              : customCard
+                ? customCardSpec(body)
+                : generationSpec(body.kind, body.id, theme);
 
     if (!spec) {
       respond(400, {
@@ -380,11 +383,20 @@ export function createAiApp(options: AiAppOptions) {
     busyUsers.add(busyKey);
     try {
       const useMessages = custom?.format === 'anthropic';
+      const chosenModelStr = String(chosenModel);
+      const isDeepSeek = !custom && chosenModelStr.startsWith('deepseek-v4.1-flash');
       const maxTokens = batch
-        ? Math.min(22000, (body.sentenceStyle === 'complex' ? 2000 + batchCount * 900 : 1500 + batchCount * 650))
+        ? Math.min(
+            32000,
+            isDeepSeek
+              ? 8000 + batchCount * (body.sentenceStyle === 'complex' ? 1500 : 1200)
+              : (body.sentenceStyle === 'complex' ? 2000 + batchCount * 900 : 1500 + batchCount * 650)
+          )
         : thinkingGenerate
-          ? 1200 + (spec.count ?? 1) * 650
-          : 950;
+          ? Math.min(24000, (isDeepSeek ? 6000 : 1200) + (spec.count ?? 1) * (isDeepSeek ? 1500 : 650))
+          : isDeepSeek
+            ? 4096
+            : 1200;
       const timeoutMs = batch ? 120_000 : thinkingGenerate ? 60_000 : 45_000;
       const system = 'You write clear English-learning material for Russian speakers. Return only raw JSON, without Markdown. '
         + spec.instruction
@@ -392,14 +404,13 @@ export function createAiApp(options: AiAppOptions) {
           ? ' Make each English sentence longer and structurally richer, around 14–24 words, with natural detail or a subordinate clause, while respecting the selected level or grammar topic. Stay within the response field length limits.'
           : '');
       const user = { role: 'user', content: JSON.stringify(spec.input) };
-      const chosenModelStr = String(chosenModel);
       const payload = useMessages
         ? { model: chosenModelStr, max_tokens: maxTokens, system, messages: [user] }
         : {
             model: chosenModelStr,
             max_tokens: maxTokens,
             ...(custom ? {} : { response_format: { type: 'json_object' } }),
-            ...(!custom && chosenModelStr.startsWith('deepseek-v4.1-flash') ? { reasoning_effort: 'none' } : {}),
+            ...(isDeepSeek ? { reasoning_effort: 'none' } : {}),
             messages: [{ role: 'system', content: system }, user]
           };
       const headers: Record<string, string> = useMessages
@@ -438,14 +449,20 @@ export function createAiApp(options: AiAppOptions) {
       }
 
       const output = (await upstream.json()) as {
-        usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+        usage?: {
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          total_tokens?: number;
+          completion_tokens_details?: { reasoning_tokens?: number };
+        };
         content?: Array<{ type?: string; text?: string }>;
-        choices?: Array<{ message?: { content?: string } }>;
+        choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
       };
 
       if (output.usage && Number.isFinite(output.usage.total_tokens)) {
         console.log(JSON.stringify({
           event: 'ai_usage',
+          model: chosenModelStr,
           kind: thinkingEvaluate
             ? 'thinking-evaluate'
             : thinkingGenerate
@@ -454,6 +471,7 @@ export function createAiApp(options: AiAppOptions) {
           count: thinkingGenerate ? spec.count : batch ? batchCount : 1,
           prompt_tokens: output.usage.prompt_tokens,
           completion_tokens: output.usage.completion_tokens,
+          reasoning_tokens: output.usage.completion_tokens_details?.reasoning_tokens,
           total_tokens: output.usage.total_tokens
         }));
       }
@@ -461,17 +479,43 @@ export function createAiApp(options: AiAppOptions) {
       const content = useMessages
         ? output.content?.filter(block => block.type === 'text').map(block => block.text ?? '').join('')
         : output.choices?.[0]?.message?.content;
-      const jsonBlock = content?.trim().match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+      const trimmed = content?.trim() ?? '';
+      const jsonBlock = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
       let parsed: unknown;
       try {
-        parsed = JSON.parse(jsonBlock?.[1] ?? (content ?? ''));
+        parsed = JSON.parse(jsonBlock?.[1] ?? trimmed);
       } catch {
+        const firstBrace = trimmed.indexOf('{');
+        const lastBrace = trimmed.lastIndexOf('}');
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+          try {
+            parsed = JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+          } catch {
+            parsed = undefined;
+          }
+        }
+      }
+      if (parsed === undefined) {
+        console.warn(JSON.stringify({
+          event: 'ai_parse_error',
+          model: chosenModelStr,
+          finish_reason: output.choices?.[0]?.finish_reason ?? null,
+          content_len: trimmed.length,
+          reasoning_tokens: output.usage?.completion_tokens_details?.reasoning_tokens ?? null
+        }));
         respond(502, { error: 'Ответ модели пришёл в неверном формате. Попробуй ещё раз.' });
         return;
       }
 
       const result = spec.validate(parsed);
       if (!result) {
+        console.warn(JSON.stringify({
+          event: 'ai_validation_error',
+          model: chosenModelStr,
+          finish_reason: output.choices?.[0]?.finish_reason ?? null,
+          content_len: trimmed.length,
+          reasoning_tokens: output.usage?.completion_tokens_details?.reasoning_tokens ?? null
+        }));
         respond(502, {
           error: (batch || thinkingGenerate)
             ? 'Ни одно задание модели не прошло проверку. Попробуй ещё раз или выбери меньше карточек.'

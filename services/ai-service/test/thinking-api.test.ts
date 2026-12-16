@@ -12,7 +12,8 @@ test('updated model list exposes verified fast and balanced models with speed ba
     assert.equal(typeof m.label, 'string');
     assert.ok(['fast', 'balanced'].includes(m.speed));
   }
-  assert.equal(MODELS[0].id, 'deepseek-v4.1-flash-1017');
+  assert.equal(MODELS[0].id, 'gpt-6-luna');
+  assert.ok(MODELS.some(m => m.id === 'deepseek-v4.1-flash-1017'));
 
   const app = createAiApp({
     localSettings: true,

@@ -7,6 +7,15 @@ export type SentenceStyle = 'standard' | 'complex';
 export type ThinkingMode = 'en2en' | 'situation' | 'frame';
 export type ThemeId = 'light' | 'sepia' | 'dark' | 'midnight' | 'ocean' | 'amethyst';
 export type PageId = 'practice' | 'dictionary' | 'grammar' | 'thinking' | 'stats' | 'settings';
+export type SpeechAccent = 'en-US' | 'en-GB';
+
+export interface DailyMeta {
+  date: string;
+  correct: number;
+  maxCombo: number;
+  thinking: number;
+  goalBonusClaimed?: boolean;
+}
 
 export interface WordContext {
   sentence: string;
@@ -187,12 +196,20 @@ export interface AppState {
   gapCount: number;
   aiGapHistory: string[];
   infinite: boolean;
+  includeCasualties: boolean;
   sentenceStyle: SentenceStyle;
   aiTheme: string;
   dailyReview: SessionState | null;
   dailyGoal: number;
   speechRate: number;
+  speechAccent: SpeechAccent;
   customAliases: Record<string, string[]>;
+  customCards: WordCard[];
+  xp: number;
+  combo: number;
+  bestCombo: number;
+  dailyMeta: DailyMeta;
+  unlockedAchievements: string[];
   thinkingDone: Record<string, number>;
   thinkingMode: ThinkingMode;
   thinkingLevel: ThinkingLevelFilter;
@@ -245,6 +262,7 @@ export interface CustomAiConfig {
   endpoint: string;
   model: string;
   key: string;
+  persist?: boolean;
 }
 
 export interface ContentBootstrap {

@@ -12,14 +12,31 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        pkg:
+          - services/auth-service
+          - services/content-service
+          - services/ai-service
+          - services/api-gateway
+          - frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
-      - run: npm test
+          cache-dependency-path: ${{ matrix.pkg }}/package-lock.json
+      - name: Install dependencies
+        working-directory: ${{ matrix.pkg }}
+        run: npm ci
+      - name: Build
+        working-directory: ${{ matrix.pkg }}
+        run: npm run build
+      - name: Test
+        working-directory: ${{ matrix.pkg }}
+        run: npm test
 
   deploy:
     needs: test
@@ -44,17 +61,18 @@ jobs:
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${DEPLOY_USER}@${DEPLOY_HOST}" << 'EOF'
           set -euo pipefail
           cd /opt/wordframe
+          test -f .env.prod
           git fetch origin main
           git reset --hard origin/main
-          docker compose build app
-          docker compose up -d --remove-orphans
-          for i in $(seq 1 30); do
-            if docker compose exec -T app wget -qO- http://127.0.0.1:8084/healthz >/dev/null 2>&1; then
+          docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml up -d --build --remove-orphans
+          for i in $(seq 1 45); do
+            if docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml exec -T frontend wget -qO- http://127.0.0.1:80/healthz 2>/dev/null | grep -q '"ok":true'; then
               break
             fi
             sleep 2
           done
-          docker compose exec -T app wget -qO- http://127.0.0.1:8084/healthz
+          docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml exec -T frontend wget -qO- http://127.0.0.1:80/healthz | grep -q '"ok":true'
+          docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml ps
           docker image prune -f
           docker builder prune -f --keep-storage=500MB
           EOF

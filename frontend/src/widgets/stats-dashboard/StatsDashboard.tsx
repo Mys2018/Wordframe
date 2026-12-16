@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { useAppState, useContent } from '@/entities/session';
+import { evaluateAchievements, evaluateDailyQuests, getRankProgress } from '@/entities/gamification';
 import { isThinkingDone, thinkingPool } from '@/entities/thinking';
-import { cardsAtLevel, gameCollection, weakWordIds } from '@/entities/word';
+import { cardsAtLevel, gameCollection, weakWordIds, wordsDue } from '@/entities/word';
 import { ProgressBackup } from '@/features/progress-backup';
-import { calendarDay, computeStreaks, dayNumberToKey, heatmapDateFormat, shuffle } from '@/shared/lib';
-import { buttonStyles, panelStyles } from '@/shared/ui';
+import { calendarDay, computeStreaks, day, dayNumberToKey, heatmapDateFormat, shuffle } from '@/shared/lib';
+import { buttonStyles, Icon, panelStyles } from '@/shared/ui';
 import styles from './StatsDashboard.module.css';
 
 const DAILY_GOALS = [10, 20, 30, 50] as const;
@@ -14,18 +15,32 @@ export function StatsDashboard() {
   const { state, bank, buildSession, updateState, navigate } = useAppState();
 
   const today = calendarDay();
+  const todayKey = day();
 
-  const { count, correct, streaks, weakIds } = useMemo(() => {
-    const records = Object.values(state.records);
-    const totalCount = records.reduce((total, r) => total + r.n, 0);
-    const totalCorrect = records.reduce((total, r) => total + r.ok, 0);
+  const { count, correct, streaks, weakIds, weekAnswers, masteredCount, dueCount } = useMemo(() => {
+    const records = Object.entries(state.records);
+    const totalCount = records.reduce((total, [, r]) => total + r.n, 0);
+    const totalCorrect = records.reduce((total, [, r]) => total + r.ok, 0);
+    const mastered = records.filter(([id, r]) => bank.has(id) && (r.reviewStage || 0) >= 4).length;
+    let last7 = 0;
+    for (let offset = 0; offset < 7; offset++) {
+      last7 += state.days[dayNumberToKey(today - offset)] || 0;
+    }
     return {
       count: totalCount,
       correct: totalCorrect,
       streaks: computeStreaks(state.days, today),
       weakIds: weakWordIds(state.records, bank),
+      weekAnswers: last7,
+      masteredCount: mastered,
+      dueCount: wordsDue(state.records, state.saved, bank, today).length,
     };
-  }, [bank, state.days, state.records, today]);
+  }, [bank, state.days, state.records, state.saved, today]);
+
+  const rank = useMemo(() => getRankProgress(state.xp), [state.xp]);
+  const quests = useMemo(() => evaluateDailyQuests(state, todayKey), [state, todayKey]);
+  const achievements = useMemo(() => evaluateAchievements(state, bank, today), [bank, state, today]);
+  const unlockedCount = achievements.unlockedIds.length;
 
   const summary: [string, string | number, string][] = [
     ['Ответов', count, ''],
@@ -37,10 +52,12 @@ export function StatsDashboard() {
   const goal = state.dailyGoal || 10;
   const heatmapCells = useMemo(() => {
     const endDow = (new Date(today * 86400000).getUTCDay() + 6) % 7;
-    const total = 11 * 7 + endDow + 1;
+    const total = 23 * 7 + endDow + 1; // 24 weeks on desktop
+    const mobileCut = total - (11 * 7 + endDow + 1); // last 12 weeks shown on mobile
     const start = today - total + 1;
-    const cells: { key: string; lvl: number; label: string }[] = [];
-    for (let d = start; d <= today; d++) {
+    const cells: { key: string; lvl: number; label: string; desktopOnly: boolean }[] = [];
+    for (let i = 0; i < total; i++) {
+      const d = start + i;
       const dayKey = dayNumberToKey(d);
       const dayCount = state.days[dayKey] || 0;
       const lvl = !dayCount
@@ -53,26 +70,32 @@ export function StatsDashboard() {
               ? 2
               : 1;
       const label = `${heatmapDateFormat.format(new Date(d * 86400000))}: ${dayCount}`;
-      cells.push({ key: dayKey, lvl, label });
+      cells.push({ key: dayKey, lvl, label, desktopOnly: i < mobileCut });
     }
     return cells;
   }, [goal, state.days, today]);
 
   const levelSections = useMemo(
-    () => levels.map((level) => [level, cardsAtLevel(words, level).map((c) => c.id)] as const),
-    [levels, words]
+    () =>
+      levels.map(
+        (level) => [level, cardsAtLevel(words, level, state.includeCasualties).map((c) => c.id)] as const
+      ),
+    [levels, state.includeCasualties, words]
   );
 
   const extraSections = useMemo(() => {
     const sections: [string, string[]][] = [
       [`Сюжетная подборка: ${gameCollection}`, cardsAtLevel(words, gameCollection).map((c) => c.id)],
     ];
+    if (state.customCards.length) {
+      sections.push(['Свои карточки', state.customCards.map((c) => c.id)]);
+    }
     if (state.aiCards.length) {
       sections.push(['Слова от ИИ', state.aiCards.map((c) => c.id)]);
     }
     sections.push(['Пропуски', [...gapBank.keys()]]);
     return sections;
-  }, [gapBank, state.aiCards, words]);
+  }, [gapBank, state.aiCards, state.customCards, words]);
 
   const thinkingStats = useMemo(() => {
     const enIds = thinkingPool(thinkingData, 'en2en').map((i) => i.id);
@@ -109,9 +132,14 @@ export function StatsDashboard() {
       <div className={panelStyles.rowhead}>
         <h2>Твой прогресс</h2>
         {weakIds.length > 0 && (
-          <button type="button" className={buttonStyles.quietbtn} onClick={handleReviewWeak}>
-            Повторить сложные ({weakIds.length})
-          </button>
+          <div className={panelStyles.rowheadActions}>
+            <a className={buttonStyles.quietbtn} href="#dictionary/weak">
+              Список сложных ({weakIds.length})
+            </a>
+            <button type="button" className={buttonStyles.primary} onClick={handleReviewWeak}>
+              Повторить сложные
+            </button>
+          </div>
         )}
       </div>
 
@@ -125,10 +153,54 @@ export function StatsDashboard() {
         ))}
       </div>
 
+      <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.gamificationPanel}`}>
+        <div className={styles.rankCol}>
+          <div className={styles.rankHead}>
+            <span className={panelStyles.tile}>
+              <Icon name="trophy" />
+            </span>
+            <div>
+              <span className={panelStyles.meta}>Уровень {rank.level}</span>
+              <h3>{rank.title}</h3>
+            </div>
+            <strong className={styles.xpTotal}>{rank.currentXp} XP</strong>
+          </div>
+          <div className={panelStyles.meter}>
+            <b style={{ width: `${rank.progressPct}%` }} />
+          </div>
+          <div className={styles.rankMeta}>
+            <span>До уровня {rank.level + 1}: {rank.xpToNext} XP</span>
+            <span>
+              <Icon name="flame" className={styles.inlineIcon} /> Лучшая серия: ×{state.bestCombo}
+            </span>
+          </div>
+        </div>
+
+        <div className={styles.questsCol}>
+          <h4>Задания дня</h4>
+          <ul className={styles.questList}>
+            {quests.map((q) => (
+              <li key={q.id} className={q.done ? styles.questDone : undefined}>
+                <span className={styles.questCheck} aria-hidden="true">
+                  {q.done ? <Icon name="check" /> : null}
+                </span>
+                <span className={styles.questTitle}>
+                  {q.title}
+                  {q.rewardLabel && <small>{q.rewardLabel}</small>}
+                </span>
+                <span className={styles.questCount}>
+                  {q.current} / {q.target}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.heatmapPanel}`}>
         <div className={styles.heatmapHead}>
           <div>
-            <h3>Активность за 12 недель</h3>
+            <h3>Активность</h3>
             <p className={panelStyles.desc}>Ответов в день относительно цели ({goal}).</p>
           </div>
           <div className={styles.heatmapLegend} aria-hidden="true">
@@ -139,16 +211,32 @@ export function StatsDashboard() {
             <span>Больше</span>
           </div>
         </div>
-        <div className={styles.heatmapGrid} role="img" aria-label="Календарь активности за 12 недель">
-          {heatmapCells.map((cell) => (
-            <span
-              key={cell.key}
-              className={styles.hmCell}
-              data-level={cell.lvl}
-              title={cell.label}
-              aria-label={cell.label}
-            />
-          ))}
+        <div className={styles.heatmapBody}>
+          <div className={styles.heatmapGrid} role="img" aria-label="Календарь активности">
+            {heatmapCells.map((cell) => (
+              <span
+                key={cell.key}
+                className={`${styles.hmCell} ${cell.desktopOnly ? styles.hmDesktopOnly : ''}`}
+                data-level={cell.lvl}
+                title={cell.label}
+                aria-label={cell.label}
+              />
+            ))}
+          </div>
+          <div className={styles.heatmapSummary}>
+            <div className={styles.hmStat}>
+              <span>За 7 дней</span>
+              <strong>{weekAnswers}</strong>
+            </div>
+            <div className={styles.hmStat}>
+              <span>Закреплено слов</span>
+              <strong>{masteredCount}</strong>
+            </div>
+            <div className={styles.hmStat}>
+              <span>К повторению</span>
+              <strong>{dueCount}</strong>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -173,6 +261,38 @@ export function StatsDashboard() {
           </div>
         </div>
       </div>
+
+      <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.achievementsPanel}`}>
+        <div className={styles.achievementsHead}>
+          <div>
+            <h3>Достижения</h3>
+            <p className={panelStyles.desc}>
+              Открыто {unlockedCount} из {achievements.list.length}.
+            </p>
+          </div>
+        </div>
+        <div className={styles.achievementsGrid}>
+          {achievements.list.map((ach) => (
+            <div
+              key={ach.id}
+              className={`${styles.achCard} ${ach.unlocked ? styles.achUnlocked : styles.achLocked}`}
+            >
+              <span className={styles.achIcon}>
+                <Icon name={ach.icon} />
+              </span>
+              <div className={styles.achCopy}>
+                <b>{ach.title}</b>
+                <span>{ach.desc}</span>
+              </div>
+              {ach.unlocked && (
+                <span className={styles.achBadge} aria-label="Получено">
+                  <Icon name="check" />
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
 
       <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.statslevels}`}>
         <h3>Практика по разделам</h3>

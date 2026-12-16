@@ -115,13 +115,20 @@ export const api = {
       body: JSON.stringify({ model }),
     }),
 
-  generate: (payload: Record<string, unknown>, customAi?: CustomAiConfig | null) =>
+  generate: (payload: Record<string, unknown>, customAi?: CustomAiConfig | null, signal?: AbortSignal) =>
     requestJson<
-      (WordContext | GrammarExercise | { examples: [string, string, string[]?][] } | { cards: WordCard[] | GrammarExercise[] }) & {
+      (
+        | WordContext
+        | GrammarExercise
+        | { examples: [string, string, string[]?][] }
+        | { cards: WordCard[] | GrammarExercise[] }
+        | { card: WordCard }
+      ) & {
         quotaCharged?: number | null;
       }
     >('/api/generate', {
       method: 'POST',
+      signal,
       body: JSON.stringify(withCustomAiPayload(payload, customAi)),
     }),
 
