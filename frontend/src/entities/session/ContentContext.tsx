@@ -21,6 +21,22 @@ const DEFAULT_CONFIG: AppConfig = {
   thinkingAi: true,
 };
 
+const RETRY_DELAYS_MS = [600, 1500] as const;
+
+function isValidConfig(cfg: unknown): cfg is AppConfig {
+  return Boolean(cfg && typeof cfg === 'object' && typeof (cfg as AppConfig).accounts === 'boolean');
+}
+
+function isValidBootstrap(data: unknown): data is ContentBootstrap {
+  return Boolean(
+    data &&
+      typeof data === 'object' &&
+      Array.isArray((data as ContentBootstrap).words) &&
+      (data as ContentBootstrap).words.length > 0 &&
+      Array.isArray((data as ContentBootstrap).grammarTopics)
+  );
+}
+
 interface ContentContextValue {
   config: AppConfig;
   loading: boolean;
@@ -55,22 +71,37 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
     setLoading(true);
     setError(null);
-    Promise.all([api.getConfig(), api.getBootstrap()])
-      .then(([cfg, data]) => {
-        if (cancelled) return;
-        setConfig(cfg);
-        setBootstrap(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setError('Не удалось загрузить данные Wordframe. Обнови страницу.');
-        setLoading(false);
-      });
+
+    const load = (attempt: number) => {
+      Promise.all([api.getConfig(), api.getBootstrap()])
+        .then(([cfg, data]) => {
+          if (cancelled) return;
+          if (!isValidConfig(cfg) || !isValidBootstrap(data)) {
+            throw new Error('Invalid bootstrap payload');
+          }
+          setConfig(cfg);
+          setBootstrap(data);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          const delay = RETRY_DELAYS_MS[attempt];
+          if (delay !== undefined) {
+            timerId = setTimeout(() => load(attempt + 1), delay);
+            return;
+          }
+          setError('Не удалось загрузить данные Wordframe. Попробуй обновить страницу.');
+          setLoading(false);
+        });
+    };
+
+    load(0);
     return () => {
       cancelled = true;
+      if (timerId !== undefined) clearTimeout(timerId);
     };
   }, [tick]);
 

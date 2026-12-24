@@ -16,12 +16,12 @@ import { PracticePage } from '@/pages/practice';
 import { SettingsPage } from '@/pages/settings';
 import { StatsPage } from '@/pages/stats';
 import { ThinkingPage } from '@/pages/thinking';
-import { panelStyles } from '@/shared/ui';
+import { buttonStyles, panelStyles } from '@/shared/ui';
 import { Header } from '@/widgets/header';
 import { Hero } from '@/widgets/hero';
 
 function AppShell() {
-  const { loading: contentLoading, error: contentError } = useContent();
+  const { loading: contentLoading, error: contentError, reload: reloadContent } = useContent();
   const { loading: authLoading, error: authError, requiresAuth } = useAuth();
   const { page } = useAppState();
 
@@ -29,7 +29,14 @@ function AppShell() {
     return (
       <main className="wf-main">
         <div className={`${panelStyles.panel} ${panelStyles.sidebox}`}>
-          {contentError ?? authError}
+          <p>{contentError ?? authError}</p>
+          <button
+            type="button"
+            className={buttonStyles.primary}
+            onClick={() => (contentError ? reloadContent() : window.location.reload())}
+          >
+            Повторить
+          </button>
         </div>
       </main>
     );

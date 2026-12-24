@@ -32,23 +32,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
     setLoading(true);
     setError(null);
-    api
-      .getMe()
-      .then((res) => {
-        if (cancelled) return;
-        setUser(res.user);
-        setRemoteProgress(res.progress);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setError('Не удалось связаться с сервером. Обнови страницу.');
-        setLoading(false);
-      });
+
+    const loadMe = (attempt: number) => {
+      api
+        .getMe()
+        .then((res) => {
+          if (cancelled) return;
+          if (!res || typeof res !== 'object' || !('user' in res)) {
+            throw new Error('Invalid session payload');
+          }
+          setUser(res.user);
+          setRemoteProgress(res.progress);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          if (attempt < 1) {
+            timerId = setTimeout(() => loadMe(attempt + 1), 500);
+            return;
+          }
+          setError('Не удалось связаться с сервером. Обнови страницу.');
+          setLoading(false);
+        });
+    };
+
+    loadMe(0);
     return () => {
       cancelled = true;
+      if (timerId !== undefined) clearTimeout(timerId);
     };
   }, [config.accounts, contentLoading]);
 

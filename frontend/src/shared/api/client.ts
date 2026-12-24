@@ -34,10 +34,11 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     },
   });
   let data: unknown = null;
+  let parseError = false;
   try {
     data = await res.json();
   } catch {
-    // Non-JSON response
+    parseError = true;
   }
   if (!res.ok) {
     const msg =
@@ -45,6 +46,9 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
         ? (data as { error: string }).error
         : `HTTP ${res.status}`;
     throw new ApiError(msg, res.status, data);
+  }
+  if (parseError || data === null) {
+    throw new ApiError('Неполный или повреждённый ответ сервера.', res.status);
   }
   return data as T;
 }
