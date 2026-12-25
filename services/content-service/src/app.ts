@@ -6,6 +6,7 @@ import type { ContentBundle } from './types.js';
 
 const REPORT_KINDS = new Set(['vocabulary', 'context', 'gap']);
 const REPORT_REASONS = new Set(['translation', 'answer', 'sentence', 'other']);
+const REPORT_STATUSES = new Set(['open', 'resolved', 'dismissed']);
 const REPORT_COOLDOWN_MS = 5000;
 const MAX_RECENT_REPORTS = 1000;
 
@@ -216,6 +217,56 @@ export function createContentApp(options: ContentAppOptions): express.Express {
       return;
     }
     res.status(200).json(topic);
+  });
+
+  app.get('/internal/card-reports', requireInternalAuth, async (req, res) => {
+    const rawStatus = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : 'open';
+    const statusFilter = rawStatus === 'all' ? null : REPORT_STATUSES.has(rawStatus) ? rawStatus : 'open';
+    const rawLimit = Number(req.query.limit ?? 100);
+    const limit = Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= 500 ? rawLimit : 100;
+
+    try {
+      const result = statusFilter
+        ? await pool.query(
+            'SELECT id, kind, reason, sentence, answer, translation, comment, status, created_at FROM card_reports WHERE status = $1 ORDER BY created_at DESC LIMIT $2',
+            [statusFilter, limit]
+          )
+        : await pool.query(
+            'SELECT id, kind, reason, sentence, answer, translation, comment, status, created_at FROM card_reports ORDER BY created_at DESC LIMIT $1',
+            [limit]
+          );
+      res.status(200).json({ reports: result.rows });
+    } catch {
+      res.status(500).json({ error: 'Failed to load card reports' });
+    }
+  });
+
+  app.patch('/internal/card-reports/:id', requireInternalAuth, async (req, res) => {
+    const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    if (!/^\d+$/.test(rawId ?? '')) {
+      res.status(400).json({ error: 'Invalid report id' });
+      return;
+    }
+    const id = Number(rawId);
+    const nextStatus = typeof req.body?.status === 'string' ? req.body.status.trim().toLowerCase() : '';
+    if (!REPORT_STATUSES.has(nextStatus)) {
+      res.status(400).json({ error: 'Invalid status. Expected open, resolved, or dismissed.' });
+      return;
+    }
+
+    try {
+      const result = await pool.query(
+        'UPDATE card_reports SET status = $1 WHERE id = $2 RETURNING id, status',
+        [nextStatus, id]
+      );
+      if (!result.rows.length) {
+        res.status(404).json({ error: 'Report not found' });
+        return;
+      }
+      res.status(200).json({ ok: true, report: result.rows[0] });
+    } catch {
+      res.status(500).json({ error: 'Failed to update card report' });
+    }
   });
 
   return app;

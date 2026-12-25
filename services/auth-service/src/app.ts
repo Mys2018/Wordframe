@@ -18,6 +18,8 @@ interface SessionUser {
   id: number;
   name: string;
   progress: Record<string, unknown> | null;
+  progressVersion: number;
+  tokenHash: string;
 }
 
 interface RateLimitEntry {
@@ -73,13 +75,20 @@ export function createAuthApp(options: AuthAppOptions = {}) {
   async function getSession(cookieHeader?: string): Promise<SessionUser | null> {
     const token = extractSessionToken(cookieHeader);
     if (!token) return null;
-    const { rows } = await pool.query<{ id: number; name: string; progress: unknown }>(
-      'SELECT users.id, users.name, users.progress FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token = $1 AND sessions.expires > $2',
-      [digest(token), nowFn()]
+    const tokenHash = digest(token);
+    const { rows } = await pool.query<{ id: number; name: string; progress: unknown; progress_version?: number }>(
+      'SELECT users.id, users.name, users.progress, users.progress_version FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token = $1 AND sessions.expires > $2',
+      [tokenHash, nowFn()]
     );
     const row = rows[0];
     if (!row) return null;
-    return { id: Number(row.id), name: row.name, progress: parseProgress(row.progress) };
+    return {
+      id: Number(row.id),
+      name: row.name,
+      progress: parseProgress(row.progress),
+      progressVersion: Number.isInteger(Number(row.progress_version)) ? Number(row.progress_version) : 0,
+      tokenHash
+    };
   }
 
   function resolveClientIp(req: Request): string {
@@ -167,7 +176,8 @@ export function createAuthApp(options: AuthAppOptions = {}) {
       const user = await getSession(req.headers.cookie);
       res.status(200).json({
         user: user ? { id: user.id, name: user.name } : null,
-        progress: user ? user.progress : null
+        progress: user ? user.progress : null,
+        progressVersion: user ? user.progressVersion : 0
       });
     } catch (err) {
       next(err);
@@ -187,6 +197,94 @@ export function createAuthApp(options: AuthAppOptions = {}) {
     }
   });
 
+  app.post('/api/account/logout-all', requireSameOriginJson, async (req, res, next) => {
+    try {
+      const user = await getSession(req.headers.cookie);
+      if (!user) {
+        res.status(401).json({ error: 'Войди в аккаунт.' });
+        return;
+      }
+      await pool.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+      res.setHeader('Set-Cookie', formatCookie('', 0));
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/api/account/password', requireSameOriginJson, async (req, res, next) => {
+    try {
+      const user = await getSession(req.headers.cookie);
+      if (!user) {
+        res.status(401).json({ error: 'Войди в аккаунт.' });
+        return;
+      }
+      const currentPassword = req.body?.currentPassword;
+      const newPassword = req.body?.newPassword;
+      if (
+        typeof currentPassword !== 'string' ||
+        typeof newPassword !== 'string' ||
+        newPassword.length < 10 ||
+        newPassword.length > 128
+      ) {
+        res.status(400).json({ error: 'Новый пароль должен содержать от 10 до 128 символов.' });
+        return;
+      }
+      const found = await pool.query<{ id: number; salt: string; hash: string }>(
+        'SELECT id, salt, hash FROM users WHERE id = $1',
+        [user.id]
+      );
+      const row = found.rows[0];
+      if (!row || !verifyPassword(currentPassword, row.salt, row.hash)) {
+        res.status(401).json({ error: 'Неверный текущий пароль.' });
+        return;
+      }
+      const { salt, hash } = hashPassword(newPassword);
+      await pool.query('UPDATE users SET salt = $1, hash = $2, updated_at = NOW() WHERE id = $3', [
+        salt,
+        hash,
+        user.id
+      ]);
+      // Revoke all other sessions while keeping the caller signed in
+      await pool.query('DELETE FROM sessions WHERE user_id = $1 AND token <> $2', [
+        user.id,
+        user.tokenHash
+      ]);
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.delete('/api/account', requireSameOriginJson, async (req, res, next) => {
+    try {
+      const user = await getSession(req.headers.cookie);
+      if (!user) {
+        res.status(401).json({ error: 'Войди в аккаунт.' });
+        return;
+      }
+      const password = req.body?.password;
+      if (typeof password !== 'string' || !password) {
+        res.status(400).json({ error: 'Введи пароль для подтверждения.' });
+        return;
+      }
+      const found = await pool.query<{ id: number; salt: string; hash: string }>(
+        'SELECT id, salt, hash FROM users WHERE id = $1',
+        [user.id]
+      );
+      const row = found.rows[0];
+      if (!row || !verifyPassword(password, row.salt, row.hash)) {
+        res.status(401).json({ error: 'Неверный пароль.' });
+        return;
+      }
+      await pool.query('DELETE FROM users WHERE id = $1', [user.id]);
+      res.setHeader('Set-Cookie', formatCookie('', 0));
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post('/api/account/progress', requireSameOriginJson, async (req, res, next) => {
     try {
       const user = await getSession(req.headers.cookie);
@@ -199,11 +297,41 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         res.status(400).json({ error: 'Ошибка данных.' });
         return;
       }
-      await pool.query('UPDATE users SET progress = $1, updated_at = NOW() WHERE id = $2', [
-        JSON.stringify(progress),
-        user.id
-      ]);
-      res.status(200).json({ ok: true });
+      const expectedVersion = req.body?.version;
+      if (expectedVersion !== undefined) {
+        if (typeof expectedVersion !== 'number' || !Number.isInteger(expectedVersion) || expectedVersion < 0) {
+          res.status(400).json({ error: 'Некорректная версия прогресса.' });
+          return;
+        }
+        const updated = await pool.query<{ progress_version: number }>(
+          'UPDATE users SET progress = $1, progress_version = progress_version + 1, updated_at = NOW() WHERE id = $2 AND progress_version = $3 RETURNING progress_version',
+          [JSON.stringify(progress), user.id, expectedVersion]
+        );
+        if (!updated.rows.length) {
+          const latest = await pool.query<{ progress: unknown; progress_version: number }>(
+            'SELECT progress, progress_version FROM users WHERE id = $1',
+            [user.id]
+          );
+          const row = latest.rows[0];
+          res.status(409).json({
+            error: 'Прогресс обновлён на другом устройстве.',
+            progress: row ? parseProgress(row.progress) : null,
+            progressVersion: row ? Number(row.progress_version) : 0
+          });
+          return;
+        }
+        res.status(200).json({ ok: true, progressVersion: Number(updated.rows[0].progress_version) });
+        return;
+      }
+
+      const updated = await pool.query<{ progress_version: number }>(
+        'UPDATE users SET progress = $1, progress_version = progress_version + 1, updated_at = NOW() WHERE id = $2 RETURNING progress_version',
+        [JSON.stringify(progress), user.id]
+      );
+      res.status(200).json({
+        ok: true,
+        progressVersion: updated.rows[0] ? Number(updated.rows[0].progress_version) : user.progressVersion + 1
+      });
     } catch (err) {
       next(err);
     }
@@ -226,7 +354,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         return;
       }
 
-      const existing = await pool.query<{ id: number; name: string; salt: string; hash: string; progress: unknown }>(
+      const existing = await pool.query<{ id: number; name: string; salt: string; hash: string; progress: unknown; progress_version?: number }>(
         'SELECT * FROM users WHERE name = $1',
         [name]
       );
@@ -234,6 +362,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
       let userId: number;
       let userName: string;
       let userProgress: Record<string, unknown> | null = null;
+      let userProgressVersion = 0;
 
       if (isRegister) {
         if (userRow) {
@@ -255,6 +384,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         userId = Number(userRow.id);
         userName = userRow.name;
         userProgress = parseProgress(userRow.progress);
+        userProgressVersion = Number.isInteger(Number(userRow.progress_version)) ? Number(userRow.progress_version) : 0;
       }
 
       const token = randomBytes(32).toString('hex');
@@ -266,7 +396,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
       ]);
       attempts.delete(addr);
       res.setHeader('Set-Cookie', formatCookie(token, SESSION_TTL_SEC));
-      res.status(200).json({ user: { id: userId, name: userName }, progress: userProgress });
+      res.status(200).json({ user: { id: userId, name: userName }, progress: userProgress, progressVersion: userProgressVersion });
     } catch (err) {
       next(err);
     }
@@ -478,6 +608,55 @@ export function createAuthApp(options: AuthAppOptions = {}) {
     }
   });
 
+  app.post('/internal/users/:id/quota/refund', requireInternalToken, async (req, res, next) => {
+    try {
+      const userId = parseUserId(req.params.id);
+      if (!userId) {
+        res.status(400).json({ error: 'Invalid user id' });
+        return;
+      }
+      const amount = Number(req.body?.amount);
+      if (!Number.isInteger(amount) || amount < 0 || amount > QUOTA_LIMIT) {
+        res.status(400).json({ error: 'Invalid amount' });
+        return;
+      }
+      const now = nowFn();
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query<{ started: string | number; used: number }>(
+          'SELECT started, used FROM ai_quota WHERE user_id = $1 FOR UPDATE',
+          [userId]
+        );
+        let row = rows[0] ? { started: Number(rows[0].started), used: Number(rows[0].used) } : null;
+        if (!row || now >= row.started + QUOTA_WINDOW_MS) {
+          await client.query('COMMIT');
+          res.status(200).json({ limit: QUOTA_LIMIT, remaining: QUOTA_LIMIT, resetsAt: null, allowed: true });
+          return;
+        }
+        const nextUsed = Math.max(0, row.used - amount);
+        await client.query(
+          'INSERT INTO ai_quota (user_id, started, used) VALUES ($1, $2, $3) ON CONFLICT (user_id) DO UPDATE SET started = EXCLUDED.started, used = EXCLUDED.used',
+          [userId, row.started, nextUsed]
+        );
+        await client.query('COMMIT');
+        res.status(200).json({
+          limit: QUOTA_LIMIT,
+          remaining: Math.max(0, QUOTA_LIMIT - nextUsed),
+          resetsAt: nextUsed ? row.started + QUOTA_WINDOW_MS : null,
+          allowed: true
+        });
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     console.error('[auth-service] unhandled error:', err);
     if (!res.headersSent) {
@@ -488,6 +667,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
   return {
     app,
     init: () => initDb(pool),
+    pruneExpiredSessions: () => pool.query('DELETE FROM sessions WHERE expires < $1', [nowFn()]),
     close: () => pool.end()
   };
 }

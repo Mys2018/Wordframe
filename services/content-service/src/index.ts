@@ -5,6 +5,14 @@ import { loadContentBundle } from './dataLoader.js';
 const PORT = Number(process.env.PORT ?? 4002);
 
 async function start(): Promise<void> {
+  const internalToken = process.env.INTERNAL_SERVICE_TOKEN || '';
+  if (!internalToken) {
+    throw new Error('INTERNAL_SERVICE_TOKEN is required.');
+  }
+  if (process.env.NODE_ENV === 'production' && internalToken === 'dev-internal-token') {
+    throw new Error('INTERNAL_SERVICE_TOKEN must not use the dev default in production.');
+  }
+
   const pool = createPool();
   await ensureSchema(pool);
 

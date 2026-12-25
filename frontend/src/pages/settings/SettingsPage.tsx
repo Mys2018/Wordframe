@@ -1,3 +1,4 @@
+import { AccountSecurity } from '@/features/account-security';
 import { CustomAiForm, PlusVibeSettings } from '@/features/ai-settings';
 import { SpeechSettings } from '@/features/speech-settings';
 import { ThemeSwitcher } from '@/features/theme-switcher';
@@ -13,6 +14,7 @@ export function SettingsPage() {
       <SpeechSettings />
       <CustomAiForm />
       <PlusVibeSettings />
+      <AccountSecurity />
     </>
   );
 }

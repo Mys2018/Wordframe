@@ -66,6 +66,20 @@ export function SpeechSettings() {
         </div>
       </div>
 
+      <div className={styles.speechGroup}>
+        <span className={styles.speechLabel}>Авто-озвучка</span>
+        <div className={styles.speechOptions} role="group" aria-label="Авто-озвучка новой карточки">
+          <button
+            type="button"
+            className={buttonStyles.quietbtn}
+            aria-pressed={Boolean(state.autoSpeak)}
+            onClick={() => updateState((prev) => ({ ...prev, autoSpeak: !prev.autoSpeak }))}
+          >
+            {state.autoSpeak ? 'Включена для новых карточек' : 'Выключена'}
+          </button>
+        </div>
+      </div>
+
       <div className={styles.speechTest}>
         <button
           type="button"

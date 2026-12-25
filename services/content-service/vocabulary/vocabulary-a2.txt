@@ -162,3 +162,25 @@ dt|In this town=городе [most=большинство] shops=магазин�
 dt|Only [few=мало] hikers=туристов reach=доходят до the snowy=снежной peak=вершины.|Лишь немногие туристы доходят до снежной вершины.
 dt|We had [little=немного] sleep=сна before the early=раннего train=поезда.|Перед ранним поездом мы мало поспали.
 dt|She packed=уложила [all=все] her winter=зимние coats=пальто in one box=коробку.|Она уложила все свои зимние пальто в одну коробку.
+
+# Curated A2 expansion (+20 everyday words)
+n|My phone=телефона [battery=батарея] is almost=почти dead=разряжена after the trip=поездки.|Батарея моего телефона почти разряжена после поездки.
+n|Always carry=носи a water=воды [bottle=бутылку] on long=долгих walks=прогулках.|Всегда носи бутылку воды на долгих прогулках.
+n|A dark=тёмное [cloud=облако] covered=закрыло the warm=тёплое sun=солнце.|Тёмное облако закрыло тёплое солнце.
+n|Keep the fresh=свежий cheese=сыр inside the [fridge=холодильнике].|Держи свежий сыр в холодильнике.
+n|I have a mild=лёгкая [headache=головная боль] after staring=смотрю at the screen=экран.|У меня лёгкая головная боль после экрана.
+n|Could I see=посмотреть the dinner=ужина [menu=меню], please?|Можно посмотреть меню ужина, пожалуйста?
+n|She shared=поделилась an easy=простым soup=супа [recipe=рецептом] with me.|Она поделилась со мной простым рецептом супа.
+n|Wait=подожди at the main=главном [station=вокзале] near the ticket=билетной desk=кассы.|Подожди на главном вокзале возле билетной кассы.
+v|First [boil=вскипяти] the water=воду in a clean=чистой pot=кастрюле.|Сначала вскипяти воду в чистой кастрюле.
+v|We need to [download=скачать] the new=новое map=карты app=приложение before leaving=отъездом.|Нам нужно скачать новое приложение с картами перед отъездом.
+v|Help me [fold=сложить] the dry=сухое laundry=бельё on the bed=кровати.|Помоги мне сложить сухое бельё на кровати.
+v|Always [knock=постучи] gently=тихо before entering=входишь a closed=закрытую office=кабинет.|Всегда тихо стучи, прежде чем войти в закрытый кабинет.
+v|Our neighbours=соседи [recycle=перерабатывают] glass=стекло and paper=бумагу every week=неделю.|Наши соседи перерабатывают стекло и бумагу каждую неделю.
+v|Please [upload=загрузи] your photo=фото before Friday=пятницы evening=вечера.|Пожалуйста, загрузи своё фото до вечера пятницы.
+a|He got [bored=заскучал] during the long=долгого waiting=ожидания time=времени.|Он заскучал во время долгого ожидания.
+a|We felt [lucky=удачливыми] to catch=успеть the last=последний bus=автобус home=домой.|Нам повезло успеть на последний автобус домой.
+a|The library=библиотека moved=переехала into a [modern=современное] glass=стеклянное building=здание.|Библиотека переехала в современное стеклянное здание.
+d|She plans=планирует to study=учиться [abroad=за границей] next autumn=осенью.|Она планирует учиться за границей следующей осенью.
+p|Please [hang up=повесь] your wet=мокрую jacket=куртку by the door=двери.|Пожалуйста, повесь свою мокрую куртку у двери.
+p|Help me [pick out=выбрать] a warm=тёплый gift=подарок for my sister=сестры.|Помоги мне выбрать тёплый подарок для сестры.

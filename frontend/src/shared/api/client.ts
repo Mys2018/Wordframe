@@ -72,6 +72,7 @@ export function withCustomAiPayload<T extends Record<string, unknown>>(
 export interface AccountMeResponse {
   user: AccountUser | null;
   progress: AppState | null;
+  progressVersion?: number;
 }
 
 export const api = {
@@ -99,10 +100,29 @@ export const api = {
       body: '{}',
     }),
 
-  saveProgress: (progress: AppState) =>
-    requestJson<{ ok: boolean }>('/api/account/progress', {
+  logoutAll: () =>
+    requestJson<{ ok: boolean }>('/api/account/logout-all', {
       method: 'POST',
-      body: JSON.stringify({ progress }),
+      body: '{}',
+    }),
+
+  changePassword: (currentPassword: string, newPassword: string) =>
+    requestJson<{ ok: boolean }>('/api/account/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
+
+  deleteAccount: (password: string) =>
+    requestJson<{ ok: boolean }>('/api/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password }),
+    }),
+
+  saveProgress: (progress: AppState, version?: number, keepalive = false) =>
+    requestJson<{ ok: boolean; progressVersion?: number }>('/api/account/progress', {
+      method: 'POST',
+      keepalive,
+      body: JSON.stringify(version !== undefined ? { progress, version } : { progress }),
     }),
 
   getSettings: () => requestJson<AiSettings>('/api/settings'),

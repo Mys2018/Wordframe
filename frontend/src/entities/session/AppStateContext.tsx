@@ -8,15 +8,17 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { api } from '@/shared/api/client';
+import { api, ApiError } from '@/shared/api/client';
 import {
   calendarDay,
   day,
   phrasalOptions,
   scheduleReview,
+  scheduleReviewGrade,
   setSpeechAccent,
   shuffle,
   type PhrasalOptionsResult,
+  type ReviewGrade,
 } from '@/shared/lib';
 import { useNotice } from '@/shared/model';
 import {
@@ -26,14 +28,17 @@ import {
   evaluateAchievements,
 } from '@/entities/gamification';
 import { allParts, cardsAtLevel, isTranslationMode, olderAiOptions } from '@/entities/word';
-import { DEFAULT_APP_STATE, normalizeAppState, workoutKey } from '@/entities/user';
+import { DEFAULT_APP_STATE, mergeAppStates, normalizeAppState, workoutKey } from '@/entities/user';
 import type {
   AppState,
   Assessment,
   PageId,
   PracticeMode,
   SessionState,
-  TranslationDirection,
+  ThinkingEn2En,
+  ThinkingFrame,
+  ThinkingMode,
+  ThinkingSituation,
   WordCard,
 } from '@/shared/types';
 import { useAuth } from './AuthContext';
@@ -42,6 +47,8 @@ import { useContent } from './ContentContext';
 function parseHash(): string[] {
   return (typeof window !== 'undefined' ? window.location.hash : '').slice(1).split('/');
 }
+
+export type SyncStatus = 'idle' | 'saving' | 'saved' | 'offline' | 'error';
 
 interface AppStateContextValue {
   state: AppState;
@@ -54,14 +61,20 @@ interface AppStateContextValue {
   practiceMode: PracticeMode;
   practiceFormat: 'choice' | 'typed';
   activeSession: SessionState;
+  syncStatus: SyncStatus;
   updateState: (updater: (prev: AppState) => AppState) => void;
   replaceState: (next: AppState) => void;
   buildSession: (ids: string[], mode?: PracticeMode, existing?: AppState) => SessionState;
   newWorkout: (targetState?: AppState) => SessionState;
   answerCard: (n: number, response?: string, assessment?: Assessment | null) => void;
+  rateFlashCard: (grade: ReviewGrade) => void;
   saveWord: (id: string) => void;
   addCustomCard: (card: WordCard) => void;
+  updateCustomCard: (card: WordCard) => void;
+  importCustomCards: (cards: WordCard[]) => number;
   removeCustomCard: (id: string) => void;
+  setWordTags: (id: string, tags: string[]) => void;
+  saveThinkingAiItems: (mode: ThinkingMode, items: (ThinkingEn2En | ThinkingSituation | ThinkingFrame)[]) => void;
   resetWordErrors: (id: string) => void;
   awardThinkingXp: (cardId: string, score?: number, countDay?: boolean) => void;
   aiCount: number;
@@ -77,7 +90,7 @@ interface AppStateContextValue {
 const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const { user, remoteProgress } = useAuth();
+  const { user, remoteProgress, remoteProgressVersion } = useAuth();
   const { config, words, levels, topicsById, gapBank, verbHeads, loading: contentLoading } = useContent();
   const { note } = useNotice();
 
@@ -86,6 +99,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const [state, setState] = useState<AppState>(DEFAULT_APP_STATE);
   const [initializedFor, setInitializedFor] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [route, setRoute] = useState<string[]>(parseHash);
   const [aiCount, setAiCount] = useState(6);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -94,6 +108,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const syncTimerRef = useRef<number | undefined>(undefined);
   const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingDirtyRef = useRef(false);
+  const progressVersionRef = useRef(0);
   const latestStateRef = useRef<AppState>(state);
   latestStateRef.current = state;
   const knownAchievementsRef = useRef<Set<string> | null>(null);
@@ -173,11 +189,66 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
 
     const normalized = normalizeAppState(initial, validLevels, topicsById);
+    progressVersionRef.current = remoteProgressVersion;
     knownAchievementsRef.current = new Set(normalized.unlockedAchievements);
     goalBonusNotifiedDayRef.current = normalized.dailyMeta.goalBonusClaimed ? normalized.dailyMeta.date : '';
     setState(normalized);
     setInitializedFor(initToken);
-  }, [contentLoading, initializedFor, remoteProgress, storageKey, topicsById, user, validLevels]);
+    if (user) setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'saved');
+  }, [contentLoading, initializedFor, remoteProgress, remoteProgressVersion, storageKey, topicsById, user, validLevels]);
+
+  const flushSave = useCallback(
+    async (next: AppState, keepalive = false) => {
+      if (!user) return;
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setSyncStatus('offline');
+        return;
+      }
+      const snapshot = JSON.stringify(next);
+      setSyncStatus('saving');
+      try {
+        const res = await api.saveProgress(next, progressVersionRef.current, keepalive);
+        if (typeof res.progressVersion === 'number') {
+          progressVersionRef.current = res.progressVersion;
+        }
+        if (JSON.stringify(latestStateRef.current) === snapshot) {
+          pendingDirtyRef.current = false;
+          try {
+            localStorage.removeItem(`${storageKey}:pending`);
+          } catch {}
+        }
+        setSyncStatus('saved');
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409) {
+          const data = err.data as { progress?: AppState | null; progressVersion?: number } | undefined;
+          const serverVersion = typeof data?.progressVersion === 'number' ? data.progressVersion : progressVersionRef.current;
+          progressVersionRef.current = serverVersion;
+          if (data?.progress) {
+            const merged = mergeAppStates(latestStateRef.current, normalizeAppState(data.progress, validLevels, topicsById));
+            setState(merged);
+            latestStateRef.current = merged;
+            try {
+              localStorage.setItem(storageKey, JSON.stringify(merged));
+            } catch {}
+            const retryRes = await api.saveProgress(merged, serverVersion, keepalive);
+            if (typeof retryRes.progressVersion === 'number') {
+              progressVersionRef.current = retryRes.progressVersion;
+            }
+            pendingDirtyRef.current = false;
+            try {
+              localStorage.removeItem(`${storageKey}:pending`);
+            } catch {}
+            setSyncStatus('saved');
+            note('Прогресс объединён с изменениями с другого устройства.');
+            return;
+          }
+        }
+        setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
+        note('Не удалось сохранить прогресс на сервере. Он остался в браузере.');
+      }
+    },
+    [note, storageKey, topicsById, user, validLevels]
+  );
 
   const persistState = useCallback(
     (next: AppState) => {
@@ -185,30 +256,51 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(storageKey, JSON.stringify(next));
       } catch {}
       if (user) {
+        pendingDirtyRef.current = true;
         try {
           localStorage.setItem(`${storageKey}:pending`, '1');
         } catch {}
+        setSyncStatus('saving');
         window.clearTimeout(syncTimerRef.current);
         syncTimerRef.current = window.setTimeout(() => {
-          const snapshot = JSON.stringify(next);
           syncQueueRef.current = syncQueueRef.current
             .catch(() => {})
-            .then(async () => {
-              await api.saveProgress(next);
-              if (JSON.stringify(latestStateRef.current) === snapshot) {
-                try {
-                  localStorage.removeItem(`${storageKey}:pending`);
-                } catch {}
-              }
-            })
-            .catch(() => {
-              note('Не удалось сохранить прогресс на сервере. Он остался в браузере.');
-            });
+            .then(() => flushSave(next, false));
         }, 500);
       }
     },
-    [note, storageKey, user]
+    [flushSave, storageKey, user]
   );
+
+  useEffect(() => {
+    if (!user) return;
+    const handleFlush = () => {
+      if (!pendingDirtyRef.current) return;
+      window.clearTimeout(syncTimerRef.current);
+      void flushSave(latestStateRef.current, true);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') handleFlush();
+    };
+    const onOnline = () => {
+      if (pendingDirtyRef.current) {
+        void flushSave(latestStateRef.current, false);
+      } else {
+        setSyncStatus('saved');
+      }
+    };
+    const onOffline = () => setSyncStatus('offline');
+    window.addEventListener('pagehide', handleFlush);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('pagehide', handleFlush);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [flushSave, user]);
 
   const updateState = useCallback(
     (updater: (prev: AppState) => AppState) => {
@@ -316,7 +408,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const dailySession = route[0] === 'practice' && route[1] === 'review' ? state.dailyReview : null;
-  const practiceMode: PracticeMode = dailySession?.direction ?? state.mode;
+  const activeMixItemId = dailySession?.isMix ? dailySession.ids[dailySession.pos] : undefined;
+  const practiceMode: PracticeMode = dailySession
+    ? (activeMixItemId && dailySession.itemModes?.[activeMixItemId]) || dailySession.direction || state.mode
+    : state.mode;
   const practiceFormat: 'choice' | 'typed' = dailySession?.format ?? state.answerFormat;
 
   const activeSession = useMemo<SessionState>(() => {
@@ -365,8 +460,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         if (n !== -1) {
           const prevRec = nextRecords[id] ?? { n: 0, ok: 0 };
           const rec = { ...prevRec, n: prevRec.n + 1, ok: prevRec.ok + (n === 0 ? 1 : 0) };
-          const mode: PracticeMode = isDaily ? (prev.dailyReview?.direction as TranslationDirection) : prev.mode;
-          if (isTranslationMode(mode) || mode === 'listen' || mode === 'flash') {
+          const mode: PracticeMode = isDaily
+            ? (prev.dailyReview?.itemModes?.[id] || prev.dailyReview?.direction || prev.mode)
+            : prev.mode;
+          if (isTranslationMode(mode) || mode === 'listen' || mode === 'flash' || mode === 'speak') {
             scheduleReview(rec, n === 0, calendarDay());
           }
           nextRecords[id] = rec;
@@ -412,6 +509,61 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [activeSession, bank, route, updateState]
   );
 
+  const rateFlashCard = useCallback(
+    (grade: ReviewGrade) => {
+      const rating: 0 | 1 = grade === 1 ? 1 : 0;
+      updateState((prev) => {
+        const wKey = workoutKey(prev);
+        const cur = prev.review ?? prev.sessions[wKey] ?? activeSession;
+        const id = cur.ids[cur.pos];
+        if (!id) return prev;
+        const nextPos = cur.pos + 1;
+        const nextRecords = { ...prev.records };
+        const nextDays = { ...prev.days };
+        const nextAnswers = { ...cur.answers };
+        const dKey = day();
+        let gamFields: Partial<AppState> = {};
+        if (nextAnswers[id] === undefined) {
+          nextAnswers[id] = rating;
+          const rec = { ...(nextRecords[id] ?? { n: 0, ok: 0 }) };
+          rec.n++;
+          if (rating === 0) rec.ok++;
+          scheduleReviewGrade(rec, grade, calendarDay());
+          nextRecords[id] = rec;
+          nextDays[dKey] = (nextDays[dKey] || 0) + 1;
+          const gam = applyLearningProgress(
+            { ...prev, records: nextRecords, days: nextDays },
+            { correct: rating === 0, todayCountAfter: nextDays[dKey] || 0, todayKey: dKey, bank }
+          );
+          gamFields = {
+            xp: gam.xp,
+            combo: gam.combo,
+            bestCombo: gam.bestCombo,
+            dailyMeta: gam.dailyMeta,
+            unlockedAchievements: gam.unlockedAchievements,
+          };
+        }
+        if (nextPos >= cur.ids.length && prev.infinite && !prev.review && !prev.activeAiDeck) {
+          return {
+            ...prev,
+            ...gamFields,
+            records: nextRecords,
+            days: nextDays,
+            sessions: { ...prev.sessions, [wKey]: newWorkout({ ...prev, records: nextRecords }) },
+          };
+        }
+        const updated = { ...cur, answers: nextAnswers, pos: nextPos, flashFlipped: false };
+        return prev.review
+          ? { ...prev, ...gamFields, records: nextRecords, days: nextDays, review: updated }
+          : { ...prev, ...gamFields, records: nextRecords, days: nextDays, sessions: { ...prev.sessions, [wKey]: updated } };
+      });
+      setHintOpen(false);
+      setGapRuleOpen(false);
+      setFiltersOpen(false);
+    },
+    [activeSession, bank, newWorkout, updateState]
+  );
+
   const saveWord = useCallback(
     (id: string) => {
       let nowSaved = false;
@@ -440,6 +592,78 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       note('Слово добавлено в твой словарь.');
     },
     [bank, note, updateState]
+  );
+
+  const updateCustomCard = useCallback(
+    (card: WordCard) => {
+      updateState((prev) => ({
+        ...prev,
+        customCards: prev.customCards.map((c) => (c.id === card.id ? card : c)),
+      }));
+      note('Карточка обновлена.');
+    },
+    [note, updateState]
+  );
+
+  const importCustomCards = useCallback(
+    (cards: WordCard[]): number => {
+      let addedCount = 0;
+      updateState((prev) => {
+        const existingWords = new Set(prev.customCards.map((c) => c.word.trim().toLowerCase()));
+        const unique = cards.filter((c) => {
+          const key = c.word.trim().toLowerCase();
+          if (!key || existingWords.has(key)) return false;
+          existingWords.add(key);
+          return true;
+        });
+        addedCount = unique.length;
+        if (!unique.length) return prev;
+        const customCards = [...unique, ...prev.customCards].slice(0, 300);
+        const saved = [...new Set([...unique.map((c) => c.id), ...prev.saved])];
+        const nextWordTags = { ...prev.wordTags };
+        for (const c of unique) {
+          if (c.tags?.length) nextWordTags[c.id] = c.tags.slice(0, 5);
+        }
+        const nextState = { ...prev, customCards, saved, wordTags: nextWordTags };
+        const { unlockedIds } = evaluateAchievements(nextState, bank);
+        return { ...nextState, unlockedAchievements: unlockedIds };
+      });
+      if (addedCount > 0) note(`Импортировано карточек: ${addedCount}.`);
+      return addedCount;
+    },
+    [bank, note, updateState]
+  );
+
+  const setWordTags = useCallback(
+    (id: string, tags: string[]) => {
+      const cleaned = [...new Set(tags.map((t) => t.trim().toLowerCase().slice(0, 24)).filter(Boolean))].slice(0, 5);
+      updateState((prev) => {
+        const nextTags = { ...prev.wordTags };
+        if (cleaned.length) nextTags[id] = cleaned;
+        else delete nextTags[id];
+        return { ...prev, wordTags: nextTags };
+      });
+    },
+    [updateState]
+  );
+
+  const saveThinkingAiItems = useCallback(
+    (mode: ThinkingMode, items: (ThinkingEn2En | ThinkingSituation | ThinkingFrame)[]) => {
+      updateState((prev) => {
+        const existing = prev.thinkingAiItems?.[mode] ?? [];
+        const map = new Map<string, ThinkingEn2En | ThinkingSituation | ThinkingFrame>();
+        for (const item of existing) map.set(item.id, item);
+        for (const item of items) map.set(item.id, item);
+        return {
+          ...prev,
+          thinkingAiItems: {
+            ...prev.thinkingAiItems,
+            [mode]: [...map.values()].slice(-60),
+          },
+        };
+      });
+    },
+    [updateState]
   );
 
   const removeCustomCard = useCallback(
@@ -525,14 +749,20 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         practiceMode,
         practiceFormat,
         activeSession,
+        syncStatus,
         updateState,
         replaceState,
         buildSession,
         newWorkout,
         answerCard,
+        rateFlashCard,
         saveWord,
         addCustomCard,
+        updateCustomCard,
+        importCustomCards,
         removeCustomCard,
+        setWordTags,
+        saveThinkingAiItems,
         resetWordErrors,
         awardThinkingXp,
         aiCount,

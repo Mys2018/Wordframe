@@ -8,7 +8,7 @@ Wordframe построен как модульная микросервисна�
 
 ```mermaid
 flowchart TB
-    Browser["Browser (SPA)"] -->|"HTTP :8080 / HTTPS :443"| Caddy["Caddy (prod only, :80/:443)"]
+    Browser["Browser (SPA)"] -->|"HTTP :8080 / HTTPS :2222"| Caddy["Caddy (prod only, :80/:2222)"]
     Caddy -->|"HTTP :80"| Frontend["frontend (nginx:1.27 + React 19 SPA)"]
     Browser -->|"local HTTP :8080"| Frontend
 
@@ -31,7 +31,8 @@ flowchart TB
 
 1. **`frontend` (`nginx:1.27-alpine`, порт `80`, наружу `${WORDFRAME_PORT:-8080}`)**
    - Отдаёт собранный Vite/React SPA-бандл (`try_files $uri $uri/ /index.html`).
-   - Проксирует `/api/` и `/healthz` в `http://api-gateway:4000` с таймаутом `150s` для ИИ-запросов, передавая `X-Wordframe-IP $remote_addr`, `Cookie`, `Set-Cookie`, `Sec-Fetch-Site`, `Content-Type`.
+   - Лимит тела запроса `client_max_body_size 3m`.
+   - Проксирует `/api/` и `/healthz` в `http://api-gateway:4000` с таймаутом `150s` для ИИ-запросов, выставляет `Cache-Control: no-store` на `/api/` и сохраняет исходные `X-Wordframe-IP` / `X-Forwarded-Proto` через директивы `map` (при их отсутствии подставляет `$remote_addr` и `$scheme`), передавая `Cookie`, `Set-Cookie`, `Sec-Fetch-Site`, `Content-Type`.
 
 2. **`api-gateway` (Node.js 24 + Express, порт `4000`)**
    - Единая точка входа для всех API-запросов и агрегированного `GET /healthz`.
@@ -48,8 +49,10 @@ flowchart TB
    - Принимает жалобы на карточки (`POST /api/card-report`) и сохраняет их в таблицу `card_reports` PostgreSQL.
 
 5. **`ai-service` (Node.js 24 + Express, порт `4003`)**
-   - Оркестрирует генерацию карточек (`context`, `examples`, `gap`, `deck`, `gap-batch`) и задания Thinking Studio (`/api/thinking/evaluate`, `/api/thinking/generate`).
+   - Оркестрирует генерацию карточек (`context`, `examples`, `gap`, `deck`, `gap-batch`, `custom-card`) и задания Thinking Studio (`/api/thinking/evaluate`, `/api/thinking/generate`).
    - Поддерживает PlusVibe и пользовательские OpenAI/Anthropic-совместимые эндпоинты.
+   - Для моделей семейства `deepseek-v4.1-flash*` передаёт `reasoning_effort: "none"` и повышенный лимит `max_tokens`.
+   - Извлекает JSON из ответа модели с fallback: при наличии markdown-блока `` ```json ... ``` `` или окружающего текста вырезает JSON-объект от первой `{` до последней `}`.
 
 ---
 

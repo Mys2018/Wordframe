@@ -6,12 +6,16 @@ import type { AccountUser, AppState } from '@/shared/types';
 interface AuthContextValue {
   user: AccountUser | null;
   remoteProgress: AppState | null;
+  remoteProgressVersion: number;
   loading: boolean;
   error: string | null;
   requiresAuth: boolean;
   login: (name: string, password: string) => Promise<void>;
   register: (name: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  logoutAll: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -20,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { config, loading: contentLoading } = useContent();
   const [user, setUser] = useState<AccountUser | null>(null);
   const [remoteProgress, setRemoteProgress] = useState<AppState | null>(null);
+  const [remoteProgressVersion, setRemoteProgressVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           setUser(res.user);
           setRemoteProgress(res.progress);
+          setRemoteProgressVersion(typeof res.progressVersion === 'number' ? res.progressVersion : 0);
           setLoading(false);
         })
         .catch(() => {
@@ -70,16 +76,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await api.login(name, password);
     setUser(res.user);
     setRemoteProgress(res.progress);
+    setRemoteProgressVersion(typeof res.progressVersion === 'number' ? res.progressVersion : 0);
   }, []);
 
   const register = useCallback(async (name: string, password: string) => {
     const res = await api.register(name, password);
     setUser(res.user);
     setRemoteProgress(res.progress);
+    setRemoteProgressVersion(typeof res.progressVersion === 'number' ? res.progressVersion : 0);
   }, []);
 
   const logout = useCallback(async () => {
     await api.logout();
+    window.location.reload();
+  }, []);
+
+  const logoutAll = useCallback(async () => {
+    await api.logoutAll();
+    window.location.reload();
+  }, []);
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    await api.changePassword(currentPassword, newPassword);
+  }, []);
+
+  const deleteAccount = useCallback(async (password: string) => {
+    await api.deleteAccount(password);
     window.location.reload();
   }, []);
 
@@ -90,12 +112,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         remoteProgress,
+        remoteProgressVersion,
         loading,
         error,
         requiresAuth,
         login,
         register,
         logout,
+        logoutAll,
+        changePassword,
+        deleteAccount,
       }}
     >
       {children}

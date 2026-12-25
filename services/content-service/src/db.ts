@@ -20,7 +20,10 @@ export async function ensureSchema(pool: QueryablePool): Promise<void> {
       answer TEXT NOT NULL,
       translation TEXT NOT NULL,
       comment TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'open',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE card_reports ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'open';
+    CREATE INDEX IF NOT EXISTS card_reports_status_idx ON card_reports (status, created_at DESC);
   `);
 }

@@ -7,6 +7,12 @@ const port = Number(process.env.PORT || 4003);
 const accounts = process.env.WORDFRAME_ACCOUNTS === '1';
 const localSettings = !accounts && process.env.WORDFRAME_LOCAL_SETTINGS === '1';
 const internalToken = process.env.INTERNAL_SERVICE_TOKEN || '';
+if (!internalToken) {
+  throw new Error('INTERNAL_SERVICE_TOKEN is required.');
+}
+if (process.env.NODE_ENV === 'production' && internalToken === 'dev-internal-token') {
+  throw new Error('INTERNAL_SERVICE_TOKEN must not use the dev default in production.');
+}
 const contentServiceUrl = process.env.CONTENT_SERVICE_URL || 'http://localhost:4002';
 const authServiceUrl = process.env.AUTH_SERVICE_URL || 'http://localhost:4001';
 const model = process.env.PLUSVIBE_MODEL || DEFAULT_MODEL;

@@ -33,7 +33,30 @@ const common = {
   another: 'ещё один', one: 'один', two: 'два', three: 'три', ten: 'десять', twelve: 'двенадцать',
   several: 'несколько', all: 'все', only: 'только', less: 'меньше', more: 'больше', very: 'очень', too: 'слишком',
   still: 'всё ещё', rather: 'скорее', case: 'случай', away: 'вдали', gets: 'становится', half: 'половина',
-  put: 'положи', below: 'ниже / под', checked: 'проверил', take: 'брать', prices: 'цены', use: 'использовать', get: 'получить'
+  put: 'положи', below: 'ниже / под', checked: 'проверил', take: 'брать', prices: 'цены', use: 'использовать', get: 'получить',
+  "don't": 'не', "doesn't": 'не', "didn't": 'не', "won't": 'не будет', "can't": 'не может',
+  "isn't": 'не является', "aren't": 'не являются', "wasn't": 'не был', "weren't": 'не были',
+  "haven't": 'не', "hasn't": 'не', "wouldn't": 'не стал бы', "shouldn't": 'не стоит', "couldn't": 'не мог',
+  "it's": 'это', "that's": 'это', "there's": 'есть', "we're": 'мы', "they're": 'они', "you're": 'ты', "i'm": 'я',
+  "he's": 'он', "she's": 'она', been: 'был', being: 'будучи', did: 'делал', done: 'сделано',
+  going: 'собирающийся', goes: 'идёт', went: 'пошёл', come: 'приходить', came: 'пришёл',
+  make: 'делать', made: 'сделал', say: 'сказать', said: 'сказал', says: 'говорит',
+  tell: 'рассказать', told: 'сказал', think: 'думать', thought: 'думал', know: 'знать', knew: 'знал',
+  see: 'видеть', saw: 'видел', want: 'хотеть', wanted: 'хотел', needed: 'нуждался',
+  like: 'любить', liked: 'нравился', work: 'работать', worked: 'работал',
+  time: 'время', people: 'люди', way: 'способ', day: 'день', year: 'год', years: 'лет',
+  new: 'новый', good: 'хороший', first: 'первый', last: 'последний', long: 'длинный', great: 'отличный',
+  big: 'большой', small: 'маленький', old: 'старый', right: 'правый / верный', left: 'левый / оставил',
+  high: 'высокий', low: 'низкий', next: 'следующий', early: 'рано', late: 'поздно',
+  just: 'просто', also: 'также', then: 'затем', now: 'сейчас', out: 'наружу', up: 'вверх',
+  down: 'вниз', off: 'выкл / с', back: 'назад', again: 'снова', always: 'всегда', never: 'никогда',
+  often: 'часто', sometimes: 'иногда', usually: 'обычно', already: 'уже', yet: 'пока ещё', soon: 'скоро',
+  where: 'где', which: 'который', whose: 'чей', whom: 'кого', however: 'однако', although: 'хотя',
+  though: 'хотя', since: 'с тех пор как', unless: 'если не', whether: 'ли', either: 'либо', neither: 'ни',
+  most: 'большинство', few: 'мало', little: 'мало / маленький', other: 'другой', both: 'оба', such: 'такой',
+  own: 'собственный', same: 'тот же', sure: 'уверен', best: 'лучший', better: 'лучше', worse: 'хуже',
+  many: 'много', keep: 'держи', help: 'помоги', got: 'стал / получил', felt: 'чувствовали',
+  honest: 'честно говоря', let: 'давай', toward: 'в сторону'
 };
 
 function stableRank(value) {
@@ -81,7 +104,10 @@ const additions = [];
 const additionGlosses = {};
 
 for (const level of ['A1', 'A2', 'B1', 'B2', 'C1']) {
-  const lines = fs.readFileSync(path.join(vocabDir, `vocabulary-${level.toLowerCase()}.txt`), 'utf8').trim().split(/\r?\n/);
+  const lines = fs.readFileSync(path.join(vocabDir, `vocabulary-${level.toLowerCase()}.txt`), 'utf8')
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line && !line.startsWith('#'));
   for (const line of lines) {
     const [partCode, annotated, translation] = line.split('|');
     const part = expandedParts[partCode];
@@ -230,9 +256,17 @@ for (const card of phrasalCards) {
 }
 
 const ids = new Set();
+const levelWords = new Set();
 for (const card of allCards) {
   if (ids.has(card.id)) throw new Error('Duplicate card: ' + card.id);
   ids.add(card.id);
+  if (card.collection !== gameCollection) {
+    const key = `${card.level}|${card.word.toLowerCase()}`;
+    if (levelWords.has(key)) {
+      console.warn(`Warning: duplicate headword in ${card.level}: "${card.word}" (${card.id})`);
+    }
+    levelWords.add(key);
+  }
 }
 
 const nextGlosses = { ...baseGlosses, ...additionGlosses };

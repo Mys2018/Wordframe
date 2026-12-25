@@ -1,6 +1,6 @@
 export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 export type ThinkingLevelFilter = 'all-levels' | 'A2' | 'B1' | 'B2' | 'C1';
-export type PracticeMode = 'en-ru' | 'ru-en' | 'gap' | 'flash' | 'listen';
+export type PracticeMode = 'en-ru' | 'ru-en' | 'gap' | 'flash' | 'listen' | 'speak';
 export type TranslationDirection = 'en-ru' | 'ru-en';
 export type AnswerFormat = 'choice' | 'typed';
 export type SentenceStyle = 'standard' | 'complex';
@@ -42,6 +42,7 @@ export interface WordCard {
   contexts?: WordContext[];
   glosses?: string[];
   legacyPhrasal?: boolean;
+  tags?: string[];
 }
 
 export interface GrammarExercise {
@@ -136,6 +137,8 @@ export interface WordRecord {
   ok: number;
   reviewStage?: number;
   reviewDue?: number;
+  ease?: number;
+  interval?: number;
 }
 
 export interface Assessment {
@@ -158,6 +161,8 @@ export interface SessionState {
   draft?: string;
   direction?: TranslationDirection;
   format?: AnswerFormat;
+  isMix?: boolean;
+  itemModes?: Record<string, PracticeMode>;
 }
 
 export interface ThinkingSessionState {
@@ -203,8 +208,10 @@ export interface AppState {
   dailyGoal: number;
   speechRate: number;
   speechAccent: SpeechAccent;
+  autoSpeak: boolean;
   customAliases: Record<string, string[]>;
   customCards: WordCard[];
+  wordTags: Record<string, string[]>;
   xp: number;
   combo: number;
   bestCombo: number;
@@ -214,6 +221,7 @@ export interface AppState {
   thinkingMode: ThinkingMode;
   thinkingLevel: ThinkingLevelFilter;
   thinkingEnFormat: AnswerFormat;
+  thinkingAiItems: Record<ThinkingMode, (ThinkingEn2En | ThinkingSituation | ThinkingFrame)[]>;
 }
 
 export interface AppConfig {

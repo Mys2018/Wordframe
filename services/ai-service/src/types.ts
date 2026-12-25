@@ -82,6 +82,7 @@ export interface AuthClient {
   ): Promise<void>;
   getQuota(userId: number | string): Promise<QuotaResult>;
   consumeQuota(userId: number | string, amount: number): Promise<QuotaResult>;
+  refundQuota?(userId: number | string, amount: number): Promise<QuotaResult>;
 }
 
 export interface UpstreamResponse {

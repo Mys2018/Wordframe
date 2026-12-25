@@ -1,0 +1,1 @@
+export { SpeakingCard } from './SpeakingCard';

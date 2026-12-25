@@ -95,4 +95,20 @@ export class HttpAuthClient implements AuthClient {
     }
     return (await res.json()) as QuotaResult;
   }
+
+  async refundQuota(userId: number | string, amount: number): Promise<QuotaResult> {
+    const res = await this.fetchFn(`${this.baseUrl}/internal/users/${encodeURIComponent(String(userId))}/quota/refund`, {
+      method: 'POST',
+      headers: {
+        'x-internal-token': this.internalToken,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({ amount }),
+      signal: AbortSignal.timeout(5_000)
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to refund quota: HTTP ${res.status}`);
+    }
+    return (await res.json()) as QuotaResult;
+  }
 }

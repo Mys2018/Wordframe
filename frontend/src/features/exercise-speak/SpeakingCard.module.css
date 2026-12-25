@@ -1,0 +1,71 @@
+.speakPrompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.speakControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.speakBtn {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.speakActive {
+  border-color: var(--bad-border);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.speakTranscript {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 15px;
+  line-height: 1.5;
+  width: 100%;
+  text-align: left;
+}
+
+.speakUnsupported {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.speakDiff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.diffMiss {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  text-decoration: none;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.diffExtra {
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+  text-decoration: line-through;
+  padding: 1px 5px;
+  border-radius: 5px;
+}

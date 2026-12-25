@@ -8,15 +8,26 @@ Wordframe использует **PostgreSQL 17** (`postgres:17-alpine`). Иде�
 
 | Таблица | Назначение |
 | --- | --- |
-| `users` | Учётные записи: `id` (SERIAL PK), `name` (UNIQUE), `salt`, `hash`, `progress` (`JSONB`), `created_at`, `updated_at` |
+| `users` | Учётные записи: `id` (SERIAL PK), `name` (UNIQUE), `salt`, `hash`, `progress` (`JSONB`), `progress_version` (`INTEGER DEFAULT 0`), `created_at`, `updated_at` |
 | `sessions` | Активные сессии: `token` (PK, SHA-256 хэш cookie), `user_id` (FK → `users.id ON DELETE CASCADE`), `expires` (`BIGINT`) |
 | `ai_quota` | Окно квоты (500 карточек / 5 часов): `user_id` (PK/FK), `started` (`BIGINT`), `used` (`INTEGER`) |
 | `ai_credentials` | Персональные ИИ-ключи: `user_id` (PK/FK), `source` (`'shared'` / `'personal'`), `iv`, `tag`, `ciphertext` |
 | `ai_preferences` | Выбранная модель пользователя: `user_id` (PK/FK), `model` |
-| `card_reports` | Анонимные жалобы на карточки: `id` (SERIAL PK), `kind`, `reason`, `sentence`, `answer`, `translation`, `comment`, `created_at` |
+| `card_reports` | Анонимные жалобы на карточки: `id` (SERIAL PK), `kind`, `reason`, `sentence`, `answer`, `translation`, `comment`, `status` (`'open' \| 'resolved' \| 'dismissed'`), `created_at` |
 
 ### Индексы
 - `sessions_expires_idx` на `sessions (expires)` — ускоряет очистку и выборку активных сессий.
+- `card_reports_status_idx` на `card_reports (status, created_at DESC)` — ускоряет модерацию жалоб.
+
+---
+
+### Содержимое `users.progress` (`JSONB`)
+
+Объект прогресса пользователя (нормализуется на клиенте в `entities/user/index.ts`, лимит загрузки `POST /api/account/progress` — 2 MB) включает:
+- **Обучение и SRS:** `records` (статистика, `reviewStage`, `reviewDue`, `ease`, `interval` для адаптивного SM-2), `days` (счётчики ответов по датам для тепловой карты и серий), `sessions`, `review`, `dailyReview` (включая `isMix`/`itemModes`), `thinkingDone`, `thinkingAiItems`.
+- **Словарь и пользовательский контент:** `saved` (избранные ID), `wordTags` (теги/коллекции), `customAliases` (пользовательские варианты перевода), `customCards` (до 300 собственных карточек), `aiCards`, `aiDeckIds`, `aiGapHistory`.
+- **Геймификация:** `xp`, `combo`, `bestCombo`, `dailyGoal` (10 / 20 / 30 / 50), `dailyMeta` (`date`, `correct`, `maxCombo`, `thinking`, `goalBonusClaimed`), `unlockedAchievements`.
+- **Настройки интерфейса и озвучки:** `level`, `part`, `mode`, `direction`, `answerFormat`, `gapTopic`, `gapCount`, `infinite`, `includeCasualties`, `sentenceStyle`, `aiTheme`, `thinkingMode`, `thinkingLevel`, `thinkingEnFormat`, `speechAccent` (`en-US` / `en-GB`), `speechRate` (`0.68` / `0.9` / `1.1`).
 
 ---
 

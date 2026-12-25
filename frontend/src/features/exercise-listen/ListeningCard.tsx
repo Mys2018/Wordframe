@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
 import { cardReportData, currentContext } from '@/entities/word';
@@ -76,6 +76,12 @@ export function ListeningCard({
   const entered = session.responses?.[card.id];
   const reportPayload = config.cardReport ? cardReportData(session, card, false) : null;
   const sentenceGlosses = context.glosses ?? glosses[card.sentence];
+
+  useEffect(() => {
+    if (!state.autoSpeak || answered) return;
+    speakText(context.sentence, state.speechRate, undefined, state.speechAccent);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card.id, state.autoSpeak]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();

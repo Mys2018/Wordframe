@@ -1,0 +1,84 @@
+.panel {
+  margin-top: 16px;
+  padding: 20px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.heading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.heading p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+  max-width: 440px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--input-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.divider {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.dangerZone {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bad-border);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+  display: grid;
+  gap: 10px;
+}
+
+.dangerZone h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.dangerZone p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.dangerBtn {
+  border-color: var(--bad-border);
+  color: var(--bad-ink);
+}

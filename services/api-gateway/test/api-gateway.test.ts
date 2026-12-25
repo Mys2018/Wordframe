@@ -173,15 +173,30 @@ test('Basic Auth enforces credentials, rate-limits after 10 failures, and exempt
 
   for (let i = 0; i < 10; i++) {
     const bad = await fetch(`${gw.base}/api/config`, {
-      headers: { Authorization: 'Basic d29yZGZyYW1lOndyb25n' }
+      headers: {
+        Authorization: 'Basic d29yZGZyYW1lOndyb25n',
+        'X-Wordframe-IP': '198.51.100.1'
+      }
     });
     assert.equal(bad.status, 401);
   }
 
   const locked = await fetch(`${gw.base}/api/config`, {
-    headers: { Authorization: validAuth }
+    headers: {
+      Authorization: validAuth,
+      'X-Wordframe-IP': '198.51.100.1'
+    }
   });
   assert.equal(locked.status, 429);
+
+  // Different forwarded IP behind reverse proxy is NOT locked out
+  const otherIp = await fetch(`${gw.base}/api/config`, {
+    headers: {
+      Authorization: validAuth,
+      'X-Wordframe-IP': '198.51.100.2'
+    }
+  });
+  assert.equal(otherIp.status, 200);
 });
 
 test('gateway proxies account, content, AI routes and enforces /api/card-report auth & privacy gate', async t => {

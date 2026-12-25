@@ -38,8 +38,18 @@ jobs:
         working-directory: ${{ matrix.pkg }}
         run: npm test
 
+  fsd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check FSD layer boundaries
+        run: node scripts/check-fsd.mjs
+
   deploy:
-    needs: test
+    needs: [test, fsd]
     runs-on: ubuntu-latest
     steps:
       - name: Configure SSH
@@ -62,6 +72,10 @@ jobs:
           set -euo pipefail
           cd /opt/wordframe
           test -f .env.prod
+          echo "--- Disk before deploy ---"
+          df -h /
+          # Reclaim build cache before peak disk spike during build on 10GB VPS
+          docker builder prune -af || true
           git fetch origin main
           git reset --hard origin/main
           docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml up -d --build --remove-orphans
@@ -73,6 +87,11 @@ jobs:
           done
           docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml exec -T frontend wget -qO- http://127.0.0.1:80/healthz | grep -q '"ok":true'
           docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml ps
-          docker image prune -f
-          docker builder prune -f --keep-storage=500MB
+          docker image prune -af || true
+          docker builder prune -af || true
+          if [ -d /opt/wordframe/backups ]; then
+            ls -1t /opt/wordframe/backups/*.dump 2>/dev/null | tail -n +8 | xargs -r rm -f || true
+          fi
+          echo "--- Disk after deploy ---"
+          df -h /
           EOF

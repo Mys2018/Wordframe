@@ -163,3 +163,25 @@ dt|We still have [plenty of=предостаточно] fresh=свежей water
 dt|Only [a few=несколько] seats=мест remained=осталось near the stage=сцены.|Возле сцены осталось лишь несколько мест.
 dt|Add=добавь [a little=немного] warm=тёплого milk=молока to the sauce=соусу.|Добавь немного тёплого молока в соус.
 dt|That project=проект required=потребовал [a lot of=множество] patient=терпеливых edits=правок.|Тот проект потребовал множества терпеливых правок.
+
+# Curated B1 expansion (+20 everyday & work words)
+n|I booked=забронировал a dentist=стоматологу [appointment=приём] for Tuesday=вторник morning=утром.|Я записался на приём к стоматологу на утро вторника.
+n|She has a strong=сильный [background=опыт] in visual=визуальном design=дизайне.|У неё сильный опыт в визуальном дизайне.
+n|My [colleague=коллега] offered=предложил to review=проверить the slides=слайды today=сегодня.|Мой коллега предложил проверить слайды сегодня.
+n|The manager=менеджер answered=ответил every polite=вежливую [complaint=жалобу] quickly=быстро.|Менеджер быстро ответил на каждую вежливую жалобу.
+n|Travel=командировочные [expense=расходы] are covered=покрываются by the company=компанией.|Расходы на поездки покрываются компанией.
+n|Please send=отправь the updated=обновлённый [invoice=счёт] before Friday=пятницы.|Пожалуйста, отправь обновлённый счёт до пятницы.
+n|The office=офисная [network=сеть] slowed=замедлилась down after lunch=обеда.|Офисная сеть замедлилась после обеда.
+n|Never share=делись your account=аккаунта [password=пароль] with anyone=кем-либо.|Никогда ни с кем не делись паролем от аккаунта.
+n|He received=получил a higher=более высокую [salary=зарплату] after the review=оценки.|После оценки работы он получил повышение зарплаты.
+v|You can [adjust=настроить] the screen=экрана brightness=яркость in settings=настройках.|Ты можешь настроить яркость экрана в настройках.
+v|I like to [browse=просматривать] small=небольшие bookstores=книжные магазины on weekends=выходных.|Мне нравится просматривать книги в небольших магазинах по выходным.
+v|Do not [commit=давай обещание] to extra=дополнительные tasks=задачи without checking=проверки time=времени.|Не бери на себя дополнительные задачи, не проверив время.
+v|We had to [postpone=отложить] the workshop=семинар until next week=недели.|Нам пришлось отложить семинар до следующей недели.
+v|Could we [reschedule=перенести] our Friday=пятничный call=звонок to Monday=понедельник?|Можем ли мы перенести наш пятничный звонок на понедельник?
+v|You can [subscribe=подписаться] to the weekly=еженедельную newsletter=рассылку online=онлайн.|Ты можешь подписаться на еженедельную рассылку онлайн.
+a|An [awkward=неловкая] silence=тишина filled=заполнила the small=маленькую room=комнату.|Неловкая тишина заполнила маленькую комнату.
+a|I felt [exhausted=измотанным] after moving=переезда boxes=коробок all day=день.|Я чувствовал себя измотанным после перетаскивания коробок весь день.
+d|To be honest, I [honestly=честно] forgot=забыл about that email=письме.|Честно говоря, я правда забыл о том письме.
+p|Always [back up=сделай резервную копию] your project=проекта files=файлов every Friday=пятницу.|Всегда делай резервную копию файлов проекта каждую пятницу.
+p|Let us meet=встретимся soon and [catch up=обменяемся новостями] over coffee=кофе.|Давай скоро встретимся и поболтаем за чашкой кофе.

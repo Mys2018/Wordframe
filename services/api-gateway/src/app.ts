@@ -1,5 +1,5 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 
 export interface GatewayAppOptions {
   authServiceUrl: string;
@@ -32,8 +32,20 @@ function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-function sha256(value: string): string {
-  return createHash('sha256').update(value).digest('hex');
+function resolveClientIp(req: Request): string {
+  const proxyIp = req.headers['x-wordframe-ip'];
+  if (typeof proxyIp === 'string' && /^[a-f0-9:.]{3,45}$/i.test(proxyIp.trim())) {
+    return proxyIp.trim();
+  }
+  return req.socket.remoteAddress ?? '';
+}
+
+function resolveRequestId(req: Request): string {
+  const incoming = req.headers['x-request-id'];
+  if (typeof incoming === 'string' && /^[a-z0-9._-]{8,64}$/i.test(incoming)) {
+    return incoming;
+  }
+  return randomUUID();
 }
 
 function stripTrailingSlash(url: string): string {
@@ -109,11 +121,15 @@ export function createGatewayApp(options: GatewayAppOptions) {
     res.status(ok ? 200 : 503).json({ ok, services: { auth, content, ai } });
   });
 
+function sha256(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
   // Optional Basic Auth middleware
   if (expectedAuthHeader) {
     app.use((req: Request, res: Response, next: NextFunction) => {
       const now = nowFn();
-      const address = req.socket.remoteAddress ?? '';
+      const address = resolveClientIp(req);
       const failure = failures.get(address);
       if (failure && failure.until > now) {
         res.setHeader('Cache-Control', 'no-store');
@@ -168,8 +184,12 @@ export function createGatewayApp(options: GatewayAppOptions) {
     targetBaseUrl: string,
     opts: { stripCookie?: boolean; extraHeaders?: Record<string, string> } = {}
   ): Promise<void> {
+    const requestId = resolveRequestId(req);
     const targetUrl = `${targetBaseUrl}${req.originalUrl}`;
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      'x-request-id': requestId
+    };
+    res.setHeader('x-request-id', requestId);
 
     const forwardHeaderNames = [
       'content-type',
@@ -223,9 +243,25 @@ export function createGatewayApp(options: GatewayAppOptions) {
       }
 
       const respBuf = Buffer.from(await upstream.arrayBuffer());
+      if (upstream.status >= 500) {
+        console.warn(JSON.stringify({
+          event: 'gateway_upstream_error',
+          requestId,
+          method: req.method,
+          path: req.originalUrl.split('?')[0],
+          status: upstream.status
+        }));
+      }
       res.status(upstream.status).send(respBuf);
     } catch (err) {
       const isTimeout = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+      console.error(JSON.stringify({
+        event: 'gateway_proxy_failure',
+        requestId,
+        method: req.method,
+        path: req.originalUrl.split('?')[0],
+        timeout: isTimeout
+      }));
       res.setHeader('Cache-Control', 'no-store');
       res.status(isTimeout ? 504 : 502).json({
         error: isTimeout ? 'Превышено время ожидания ответа сервиса.' : 'Сервис временно недоступен.'

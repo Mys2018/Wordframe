@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useAi, useAppState, useContent } from '@/entities/session';
 import { allLevels, allParts, gameCollection, partLabels, weakWordIds, wordStatus } from '@/entities/word';
 import { api } from '@/shared/api/client';
@@ -79,6 +79,31 @@ function buildFallbackOptions(
   return options;
 }
 
+function parseCsvTags(raw: string): string[] {
+  return [...new Set(raw.split(/[,#]+/).map((t) => t.trim().toLowerCase().slice(0, 24)).filter(Boolean))].slice(0, 5);
+}
+
+function parseImportRows(text: string): { word: string; right: string; sentence: string; translation: string; level: string; tags: string[] }[] {
+  const rows: { word: string; right: string; sentence: string; translation: string; level: string; tags: string[] }[] = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const sep = line.includes('\t') ? '\t' : ';';
+    const cols = line.split(sep).map((c) => c.trim());
+    if (cols.length < 2) continue;
+    const [word, right, sentence = '', translation = '', rawLevel = 'B1', rawTags = ''] = cols;
+    if (!word || !right || /[<>&]/.test(line)) continue;
+    const level = ['A1', 'A2', 'B1', 'B2', 'C1'].includes(rawLevel.toUpperCase()) ? rawLevel.toUpperCase() : 'B1';
+    rows.push({ word: word.slice(0, 70), right: right.slice(0, 110), sentence: sentence.slice(0, 280), translation: translation.slice(0, 360), level, tags: parseCsvTags(rawTags) });
+    if (rows.length >= 100) break;
+  }
+  return rows;
+}
+
+function escapeCsvCell(value: string): string {
+  return /[;\r\n"]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+}
+
 export function DictionaryList() {
   const { words, levels } = useContent();
   const { aiEnabled, customAi, refreshQuota } = useAi();
@@ -92,7 +117,10 @@ export function DictionaryList() {
     navigate,
     saveWord,
     addCustomCard,
+    updateCustomCard,
+    importCustomCards,
     removeCustomCard,
+    setWordTags,
     resetWordErrors,
   } = useAppState();
 
@@ -103,19 +131,35 @@ export function DictionaryList() {
   const [statusFilter, setStatusFilter] = useState<DictFilter>('all');
   const [levelFilter, setLevelFilter] = useState<string>(allLevels);
   const [partFilter, setPartFilter] = useState<string>(allParts);
+  const [tagFilter, setTagFilter] = useState<string>('all');
   const [showCasualties, setShowCasualties] = useState<boolean>(state.includeCasualties);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
 
-  // Custom word creation form state
+  // Custom word creation / edit form state
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [newWord, setNewWord] = useState('');
   const [newRight, setNewRight] = useState('');
   const [newLevel, setNewLevel] = useState('B1');
   const [newPart, setNewPart] = useState('noun');
   const [newSentence, setNewSentence] = useState('');
   const [newTranslation, setNewTranslation] = useState('');
+  const [newTags, setNewTags] = useState('');
   const [aiDraft, setAiDraft] = useState<Partial<WordCard> | null>(null);
   const [aiFilling, setAiFilling] = useState(false);
+
+  // CSV / Anki import state
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const importPreview = useMemo(() => parseImportRows(importText), [importText]);
+
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    for (const tags of Object.values(state.wordTags || {})) {
+      for (const t of tags) set.add(t);
+    }
+    return [...set].sort();
+  }, [state.wordTags]);
 
   useEffect(() => {
     if (route[1] === 'weak') setTab('weak');
@@ -125,7 +169,7 @@ export function DictionaryList() {
 
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
-  }, [tab, query, statusFilter, levelFilter, partFilter, showCasualties]);
+  }, [tab, query, statusFilter, levelFilter, partFilter, tagFilter, showCasualties]);
 
   const today = calendarDay();
   const weakIds = useMemo(() => weakWordIds(state.records, bank), [bank, state.records]);
@@ -181,21 +225,106 @@ export function DictionaryList() {
         if (statusFilter === 'due') return reviewDue(r) <= today;
         if (statusFilter === 'weak') return Boolean(r && r.n > r.ok);
       }
+      if (tagFilter !== 'all') {
+        const tags = state.wordTags?.[w.id] ?? [];
+        if (!tags.includes(tagFilter)) return false;
+      }
       return true;
     });
-  }, [activeSource, levelFilter, partFilter, query, showCasualties, state.records, statusFilter, tab, today]);
+  }, [activeSource, levelFilter, partFilter, query, showCasualties, state.records, state.wordTags, statusFilter, tab, tagFilter, today]);
 
   const visibleItems = tab === 'catalog' ? filtered.slice(0, visibleLimit) : filtered;
   const remainingCount = filtered.length - visibleItems.length;
 
-  const startReview = (kind: 'saved' | 'weak') => {
-    const list = kind === 'weak' ? weakIds.slice(0, 10) : shuffle(state.saved).slice(0, 10);
+  const startReview = (kind: 'saved' | 'weak' | 'tag') => {
+    const list =
+      kind === 'weak'
+        ? weakIds.slice(0, 10)
+        : kind === 'tag'
+          ? shuffle(filtered.map((w) => w.id)).slice(0, 10)
+          : shuffle(state.saved).slice(0, 10);
     if (!list.length) return;
     updateState((prev) => ({
       ...prev,
       review: buildSession(list, prev.direction, prev),
     }));
     navigate('practice');
+  };
+
+  const resetCreateForm = () => {
+    setEditingId(null);
+    setNewWord('');
+    setNewRight('');
+    setNewSentence('');
+    setNewTranslation('');
+    setNewTags('');
+    setAiDraft(null);
+  };
+
+  const handleEditCustom = (card: WordCard) => {
+    setEditingId(card.id);
+    setNewWord(card.word);
+    setNewRight(card.right);
+    setNewLevel(card.level);
+    setNewPart(card.phrasal ? 'phrasal' : card.part);
+    setNewSentence(card.sentence);
+    setNewTranslation(card.translation);
+    setNewTags((state.wordTags?.[card.id] ?? []).join(', '));
+    setAiDraft(null);
+    setCreateOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExportCsv = () => {
+    const header = 'word;translation;sentence;sentence_translation;level;tags';
+    const lines = savedCards.map((w) =>
+      [
+        escapeCsvCell(w.word),
+        escapeCsvCell(w.right),
+        escapeCsvCell(cleared(w.sentence)),
+        escapeCsvCell(w.translation),
+        escapeCsvCell(w.level),
+        escapeCsvCell((state.wordTags?.[w.id] ?? []).join(',')),
+      ].join(';')
+    );
+    const blob = new Blob(['\uFEFF' + [header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `wordframe-dictionary.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    note('Словарь экспортирован в CSV.');
+  };
+
+  const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    void file.text().then((txt) => setImportText(txt)).finally(() => {
+      e.target.value = '';
+    });
+  };
+
+  const handleCommitImport = () => {
+    if (!importPreview.length) return;
+    const cards: WordCard[] = importPreview.map((row) => ({
+      id: `custom-word-${crypto.randomUUID()}`,
+      level: row.level,
+      part: 'noun',
+      word: row.word,
+      right: row.right,
+      sentence: ensureBracketedSentence(row.word, row.sentence),
+      translation: row.translation || row.right,
+      options: buildFallbackOptions(row.right, 'noun', row.level, words),
+      tags: row.tags,
+    }));
+    const count = importCustomCards(cards);
+    if (count === 0) note('Все слова из списка уже есть в твоих карточках.');
+    setImportText('');
+    setImportOpen(false);
+    setTab('saved');
   };
 
   const handleAiFill = async () => {
@@ -259,8 +388,9 @@ export function DictionaryList() {
       Array.isArray(aiDraft.options) &&
       aiDraft.options.length === 4;
 
+    const cardId = editingId ?? `custom-word-${crypto.randomUUID()}`;
     const card: WordCard = {
-      id: `custom-word-${crypto.randomUUID()}`,
+      id: cardId,
       level: newLevel,
       part: partValue,
       ...(isPhrasal ? { phrasal: true } : {}),
@@ -277,12 +407,16 @@ export function DictionaryList() {
       ...(useAiExtras && aiDraft.glosses && aiDraft.sentence === sentence ? { glosses: aiDraft.glosses } : {}),
     };
 
-    addCustomCard(card);
-    setNewWord('');
-    setNewRight('');
-    setNewSentence('');
-    setNewTranslation('');
-    setAiDraft(null);
+    if (editingId) {
+      updateCustomCard(card);
+    } else {
+      addCustomCard(card);
+    }
+    const parsedTags = parseCsvTags(newTags);
+    if (parsedTags.length || editingId) {
+      setWordTags(cardId, parsedTags);
+    }
+    resetCreateForm();
     setCreateOpen(false);
     setTab('saved');
     setLevelFilter(allLevels);
@@ -311,10 +445,34 @@ export function DictionaryList() {
             type="button"
             className={buttonStyles.quietbtn}
             aria-expanded={createOpen}
-            onClick={() => setCreateOpen((o) => !o)}
+            onClick={() => {
+              if (createOpen) {
+                resetCreateForm();
+                setCreateOpen(false);
+              } else {
+                setCreateOpen(true);
+                setImportOpen(false);
+              }
+            }}
           >
             <Icon name="plus" /> Добавить слово
           </button>
+          <button
+            type="button"
+            className={buttonStyles.quietbtn}
+            aria-expanded={importOpen}
+            onClick={() => {
+              setImportOpen((o) => !o);
+              setCreateOpen(false);
+            }}
+          >
+            Импорт CSV
+          </button>
+          {savedCards.length > 0 && (
+            <button type="button" className={buttonStyles.quietbtn} onClick={handleExportCsv}>
+              Экспорт CSV
+            </button>
+          )}
           {tab === 'weak' && weakIds.length > 0 && (
             <button
               type="button"
@@ -324,7 +482,16 @@ export function DictionaryList() {
               Тренировать сложные ({weakIds.length})
             </button>
           )}
-          {tab !== 'weak' && state.saved.length > 0 && (
+          {tab !== 'weak' && tagFilter !== 'all' && filtered.length > 0 && (
+            <button
+              type="button"
+              className={buttonStyles.primary}
+              onClick={() => startReview('tag')}
+            >
+              Тренировать #{tagFilter} ({filtered.length})
+            </button>
+          )}
+          {tab !== 'weak' && tagFilter === 'all' && state.saved.length > 0 && (
             <button
               type="button"
               className={buttonStyles.primary}
@@ -336,11 +503,55 @@ export function DictionaryList() {
         </div>
       </div>
 
-      {createOpen && (
-        <section className={`${panelStyles.panel} ${styles.createPanel}`} aria-label="Добавить свою карточку">
+      {importOpen && (
+        <section className={`${panelStyles.panel} ${styles.createPanel}`} aria-label="Импорт слов из CSV или TSV">
           <div className={styles.createHead}>
             <div>
-              <h3>Своя карточка</h3>
+              <h3>Импорт CSV / TSV (Anki, Quizlet)</h3>
+              <p className={panelStyles.desc}>
+                Формат строки: слово;перевод;пример;перевод_примера;уровень;теги (или через Tab). До 100 слов за раз.
+              </p>
+            </div>
+            <button
+              type="button"
+              className={buttonStyles.iconbtn}
+              aria-label="Закрыть импорт"
+              onClick={() => setImportOpen(false)}
+            >
+              <Icon name="cross" />
+            </button>
+          </div>
+          <div className={styles.createForm}>
+            <textarea
+              className={styles.importTextarea}
+              rows={4}
+              placeholder={'resilient;стойкий;The team stayed [resilient].;Команда осталась стойкой.;B2;работа,характер'}
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+            />
+            <div className={styles.createActions}>
+              <label className={buttonStyles.quietbtn}>
+                Выбрать файл .csv / .tsv
+                <input type="file" accept=".csv,.tsv,.txt" hidden onChange={handleImportFile} />
+              </label>
+              <button
+                type="button"
+                className={buttonStyles.primary}
+                disabled={!importPreview.length}
+                onClick={handleCommitImport}
+              >
+                Импортировать ({importPreview.length})
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {createOpen && (
+        <section className={`${panelStyles.panel} ${styles.createPanel}`} aria-label={editingId ? 'Редактировать карточку' : 'Добавить свою карточку'}>
+          <div className={styles.createHead}>
+            <div>
+              <h3>{editingId ? 'Редактировать карточку' : 'Своя карточка'}</h3>
               <p className={panelStyles.desc}>
                 Слово сразу попадёт в «Мой словарь» и интервальное повторение.
               </p>
@@ -349,7 +560,10 @@ export function DictionaryList() {
               type="button"
               className={buttonStyles.iconbtn}
               aria-label="Закрыть форму"
-              onClick={() => setCreateOpen(false)}
+              onClick={() => {
+                resetCreateForm();
+                setCreateOpen(false);
+              }}
             >
               <Icon name="cross" />
             </button>
@@ -441,9 +655,20 @@ export function DictionaryList() {
               />
             </label>
 
+            <label className={styles.createField}>
+              Теги через запятую (необязательно)
+              <input
+                type="text"
+                maxLength={120}
+                placeholder="например: работа, ielts, сериал"
+                value={newTags}
+                onChange={(e) => setNewTags(e.target.value)}
+              />
+            </label>
+
             <div className={styles.createActions}>
               <button type="submit" className={buttonStyles.primary}>
-                Сохранить карточку
+                {editingId ? 'Сохранить изменения' : 'Сохранить карточку'}
               </button>
               {aiEnabled && (
                 <button
@@ -571,6 +796,21 @@ export function DictionaryList() {
                 </option>
               ))}
             </select>
+            {allTags.length > 0 && (
+              <select
+                aria-label="Фильтр по тегу"
+                className={`${styles.selectInput} ${styles.toolbarSelect}`}
+                value={tagFilter}
+                onChange={(e) => setTagFilter(e.target.value)}
+              >
+                <option value="all">Все теги</option>
+                {allTags.map((t) => (
+                  <option key={t} value={t}>
+                    #{t}
+                  </option>
+                ))}
+              </select>
+            )}
             {tab === 'saved' && (
               <div className={styles.dictFilters} role="group" aria-label="Фильтр по статусу">
                 {FILTER_LABELS.map(([val, label]) => (
@@ -620,6 +860,16 @@ export function DictionaryList() {
                         <small>{w.level}</small>
                         <span className={styles.partChip}>{partText}</span>
                         {isCustom && <span className={`${styles.wordBadge} ${styles.badgeCustom}`}>Своё</span>}
+                        {(state.wordTags?.[w.id] ?? []).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            className={styles.tagChip}
+                            onClick={() => setTagFilter(tagFilter === t ? 'all' : t)}
+                          >
+                            #{t}
+                          </button>
+                        ))}
                         {w.collection === gameCollection && (
                           <span className={styles.partChip}>Casualties</span>
                         )}
@@ -675,15 +925,26 @@ export function DictionaryList() {
                         <Icon name="save" />
                       </button>
                       {isCustom && (
-                        <button
-                          type="button"
-                          className={buttonStyles.iconbtn}
-                          aria-label="Удалить свою карточку"
-                          title="Удалить свою карточку"
-                          onClick={() => removeCustomCard(w.id)}
-                        >
-                          <Icon name="trash" />
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            className={buttonStyles.iconbtn}
+                            aria-label="Редактировать свою карточку"
+                            title="Редактировать свою карточку"
+                            onClick={() => handleEditCustom(w)}
+                          >
+                            <Icon name="pencil" />
+                          </button>
+                          <button
+                            type="button"
+                            className={buttonStyles.iconbtn}
+                            aria-label="Удалить свою карточку"
+                            title="Удалить свою карточку"
+                            onClick={() => removeCustomCard(w.id)}
+                          >
+                            <Icon name="trash" />
+                          </button>
+                        </>
                       )}
                     </div>
                   </article>

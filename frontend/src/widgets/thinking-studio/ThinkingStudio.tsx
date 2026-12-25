@@ -30,10 +30,13 @@ import styles from './ThinkingStudio.module.css';
 function ThinkingAiFeedback({
   ev,
   speechRate,
+  onSaveChunk,
 }: {
   ev: ThinkingEvalResult;
   speechRate: number;
+  onSaveChunk: (chunk: string) => void;
 }) {
+  const { note } = useNotice();
   const score = Math.max(1, Math.min(5, Number(ev.score) || 1));
   const toneClass = score >= 4 ? styles.scoreHigh : score === 3 ? styles.scoreMid : styles.scoreLow;
 
@@ -64,7 +67,7 @@ function ThinkingAiFeedback({
               className={buttonStyles.iconbtn}
               aria-label="Прослушать фразу"
               title="Прослушать фразу"
-              onClick={() => speakText(ev.corrected!, speechRate)}
+              onClick={() => speakText(ev.corrected!, speechRate, note)}
             >
               <Icon name="volume" />
             </button>
@@ -82,7 +85,7 @@ function ThinkingAiFeedback({
               className={buttonStyles.iconbtn}
               aria-label="Прослушать фразу"
               title="Прослушать фразу"
-              onClick={() => speakText(ev.native!, speechRate)}
+              onClick={() => speakText(ev.native!, speechRate, note)}
             >
               <Icon name="volume" />
             </button>
@@ -102,17 +105,27 @@ function ThinkingAiFeedback({
           <span className={styles.thinkingAiLabel}>Полезные блоки</span>
           <div className={styles.thinkingAiChunks}>
             {ev.chunks.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={styles.thinkingChunkPill}
-                lang="en"
-                title="Прослушать"
-                onClick={() => speakText(c, speechRate)}
-              >
-                {c}
-                <Icon name="volume" />
-              </button>
+              <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <button
+                  type="button"
+                  className={styles.thinkingChunkPill}
+                  lang="en"
+                  title="Прослушать"
+                  onClick={() => speakText(c, speechRate, note)}
+                >
+                  {c}
+                  <Icon name="volume" />
+                </button>
+                <button
+                  type="button"
+                  className={buttonStyles.iconbtn}
+                  aria-label={`Сохранить «${c}» в словарь`}
+                  title="Добавить фразу в Мой словарь"
+                  onClick={() => onSaveChunk(c)}
+                >
+                  <Icon name="plus" />
+                </button>
+              </span>
             ))}
           </div>
         </div>
@@ -121,17 +134,83 @@ function ThinkingAiFeedback({
   );
 }
 
+const THINKING_SESSIONS_STORAGE_KEY = 'wf-thinking-sessions-v1';
+
+function loadStoredThinkingSessions(): Map<string, ThinkingSessionState> {
+  try {
+    const raw = sessionStorage.getItem(THINKING_SESSIONS_STORAGE_KEY);
+    if (!raw) return new Map();
+    const parsed = JSON.parse(raw) as Record<string, ThinkingSessionState>;
+    return new Map(Object.entries(parsed));
+  } catch {
+    return new Map();
+  }
+}
+
 export function ThinkingStudio() {
   const { config, thinkingData } = useContent();
-  const { state, updateState, awardThinkingXp } = useAppState();
+  const { state, updateState, awardThinkingXp, addCustomCard, saveThinkingAiItems } = useAppState();
   const { aiEnabled, customAi, refreshQuota } = useAi();
   const { note } = useNotice();
 
-  const [sessions, setSessions] = useState<Map<string, ThinkingSessionState>>(() => new Map());
+  const [sessions, setSessions] = useState<Map<string, ThinkingSessionState>>(loadStoredThinkingSessions);
   const [aiTheme, setAiTheme] = useState('');
   const [evalPending, setEvalPending] = useState(false);
   const [genPending, setGenPending] = useState(false);
   const [genStatus, setGenStatus] = useState('');
+
+  const mergedThinkingData = useMemo(
+    () => ({
+      en2en: [
+        ...thinkingData.en2en,
+        ...((state.thinkingAiItems?.en2en ?? []) as ThinkingEn2En[]).filter(
+          (ai) => !thinkingData.en2en.some((base) => base.id === ai.id)
+        ),
+      ],
+      situations: [
+        ...thinkingData.situations,
+        ...((state.thinkingAiItems?.situation ?? []) as ThinkingSituation[]).filter(
+          (ai) => !thinkingData.situations.some((base) => base.id === ai.id)
+        ),
+      ],
+      frames: [
+        ...thinkingData.frames,
+        ...((state.thinkingAiItems?.frame ?? []) as ThinkingFrame[]).filter(
+          (ai) => !thinkingData.frames.some((base) => base.id === ai.id)
+        ),
+      ],
+    }),
+    [state.thinkingAiItems, thinkingData]
+  );
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        THINKING_SESSIONS_STORAGE_KEY,
+        JSON.stringify(Object.fromEntries(sessions.entries()))
+      );
+    } catch {}
+  }, [sessions]);
+
+  const handleSaveChunkToDict = useCallback(
+    (chunk: string) => {
+      const clean = chunk.trim();
+      if (!clean) return;
+      const card = {
+        id: `custom-word-${crypto.randomUUID()}`,
+        level: (['A2', 'B1', 'B2', 'C1'].includes(state.thinkingLevel) ? state.thinkingLevel : 'B1'),
+        part: 'verb',
+        word: clean,
+        right: 'выражение из Мышления',
+        sentence: `[${clean}]`,
+        translation: 'Добавлено из разбора Thinking Studio',
+        options: ['выражение из Мышления', 'попробовать позже', 'принять решение', 'сделать перерыв'],
+        tags: ['мышление'],
+      };
+      addCustomCard(card);
+    },
+    [addCustomCard, state.thinkingLevel]
+  );
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const enInputRef = useRef<HTMLInputElement | null>(null);
@@ -145,8 +224,8 @@ export function ThinkingStudio() {
   const session = useMemo(() => {
     const existing = sessions.get(sessionKey);
     if (existing) return existing;
-    return buildThinkingSession(thinkingData, mode, level, state.thinkingDone);
-  }, [level, mode, sessionKey, sessions, state.thinkingDone, thinkingData]);
+    return buildThinkingSession(mergedThinkingData, mode, level, state.thinkingDone);
+  }, [level, mergedThinkingData, mode, sessionKey, sessions, state.thinkingDone]);
 
   // Persist lazily created session into map so pos/answers survive re-renders
   useEffect(() => {
@@ -163,13 +242,13 @@ export function ThinkingStudio() {
   const mutateSession = useCallback(
     (updater: (cur: ThinkingSessionState) => ThinkingSessionState) => {
       setSessions((prev) => {
-        const cur = prev.get(sessionKey) ?? buildThinkingSession(thinkingData, mode, level, state.thinkingDone);
+        const cur = prev.get(sessionKey) ?? buildThinkingSession(mergedThinkingData, mode, level, state.thinkingDone);
         const next = new Map(prev);
         next.set(sessionKey, updater(cur));
         return next;
       });
     },
-    [level, mode, sessionKey, state.thinkingDone, thinkingData]
+    [level, mergedThinkingData, mode, sessionKey, state.thinkingDone]
   );
 
   const markDoneAndActivity = useCallback(
@@ -244,7 +323,7 @@ export function ThinkingStudio() {
   const handleNewSession = () => {
     setSessions((prev) => {
       const next = new Map(prev);
-      next.set(sessionKey, buildThinkingSession(thinkingData, mode, level, state.thinkingDone));
+      next.set(sessionKey, buildThinkingSession(mergedThinkingData, mode, level, state.thinkingDone));
       return next;
     });
     setGenStatus('');
@@ -400,6 +479,7 @@ export function ThinkingStudio() {
           isAi: true,
         } as unknown as ThinkingEn2En | ThinkingSituation | ThinkingFrame;
       });
+      saveThinkingAiItems(mode, added);
       mutateSession((cur) => {
         const wasFinished = cur.pos >= cur.items.length;
         const startIdx = cur.items.length;
@@ -452,7 +532,7 @@ export function ThinkingStudio() {
         handleNext();
       } else if (answered && e.code === 'KeyR') {
         e.preventDefault();
-        speakText(String(card.clue || '').replace('___', card.word), state.speechRate);
+        speakText(String(card.clue || '').replace('___', card.word), state.speechRate, note);
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -460,6 +540,7 @@ export function ThinkingStudio() {
   }, [
     handleEn2EnAnswer,
     handleNext,
+    note,
     session.answers,
     session.items,
     session.layouts,
@@ -470,8 +551,8 @@ export function ThinkingStudio() {
   ]);
 
   const modePool = useMemo(
-    () => thinkingPool(thinkingData, mode).filter((item) => level === 'all-levels' || item.level === level),
-    [level, mode, thinkingData]
+    () => thinkingPool(mergedThinkingData, mode).filter((item) => level === 'all-levels' || item.level === level),
+    [level, mergedThinkingData, mode]
   );
   const doneInPool = modePool.filter((item) => isThinkingDone(state.thinkingDone, item.id)).length;
 
@@ -580,7 +661,13 @@ export function ThinkingStudio() {
           </div>
         )}
 
-        {ev && <ThinkingAiFeedback ev={ev} speechRate={state.speechRate} />}
+        {ev && (
+          <ThinkingAiFeedback
+            ev={ev}
+            speechRate={state.speechRate}
+            onSaveChunk={handleSaveChunkToDict}
+          />
+        )}
 
         {revealed && (
           <div className={styles.thinkingModelsBox}>
@@ -596,7 +683,7 @@ export function ThinkingStudio() {
                     className={buttonStyles.iconbtn}
                     aria-label="Прослушать фразу"
                     title="Прослушать фразу"
-                    onClick={() => speakText(m, state.speechRate)}
+                    onClick={() => speakText(m, state.speechRate, note)}
                   >
                     <Icon name="volume" />
                   </button>

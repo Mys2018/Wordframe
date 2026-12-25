@@ -1,6 +1,7 @@
-import { useAppState } from '@/entities/session';
+import { useAppState, useContent } from '@/entities/session';
 import { wordsDue } from '@/entities/word';
-import { reviewDue } from '@/shared/lib';
+import { reviewDue, shuffle } from '@/shared/lib';
+import type { PracticeMode } from '@/shared/types';
 import { Icon, buttonStyles, panelStyles } from '@/shared/ui';
 import styles from './DailyReviewBanner.module.css';
 
@@ -16,6 +17,7 @@ export function reviewWordCount(count: number): string {
 }
 
 export function DailyReviewBanner() {
+  const { words, gapBank } = useContent();
   const { state, bank, buildSession, updateState, setHintOpen, dailySession, navigate } = useAppState();
   const dueIds = wordsDue(state.records, state.saved, bank);
   const count = dueIds.length;
@@ -56,6 +58,43 @@ export function DailyReviewBanner() {
     if (!dailySession) navigate('practice/review');
   };
 
+  const startDailyMix = () => {
+    const dueSorted = [...dueIds].sort((a, b) => reviewDue(state.records[a]) - reviewDue(state.records[b]));
+    const fallbackWordIds = shuffle(words.filter((w) => w.collection !== 'Casualties Unknown')).map((w) => w.id);
+    const wordPool = [...new Set([...dueSorted, ...fallbackWordIds])].filter((id) => bank.has(id));
+    const transIds = wordPool.slice(0, 5);
+    const listenIds = wordPool.slice(5, 7);
+
+    const gapAll = [...gapBank.values()];
+    const weakGaps = gapAll
+      .filter((ex) => {
+        const r = state.records[ex.id];
+        return r && r.n > r.ok;
+      })
+      .map((ex) => ex.id);
+    const gapIds = [...new Set([...shuffle(weakGaps), ...shuffle(gapAll.map((ex) => ex.id))])].slice(0, 3);
+
+    const ids = [...transIds, ...gapIds, ...listenIds];
+    if (!ids.length) return;
+    const itemModes: Record<string, PracticeMode> = {};
+    for (const id of transIds) itemModes[id] = 'en-ru';
+    for (const id of gapIds) itemModes[id] = 'gap';
+    for (const id of listenIds) itemModes[id] = 'listen';
+
+    const base = buildSession([...transIds, ...listenIds], 'en-ru');
+    const nextMix = {
+      ...base,
+      ids,
+      isMix: true,
+      itemModes,
+      direction: state.direction,
+      format: 'choice' as const,
+    };
+    updateState((prev) => ({ ...prev, dailyReview: nextMix }));
+    setHintOpen(false);
+    if (!dailySession) navigate('practice/review');
+  };
+
   const hasDue = pending || count > 0;
 
   return (
@@ -72,15 +111,27 @@ export function DailyReviewBanner() {
         </h3>
         <p>{description}</p>
       </div>
-      {hasDue && (
-        <button
-          type="button"
-          className={`${buttonStyles.primary} ${styles.actionBtn}`}
-          onClick={startDailyReview}
-        >
-          {pending ? 'Продолжить' : 'Начать повторение'}
-        </button>
-      )}
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {!pending && (
+          <button
+            type="button"
+            className={buttonStyles.quietbtn}
+            title="5 слов + 3 пропуска + 2 аудирования"
+            onClick={startDailyMix}
+          >
+            <Icon name="spark" /> Микс дня (10)
+          </button>
+        )}
+        {hasDue && (
+          <button
+            type="button"
+            className={`${buttonStyles.primary} ${styles.actionBtn}`}
+            onClick={startDailyReview}
+          >
+            {pending ? 'Продолжить' : 'Начать повторение'}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

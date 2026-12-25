@@ -4,7 +4,7 @@ import { evaluateAchievements, evaluateDailyQuests, getRankProgress } from '@/en
 import { isThinkingDone, thinkingPool } from '@/entities/thinking';
 import { cardsAtLevel, gameCollection, weakWordIds, wordsDue } from '@/entities/word';
 import { ProgressBackup } from '@/features/progress-backup';
-import { calendarDay, computeStreaks, day, dayNumberToKey, heatmapDateFormat, shuffle } from '@/shared/lib';
+import { calendarDay, computeReviewForecast, computeStreaks, day, dayNumberToKey, heatmapDateFormat, shuffle } from '@/shared/lib';
 import { buttonStyles, Icon, panelStyles } from '@/shared/ui';
 import styles from './StatsDashboard.module.css';
 
@@ -41,6 +41,14 @@ export function StatsDashboard() {
   const quests = useMemo(() => evaluateDailyQuests(state, todayKey), [state, todayKey]);
   const achievements = useMemo(() => evaluateAchievements(state, bank, today), [bank, state, today]);
   const unlockedCount = achievements.unlockedIds.length;
+  const forecast = useMemo(
+    () => computeReviewForecast(state.records, state.saved, bank, today, 7),
+    [bank, state.records, state.saved, today]
+  );
+  const forecastMax = useMemo(
+    () => Math.max(1, ...forecast.map((d) => d.count)),
+    [forecast]
+  );
 
   const summary: [string, string | number, string][] = [
     ['Ответов', count, ''],
@@ -261,6 +269,26 @@ export function StatsDashboard() {
           </div>
         </div>
       </div>
+
+      <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.forecastPanel}`}>
+        <h3>Прогноз повторений на 7 дней</h3>
+        <p className={panelStyles.desc}>Сколько слов из словаря и пройденных карточек понадобится повторить.</p>
+        <div className={styles.forecastBars} role="img" aria-label="Прогноз повторений на неделю">
+          {forecast.map((d) => (
+            <div key={d.dayOffset} className={styles.forecastCol}>
+              <span className={styles.forecastCount}>{d.count}</span>
+              <div className={styles.forecastTrack}>
+                <div
+                  className={styles.forecastFill}
+                  style={{ height: `${d.count ? Math.max(10, Math.round((d.count / forecastMax) * 100)) : 4}%` }}
+                  data-empty={d.count === 0 ? '1' : undefined}
+                />
+              </div>
+              <span className={styles.forecastLabel}>{d.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.achievementsPanel}`}>
         <div className={styles.achievementsHead}>

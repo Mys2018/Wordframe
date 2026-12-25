@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   salt TEXT NOT NULL,
   hash TEXT NOT NULL,
   progress JSONB,
+  progress_version INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -46,5 +47,8 @@ CREATE TABLE IF NOT EXISTS card_reports (
   answer TEXT NOT NULL DEFAULT '',
   translation TEXT NOT NULL DEFAULT '',
   comment TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'open',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS card_reports_status_idx ON card_reports (status, created_at DESC);

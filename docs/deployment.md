@@ -22,6 +22,18 @@
 
 ---
 
+## Локальная разработка без Docker и корневые скрипты
+
+Требования: **Node.js 24+** и **PostgreSQL 17** (переменная `DATABASE_URL` для `auth-service` и `content-service`).
+
+В корневом [`package.json`](../package.json) доступны удобные скрипты для управления всем проектом:
+- `npm run docker:up` — `docker compose up -d --build`
+- `npm run docker:down` — `docker compose down`
+- `npm run build:all` — сборка всех 4 микросервисов и `frontend`
+- `npm run test:all` — прогон unit-тестов всех 4 микросервисов и `frontend`
+
+---
+
 ## Production с Caddy HTTPS (`docker-compose.prod.yml`)
 
 В production используется оверлей [`docker-compose.prod.yml`](../docker-compose.prod.yml) и файл переменных окружения `.env.prod` (на сервере `/opt/wordframe/.env.prod`), который:
@@ -59,3 +71,22 @@ docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod
 ```
 
 > **Важно:** храните `WORDFRAME_ENCRYPTION_KEY` в защищённом хранилище отдельно от дампов БД. Без него расшифровка `ai_credentials` невозможна.
+
+---
+
+## Защита от переполнения диска на VPS 10 ГБ
+
+В репозитории применены меры против роста диска:
+1. **Локальные `.dockerignore`** в каждом из 5 контекстов сборки (`frontend/.dockerignore`, `services/*/.dockerignore`) исключают `node_modules`, `dist`, тесты и ненужные файлы.
+2. **Воспроизводимые slim-Dockerfile:** `npm ci --no-audit --no-fund && npm cache clean --force`, `USER node` во всех 4 микросервисах, отсутствие `test/` и `vocabulary/` в production-образах.
+3. **Ротация логов Docker** (`json-file`, `max-size: 10m`, `max-file: 3`) на всех сервисах, включая `caddy`.
+4. **Ограничение WAL PostgreSQL** (`max_wal_size=256MB`, `min_wal_size=64MB`, `wal_level=minimal`).
+5. **Очистка до и после деплоя** в `.github/workflows/deploy.yml` (`docker builder prune -af`, `docker image prune -af`, ротация бэкапов до 7 последних дампов).
+6. **Скрипт обслуживания** [`scripts/server-maintenance.sh`](../scripts/server-maintenance.sh) (можно запускать по cron раз в неделю): чистит build-кэш, старые образы, истёкшие сессии, выполняет `VACUUM (ANALYZE)`, урезает `journalctl` до 80M и предупреждает при заполнении диска ≥ 85%.
+7. **Опциональный режим без сборки на VPS:** [`docker-compose.ghcr.yml`](../docker-compose.ghcr.yml) позволяет подтягивать готовые образы из GHCR вместо локального `docker compose build`.
+
+### Просмотр и закрытие жалоб на карточки (`card_reports`)
+```bash
+DATABASE_URL=postgresql://wordframe:password@localhost:5432/wordframe node scripts/manage-card-reports.mjs list open
+DATABASE_URL=postgresql://wordframe:password@localhost:5432/wordframe node scripts/manage-card-reports.mjs resolve 1 2
+```

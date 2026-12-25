@@ -2,7 +2,7 @@ import { useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
 import { cardReportData, currentContext } from '@/entities/word';
 import type { CardReportTarget } from '@/features/card-report';
-import { cleared, speakText } from '@/shared/lib';
+import { cleared, previewReviewIntervals, speakText, type ReviewGrade } from '@/shared/lib';
 import { Icon, buttonStyles, panelStyles } from '@/shared/ui';
 import type { SessionState, WordCard } from '@/shared/types';
 import cardStyles from '@/features/exercise-translation/TranslationCard.module.css';
@@ -12,7 +12,7 @@ interface FlashCardProps {
   session: SessionState;
   card: WordCard;
   onFlip: () => void;
-  onRate: (rating: 0 | 1) => void;
+  onRate: (grade: ReviewGrade) => void;
   onReport?: (target: CardReportTarget) => void;
 }
 
@@ -25,6 +25,13 @@ export function FlashCard({ session, card, onFlip, onRate, onReport }: FlashCard
   const flipped = Boolean(session.flashFlipped);
   const context = currentContext(card, session);
   const reportPayload = config.cardReport ? cardReportData(session, card, false) : null;
+  const intervals = previewReviewIntervals(state.records[card.id]);
+  const grades: readonly [ReviewGrade, string, string][] = [
+    [1, 'Снова', styles.flashBad],
+    [2, 'Трудно', styles.flashHard ?? ''],
+    [3, 'Хорошо', styles.flashGood ?? ''],
+    [4, 'Легко', styles.flashEasy ?? ''],
+  ];
 
   return (
     <section className={`${panelStyles.panel} ${cardStyles.exercise} ${styles.flashExercise}`}>
@@ -92,22 +99,19 @@ export function FlashCard({ session, card, onFlip, onRate, onReport }: FlashCard
       <div className={styles.actions}>
         {flipped ? (
           <>
-            <span className={panelStyles.meta}>Оцени, насколько помнишь слово</span>
+            <span className={panelStyles.meta}>Оцени, насколько помнишь слово (1–4)</span>
             <div className={styles.rateActions}>
-              <button
-                type="button"
-                className={`${buttonStyles.quietbtn} ${styles.flashBad}`}
-                onClick={() => onRate(1)}
-              >
-                <Icon name="cross" /> Не помню
-              </button>
-              <button
-                type="button"
-                className={buttonStyles.primary}
-                onClick={() => onRate(0)}
-              >
-                <Icon name="check" /> Помню
-              </button>
+              {grades.map(([grade, label, cls]) => (
+                <button
+                  key={grade}
+                  type="button"
+                  className={`${grade === 3 ? buttonStyles.primary : buttonStyles.quietbtn} ${cls}`}
+                  onClick={() => onRate(grade)}
+                >
+                  <span>{label}</span>
+                  <small>{intervals[grade]} дн.</small>
+                </button>
+              ))}
             </div>
           </>
         ) : (

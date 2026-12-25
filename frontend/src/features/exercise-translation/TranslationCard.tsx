@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
+import { applyLearningProgress } from '@/entities/gamification';
 import {
   cardReportData,
   contextIndex,
@@ -41,6 +42,8 @@ export function TranslationCard({
   const { config, words, glosses, authoredDistractors, knownWords, reverseChoices } = useContent();
   const {
     state,
+    bank,
+    route,
     legacyPhrasalOptions,
     practiceMode,
     practiceFormat,
@@ -82,14 +85,21 @@ export function TranslationCard({
 
   const handleSwitchContext = (nextCtx: number | 'ai') => {
     updateState((prev) => {
+      const isDaily = route[0] === 'practice' && route[1] === 'review' && Boolean(prev.dailyReview);
       const wKey = workoutKey(prev);
-      const cur = prev.dailyReview ?? prev.review ?? prev.sessions[wKey] ?? session;
+      const cur = isDaily ? prev.dailyReview! : prev.review ?? prev.sessions[wKey] ?? session;
       const updated = { ...cur, contexts: { ...(cur.contexts ?? {}), [id]: nextCtx } };
-      if (prev.dailyReview === cur) return { ...prev, dailyReview: updated };
-      if (prev.review === cur) return { ...prev, review: updated };
+      if (isDaily) return { ...prev, dailyReview: updated };
+      if (prev.review) return { ...prev, review: updated };
       return { ...prev, sessions: { ...prev.sessions, [wKey]: updated } };
     });
   };
+
+  useEffect(() => {
+    if (!state.autoSpeak || reverse || answered) return;
+    speakText(context.sentence, state.speechRate, undefined, state.speechAccent);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, state.autoSpeak]);
 
   const handleSubmitTyped = (e: FormEvent) => {
     e.preventDefault();
@@ -110,8 +120,9 @@ export function TranslationCard({
     const aliasKey = `${reverse ? 'en:' : 'ru:'}${id}`;
     const norm = normalizeTranslation(entered);
     updateState((prev) => {
+      const isDaily = route[0] === 'practice' && route[1] === 'review' && Boolean(prev.dailyReview);
       const wKey = workoutKey(prev);
-      const cur = prev.dailyReview ?? prev.review ?? prev.sessions[wKey] ?? session;
+      const cur = isDaily ? prev.dailyReview! : prev.review ?? prev.sessions[wKey] ?? session;
       const updatedSession: SessionState = {
         ...cur,
         answers: { ...cur.answers, [id]: 0 },
@@ -130,14 +141,27 @@ export function TranslationCard({
           ? { ...prev.customAliases, [aliasKey]: [...list.slice(-4), entered.trim()] }
           : prev.customAliases;
 
-      if (prev.dailyReview === cur) {
-        return { ...prev, dailyReview: updatedSession, records: nextRecords, customAliases: nextAliases };
+      const gam = applyLearningProgress(
+        { ...prev, records: nextRecords },
+        { correct: true, todayCountAfter: 0, bank }
+      );
+      const gamFields = {
+        xp: gam.xp,
+        combo: gam.combo,
+        bestCombo: gam.bestCombo,
+        dailyMeta: gam.dailyMeta,
+        unlockedAchievements: gam.unlockedAchievements,
+      };
+
+      if (isDaily) {
+        return { ...prev, ...gamFields, dailyReview: updatedSession, records: nextRecords, customAliases: nextAliases };
       }
-      if (prev.review === cur) {
-        return { ...prev, review: updatedSession, records: nextRecords, customAliases: nextAliases };
+      if (prev.review) {
+        return { ...prev, ...gamFields, review: updatedSession, records: nextRecords, customAliases: nextAliases };
       }
       return {
         ...prev,
+        ...gamFields,
         sessions: { ...prev.sessions, [wKey]: updatedSession },
         records: nextRecords,
         customAliases: nextAliases,

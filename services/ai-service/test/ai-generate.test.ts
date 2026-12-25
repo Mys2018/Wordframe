@@ -148,7 +148,7 @@ test('custom theme prompt is forwarded in deck and gap-batch AI requests and inv
   }
 });
 
-test('generation reports the actual quota charge for partial, rejected and invalid results', async () => {
+test('generation refunds unused quota for partial, rejected and invalid results', async () => {
   let remaining = 6;
   let modelOutput = JSON.stringify({ cards: [gap, gap] });
   const authClient = createMockAuthClient({
@@ -156,6 +156,10 @@ test('generation reports the actual quota charge for partial, rejected and inval
       const allowed = amount <= remaining;
       if (allowed) remaining -= amount;
       return { allowed, remaining, limit: 500 };
+    },
+    refundQuota: async (_id, amount) => {
+      remaining = Math.min(500, remaining + amount);
+      return { allowed: true, remaining, limit: 500 };
     }
   });
   const app = createAiApp({
@@ -174,23 +178,27 @@ test('generation reports the actual quota charge for partial, rejected and inval
       body: JSON.stringify({ kind: 'gap-batch', topic: 'present-simple', count, history: [] })
     });
 
+    // Request 3, only 1 unique card passes -> refund 2, charge 1, remaining 5
     let response = await reqGen(3);
     assert.equal(response.status, 200);
     const partial = (await response.json()) as { cards: unknown[]; quotaCharged: number };
     assert.deepEqual(partial.cards, [gap]);
-    assert.equal(partial.quotaCharged, 3);
+    assert.equal(partial.quotaCharged, 1);
+    assert.equal(remaining, 5);
 
-    response = await reqGen(4);
+    // Request 6 > remaining 5 -> 429 without charging
+    response = await reqGen(6);
     assert.equal(response.status, 429);
     assert.equal(((await response.json()) as { quotaCharged: number }).quotaCharged, 0);
 
+    // Invalid JSON -> full refund, quotaCharged 0, remaining stays 5
     modelOutput = 'invalid JSON';
     response = await reqGen(2);
     assert.equal(response.status, 502);
     const malformed = (await response.json()) as { error: string; quotaCharged: number };
     assert.match(malformed.error, /неверном формате/);
-    assert.equal(malformed.quotaCharged, 2);
-    assert.equal(remaining, 1);
+    assert.equal(malformed.quotaCharged, 0);
+    assert.equal(remaining, 5);
   } finally {
     await srv.close();
   }

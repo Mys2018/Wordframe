@@ -58,6 +58,7 @@ export function TrainingSetup({ gap }: { gap: boolean }) {
     ['choice', 'Варианты'],
     ['typed', 'Свой ответ'],
     ['listen', 'Аудирование'],
+    ['speak', 'Произношение'],
     ['gap', 'Пропуски'],
     ['flash', 'Карточки'],
   ];

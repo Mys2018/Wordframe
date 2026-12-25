@@ -1,0 +1,18 @@
+{
+  "name": "Wordframe — английский в контексте",
+  "short_name": "Wordframe",
+  "description": "Интерактивный тренажёр английской лексики, грамматики и мышления.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f4ee",
+  "theme_color": "#252820",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

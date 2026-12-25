@@ -161,3 +161,25 @@ dt|We spotted=заметили [numerous=многочисленные] errors=о
 dt|The repair=ремонт took=занял [a great deal of=огромное количество] careful=кропотливого effort=труда.|Ремонт потребовал огромного количества кропотливого труда.
 dt|Wait=подожди [a couple of=пара] quiet=спокойных minutes=минут before restarting=перезапуска.|Подожди пару минут перед перезапуском.
 dt|She spent=потратила [the whole=целый] afternoon=день tuning=настраивая the server=сервер.|Она потратила целый день на настройку сервера.
+
+# Curated B2 expansion (+20 work, tech & analytical words)
+n|This test=тест sets=задаёт a clear=чёткий [benchmark=ориентир] for speed=скорости.|Этот тест задаёт чёткий ориентир по скорости.
+n|Manual=ручная review=проверка became=стала our main=главным [bottleneck=узким местом].|Ручная проверка стала нашим главным узким местом.
+n|The researchers=исследователи announced=объявили a major=крупный [breakthrough=прорыв] in storage=хранении.|Исследователи объявили о крупном прорыве в хранении данных.
+n|We drafted=составили a simple=простой [contingency=резервный план] plan=план in case=случае rain=дождя.|Мы составили простой резервный план на случай дождя.
+n|Scheduled=плановый maintenance=техосмотр reduces=снижает unexpected=неожиданные [downtime=простои] later=позже.|Плановое обслуживание сокращает неожиданные простои в будущем.
+n|Follow=следуй this concise=краткому [guideline=руководству] when naming=именуешь files=файлы.|Следуй этому краткому руководству при именовании файлов.
+n|Small=небольшие teams=команды gain=получают [leverage=преимущество] through smart=умные tools=инструменты.|Небольшие команды получают преимущество благодаря умным инструментам.
+n|Launching=запуск beta=беты marked=отметил an important=важную [milestone=веху] for everyone=всех.|Запуск беты стал важной вехой для всех.
+n|A brief=короткий power=электричества [outage=сбой] stopped=остановил the elevator=лифт.|Краткий сбой электричества остановил лифт.
+v|Good leaders=лидеры [delegate=делегируют] routine=рутинные tasks=задачи clearly=чётко.|Хорошие лидеры чётко делегируют рутинные задачи.
+v|Please [escalate=передай выше] urgent=срочные security=безопасности alerts=оповещения immediately=немедленно.|Пожалуйста, немедленно передавай срочные оповещения безопасности наверх.
+v|The city=город plans=планирует to [implement=внедрить] quieter=тихие night=ночные routes=маршруты.|Город планирует внедрить более тихие ночные маршруты.
+v|We should [prioritise=расставить приоритеты] high-impact=значимые fixes=исправления before launch=запуска.|Нам стоит отдать приоритет важным исправлениям до запуска.
+v|New templates=шаблоны [streamline=упрощают] weekly=еженедельные client=клиентские reports=отчёты.|Новые шаблоны упрощают еженедельные отчёты для клиентов.
+a|The survey=опрос sample=выборка looked=выглядела slightly=слегка [biased=смещённой] toward students=студентов.|Выборка опроса выглядела слегка смещённой в сторону студентов.
+a|Wearing=ношение a badge=бейджа is [compulsory=обязательным] inside the lab=лаборатории.|Ношение бейджа обязательно внутри лаборатории.
+a|They built=построили a [scalable=масштабируемую] service=сервис for busy=загруженных regions=регионов.|Они создали масштабируемый сервис для загруженных регионов.
+d|The contract=контракт [explicitly=прямо] bans=запрещает sharing=передачу private=личных keys=ключей.|Контракт прямо запрещает передавать личные ключи.
+p|The company=компания will [roll out=поэтапно запустит] the update=обновление next month=месяце.|Компания поэтапно запустит обновление в следующем месяце.
+p|Let us [narrow down=сузить] the list=список to three candidates=кандидатов.|Давай сузим список до трёх кандидатов.

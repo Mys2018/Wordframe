@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAi, useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
-import { applyLearningProgress, getRankProgress } from '@/entities/gamification';
+import { getRankProgress } from '@/entities/gamification';
 import { currentGap } from '@/entities/grammar';
 import { allLevels, allParts, contextIndex, currentContext, isTranslationMode } from '@/entities/word';
 import { workoutKey } from '@/entities/user';
@@ -9,11 +9,12 @@ import { CardReportModal, type CardReportTarget } from '@/features/card-report';
 import { FlashCard } from '@/features/exercise-flash';
 import { GapCard } from '@/features/exercise-gap';
 import { ListeningCard } from '@/features/exercise-listen';
+import { SpeakingCard } from '@/features/exercise-speak';
 import { TranslationCard } from '@/features/exercise-translation';
 import { DailyReviewBanner } from '@/widgets/daily-review-banner';
 import { GenerationStatus } from '@/widgets/generation-status';
 import { AiThemePresets, TrainingSetup } from '@/widgets/training-setup';
-import { calendarDay, day, scheduleReview, shuffle, speakText } from '@/shared/lib';
+import { day, shuffle, speakText, type ReviewGrade } from '@/shared/lib';
 import { Icon, buttonStyles, panelStyles } from '@/shared/ui';
 import styles from './PracticePage.module.css';
 
@@ -32,6 +33,7 @@ export function PracticePage() {
     buildSession,
     newWorkout,
     answerCard,
+    rateFlashCard,
     saveWord,
     setHintOpen,
     setGapRuleOpen,
@@ -113,113 +115,16 @@ export function PracticePage() {
   }, [s, updateState]);
 
   const handleFlashRate = useCallback(
-    (rating: 0 | 1) => {
+    (grade: ReviewGrade) => {
       const id = s.ids[s.pos];
       if (!id) return;
       const nextPos = s.pos + 1;
-      setHintOpen(false);
-      setGapRuleOpen(false);
-      setFiltersOpen(false);
-
+      rateFlashCard(grade);
       if (nextPos >= s.ids.length && state.infinite && !state.review && !dailySession && state.activeAiDeck) {
-        updateState((prev) => {
-          const wKey = workoutKey(prev);
-          const cur = prev.sessions[wKey] ?? s;
-          const nextRecords = { ...prev.records };
-          const nextDays = { ...prev.days };
-          const dKey = day();
-          let gamFields: Partial<typeof prev> = {};
-          if (cur.answers[id] === undefined) {
-            const rec = { ...(nextRecords[id] ?? { n: 0, ok: 0 }) };
-            rec.n++;
-            if (rating === 0) rec.ok++;
-            scheduleReview(rec, rating === 0, calendarDay());
-            nextRecords[id] = rec;
-            nextDays[dKey] = (nextDays[dKey] || 0) + 1;
-            const gam = applyLearningProgress(
-              { ...prev, records: nextRecords, days: nextDays },
-              { correct: rating === 0, todayCountAfter: nextDays[dKey] || 0, todayKey: dKey, bank }
-            );
-            gamFields = {
-              xp: gam.xp,
-              combo: gam.combo,
-              bestCombo: gam.bestCombo,
-              dailyMeta: gam.dailyMeta,
-              unlockedAchievements: gam.unlockedAchievements,
-            };
-          }
-          return {
-            ...prev,
-            ...gamFields,
-            records: nextRecords,
-            days: nextDays,
-            sessions: {
-              ...prev.sessions,
-              [wKey]: { ...cur, answers: { ...cur.answers, [id]: rating }, pos: nextPos, flashFlipped: false },
-            },
-          };
-        });
         void generate('deck');
-        return;
       }
-
-      updateState((prev) => {
-        const wKey = workoutKey(prev);
-        const cur = prev.review ?? prev.sessions[wKey] ?? s;
-        const nextRecords = { ...prev.records };
-        const nextDays = { ...prev.days };
-        const nextAnswers = { ...cur.answers };
-        const dKey = day();
-        let gamFields: Partial<typeof prev> = {};
-        if (nextAnswers[id] === undefined) {
-          nextAnswers[id] = rating;
-          const rec = { ...(nextRecords[id] ?? { n: 0, ok: 0 }) };
-          rec.n++;
-          if (rating === 0) rec.ok++;
-          scheduleReview(rec, rating === 0, calendarDay());
-          nextRecords[id] = rec;
-          nextDays[dKey] = (nextDays[dKey] || 0) + 1;
-          const gam = applyLearningProgress(
-            { ...prev, records: nextRecords, days: nextDays },
-            { correct: rating === 0, todayCountAfter: nextDays[dKey] || 0, todayKey: dKey, bank }
-          );
-          gamFields = {
-            xp: gam.xp,
-            combo: gam.combo,
-            bestCombo: gam.bestCombo,
-            dailyMeta: gam.dailyMeta,
-            unlockedAchievements: gam.unlockedAchievements,
-          };
-        }
-        if (nextPos >= cur.ids.length && prev.infinite && !prev.review) {
-          return {
-            ...prev,
-            ...gamFields,
-            records: nextRecords,
-            days: nextDays,
-            sessions: { ...prev.sessions, [wKey]: newWorkout({ ...prev, records: nextRecords }) },
-          };
-        }
-        const updated = { ...cur, answers: nextAnswers, pos: nextPos, flashFlipped: false };
-        return prev.review
-          ? { ...prev, ...gamFields, records: nextRecords, days: nextDays, review: updated }
-          : { ...prev, ...gamFields, records: nextRecords, days: nextDays, sessions: { ...prev.sessions, [wKey]: updated } };
-      });
     },
-    [
-      bank,
-      dailySession,
-      generate,
-      newWorkout,
-      s,
-      setFiltersOpen,
-      setGapRuleOpen,
-      setHintOpen,
-      state.activeAiDeck,
-      state.infinite,
-      state.review,
-      updateState,
-    ]
+    [dailySession, generate, rateFlashCard, s.ids, s.pos, state.activeAiDeck, state.infinite, state.review]
   );
 
   // Global keyboard shortcuts for practice
@@ -239,9 +144,9 @@ export function PracticePage() {
           e.preventDefault();
           answerCard(layout[Number(e.key) - 1]);
         }
-      } else if (practiceMode === 'flash' && s.flashFlipped && /^[12]$/.test(e.key)) {
+      } else if (practiceMode === 'flash' && s.flashFlipped && /^[1-4]$/.test(e.key)) {
         e.preventDefault();
-        handleFlashRate(e.key === '1' ? 1 : 0);
+        handleFlashRate(Number(e.key) as ReviewGrade);
       } else if (e.code === 'Space' && !target?.closest('button,a')) {
         if (practiceMode === 'flash') {
           e.preventDefault();
@@ -317,8 +222,9 @@ export function PracticePage() {
 
   const shortcutsHint = () => {
     if (practiceMode === 'gap') return 'Клавиши: Enter проверить и дальше · H правило · R озвучка после ответа';
-    if (practiceMode === 'flash') return 'Клавиши: Space переворот · 1 не помню · 2 помню · R озвучка · S в словарь';
+    if (practiceMode === 'flash') return 'Клавиши: Space переворот · 1–4 оценка (Снова/Трудно/Хорошо/Легко) · R озвучка · S в словарь';
     if (practiceMode === 'listen') return 'Клавиши: Space / R озвучка · Enter проверить и дальше · S в словарь';
+    if (practiceMode === 'speak') return 'Клавиши: R озвучка образца · S в словарь · Enter дальше';
     if (practiceFormat === 'typed') return 'Клавиши: Enter проверить и дальше · H подсказка · R озвучка · S в словарь';
     return 'Клавиши: 1–4 выбор · Enter дальше · Space / R озвучка · H подсказка · S в словарь';
   };
@@ -327,22 +233,42 @@ export function PracticePage() {
   const goal = state.dailyGoal || 10;
   const rank = getRankProgress(state.xp);
 
-  // Daily Review View (#practice/review)
+  // Daily Review / Guided Daily Mix View (#practice/review)
   if (dailySession) {
-    const w = bank.get(s.ids[s.pos]);
+    const dailyId = s.ids[s.pos];
+    const dailyGapItem = practiceMode === 'gap' ? currentGap(s, topicsById, gapBank) : undefined;
+    const w = practiceMode !== 'gap' && dailyId ? bank.get(dailyId) : undefined;
     const good = s.ids.filter((id) => s.answers[id] === 0).length;
     return (
       <>
         <div className={panelStyles.rowhead}>
           <h2 id="daily-workout-title" tabIndex={-1}>
-            Повторение на сегодня
+            {dailySession.isMix ? 'Микс дня' : 'Повторение на сегодня'}
           </h2>
           <a className={`${buttonStyles.quietbtn} ${styles.reviewBack}`} href="#practice">
             К тренировке
           </a>
         </div>
         <div className={styles.grid}>
-          {w ? (
+          {dailyGapItem ? (
+            <GapCard
+              key={`${dailyGapItem.id}-${s.pos}`}
+              session={s}
+              exercise={dailyGapItem}
+              onNext={handleNext}
+              onReport={setReportTarget}
+              endsWorkout={endsWorkout}
+            />
+          ) : w && practiceMode === 'listen' ? (
+            <ListeningCard
+              key={`${w.id}-${s.pos}`}
+              session={s}
+              card={w}
+              onNext={handleNext}
+              onReport={setReportTarget}
+              endsWorkout={endsWorkout}
+            />
+          ) : w ? (
             <TranslationCard
               key={`${w.id}-${s.pos}`}
               session={s}
@@ -397,6 +323,17 @@ export function PracticePage() {
           onFlip={handleFlip}
           onRate={handleFlashRate}
           onReport={setReportTarget}
+        />
+      );
+    } else if (practiceMode === 'speak') {
+      cardNode = (
+        <SpeakingCard
+          key={`${currentItem.id}-${s.pos}`}
+          session={s}
+          card={currentItem as NonNullable<ReturnType<typeof bank.get>>}
+          onNext={handleNext}
+          onReport={setReportTarget}
+          endsWorkout={endsWorkout}
         />
       );
     } else if (practiceMode === 'listen') {

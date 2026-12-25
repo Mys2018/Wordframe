@@ -12,6 +12,13 @@ function main(): void {
   const wordframeToken = process.env.WORDFRAME_TOKEN;
   const wordframePassword = process.env.WORDFRAME_PASSWORD;
 
+  if (accounts && !internalToken) {
+    throw new Error('INTERNAL_SERVICE_TOKEN is required when WORDFRAME_ACCOUNTS=1.');
+  }
+  if (process.env.NODE_ENV === 'production' && internalToken === 'dev-internal-token') {
+    throw new Error('INTERNAL_SERVICE_TOKEN must not use the dev default in production.');
+  }
+
   const { app } = createGatewayApp({
     authServiceUrl,
     contentServiceUrl,

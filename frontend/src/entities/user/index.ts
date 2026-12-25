@@ -1,7 +1,8 @@
 import { allParts, gameCollection, isTranslationMode, modeLabels, partLabels } from '@/entities/word';
 import { estimateBaselineXp, evaluateAchievements } from '@/entities/gamification';
 import { mixedTopics } from '@/entities/grammar';
-import type { AppState, GrammarTopic, WordCard } from '@/shared/types';
+import type { AppState, GrammarTopic, ThinkingMode, WordCard } from '@/shared/types';
+export { mergeAppStates } from './mergeState';
 
 export const DEFAULT_APP_STATE: AppState = {
   level: 'A2',
@@ -28,8 +29,10 @@ export const DEFAULT_APP_STATE: AppState = {
   dailyGoal: 10,
   speechRate: 0.9,
   speechAccent: 'en-US',
+  autoSpeak: false,
   customAliases: {},
   customCards: [],
+  wordTags: {},
   xp: 0,
   combo: 0,
   bestCombo: 0,
@@ -39,6 +42,7 @@ export const DEFAULT_APP_STATE: AppState = {
   thinkingMode: 'en2en',
   thinkingLevel: 'all-levels',
   thinkingEnFormat: 'choice',
+  thinkingAiItems: { en2en: [], situation: [], frame: [] },
 };
 
 export function normalizeAppState(
@@ -67,6 +71,32 @@ export function normalizeAppState(
   if (!['en2en', 'situation', 'frame'].includes(next.thinkingMode)) next.thinkingMode = 'en2en';
   if (!['all-levels', 'A2', 'B1', 'B2', 'C1'].includes(next.thinkingLevel)) next.thinkingLevel = 'all-levels';
   if (!['choice', 'typed'].includes(next.thinkingEnFormat)) next.thinkingEnFormat = 'choice';
+  next.autoSpeak = Boolean(input.autoSpeak);
+
+  if (!input.wordTags || typeof input.wordTags !== 'object' || Array.isArray(input.wordTags)) {
+    next.wordTags = {};
+  } else {
+    const cleanTags: Record<string, string[]> = {};
+    for (const [id, list] of Object.entries(input.wordTags)) {
+      if (Array.isArray(list)) {
+        const filtered = [...new Set(list.filter((t): t is string => typeof t === 'string' && t.trim().length > 0).map((t) => t.trim().slice(0, 24)))].slice(0, 5);
+        if (filtered.length) cleanTags[id] = filtered;
+      }
+    }
+    next.wordTags = cleanTags;
+  }
+
+  const rawThAi = input.thinkingAiItems;
+  const cleanThAi: AppState['thinkingAiItems'] = { en2en: [], situation: [], frame: [] };
+  if (rawThAi && typeof rawThAi === 'object' && !Array.isArray(rawThAi)) {
+    for (const mode of ['en2en', 'situation', 'frame'] as ThinkingMode[]) {
+      const list = (rawThAi as Record<string, unknown>)[mode];
+      if (Array.isArray(list)) {
+        cleanThAi[mode] = list.filter((it): it is AppState['thinkingAiItems'][ThinkingMode][number] => Boolean(it && typeof it === 'object' && typeof (it as { id?: unknown }).id === 'string')).slice(-60);
+      }
+    }
+  }
+  next.thinkingAiItems = cleanThAi;
 
   if (!Array.isArray(next.saved)) next.saved = [];
   if (!Array.isArray(next.aiCards)) next.aiCards = [];

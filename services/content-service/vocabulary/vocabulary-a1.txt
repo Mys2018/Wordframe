@@ -100,3 +100,25 @@ dt|We do not have [much=много] free=свободного time=времен�
 dt|They invited=пригласили [both=оба] young=молодых brothers=братьев to dinner=ужин.|Они пригласили обоих младших братьев на ужин.
 dt|Please pack=упакуй [these=эти] clean=чистые shirts=рубашки into the bag=сумку.|Пожалуйста, упакуй эти чистые рубашки в сумку.
 dt|Look=посмотри at [those=те самые] bright=яркие stars=звёзды in the sky=небе.|Посмотри на те самые яркие звёзды на небе.
+
+# Curated A1 expansion (+20 everyday words)
+v|Please [give=дай] me a glass=стакан of cold=холодной water=воды.|Пожалуйста, дай мне стакан холодной воды.
+v|We [need=нужно] more milk=молока for the morning=утреннего tea=чая.|Нам нужно больше молока для утреннего чая.
+v|My brother=брат likes=любит to [run=бегать] in the park=парке.|Мой брат любит бегать в парке.
+v|The film=фильм will [start=начнётся] in ten minutes=минут.|Фильм начнётся через десять минут.
+v|Please [stop=останови] the car=машину near the red=красного building=здания.|Пожалуйста, останови машину возле красного здания.
+v|I [want=хочу] to visit=посетить a quiet=тихое place=место today=сегодня.|Я хочу посетить тихое место сегодня.
+n|The morning=утренний [bus=автобус] arrives=приезжает right on time=вовремя.|Утренний автобус приезжает точно вовремя.
+n|She lives=живёт in a big=большом [city=городе] with many parks=парков.|Она живёт в большом городе со множеством парков.
+n|Please shut=закрой the front=входную [door=дверь] behind you.|Пожалуйста, закрой за собой входную дверь.
+n|The hotel=отель serves=подаёт warm=тёплую [food=еду] all day.|В отеле подают тёплую еду весь день.
+n|The stars=звёзды shine=сияют brightly=ярко at [night=ночью].|Звёзды ярко сияют ночью.
+n|Her [shoe=туфля] is near the small=маленькой wooden=деревянной bench=скамейки.|Её туфля стоит возле маленькой деревянной скамейки.
+n|Our [train=поезд] leaves=отправляется early in the morning=утром.|Наш поезд отправляется рано утром.
+a|They bought=купили a [big=большой] flat=квартиру near the river=реки.|Они купили большую квартиру возле реки.
+a|Are you [free=свободен] this evening=вечером for a short=короткую walk=прогулку?|Ты свободен этим вечером для короткой прогулки?
+a|The glass=стакан is [full=полный] of fresh=свежего orange=апельсинового juice=сока.|Стакан полон свежего апельсинового сока.
+a|That [old=старый] clock=часы still=всё ещё works=работают well=хорошо.|Те старые часы всё ещё хорошо идут.
+d|I [sometimes=иногда] read=читаю short=короткие stories=рассказы before sleep=сном.|Я иногда читаю короткие рассказы перед сном.
+d|We walked=гуляли along=вдоль the lake=озера [yesterday=вчера].|Вчера мы гуляли вдоль озера.
+p|Please [write down=запиши] the phone=телефона number=номер in your notebook=блокноте.|Пожалуйста, запиши номер телефона в свой блокнот.

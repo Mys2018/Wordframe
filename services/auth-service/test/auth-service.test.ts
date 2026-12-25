@@ -10,6 +10,7 @@ interface MockUser {
   salt: string;
   hash: string;
   progress: string | null;
+  progress_version: number;
 }
 
 function createMockPool(): PoolLike {
@@ -25,19 +26,27 @@ function createMockPool(): PoolLike {
     if (s === 'SELECT 1') {
       return { rows: [{ '?column?': 1 }] as T[] };
     }
-    if (s.startsWith('CREATE TABLE') || s === 'BEGIN' || s === 'COMMIT' || s === 'ROLLBACK') {
+    if (s.startsWith('CREATE TABLE') || s.startsWith('ALTER TABLE') || s.startsWith('CREATE INDEX') || s === 'BEGIN' || s === 'COMMIT' || s === 'ROLLBACK') {
       return { rows: [] as T[] };
     }
-    if (s.startsWith('SELECT users.id, users.name, users.progress FROM sessions')) {
+    if (s.startsWith('SELECT users.id, users.name, users.progress, users.progress_version FROM sessions')) {
       const [token, now] = params as [string, number];
       const sess = sessions.get(token);
       if (!sess || sess.expires <= now) return { rows: [] as T[] };
       const u = users.find(x => x.id === sess.user_id);
-      return { rows: (u ? [{ id: u.id, name: u.name, progress: u.progress }] : []) as T[] };
+      return { rows: (u ? [{ id: u.id, name: u.name, progress: u.progress, progress_version: u.progress_version }] : []) as T[] };
     }
     if (s.startsWith('SELECT * FROM users WHERE name = $1')) {
       const u = users.find(x => x.name === params[0]);
       return { rows: (u ? [u] : []) as T[] };
+    }
+    if (s.startsWith('SELECT id, salt, hash FROM users WHERE id = $1')) {
+      const u = users.find(x => x.id === params[0]);
+      return { rows: (u ? [{ id: u.id, salt: u.salt, hash: u.hash }] : []) as T[] };
+    }
+    if (s.startsWith('SELECT progress, progress_version FROM users WHERE id = $1')) {
+      const u = users.find(x => x.id === params[0]);
+      return { rows: (u ? [{ progress: u.progress, progress_version: u.progress_version }] : []) as T[] };
     }
     if (s.startsWith('INSERT INTO users (name, salt, hash)')) {
       const u: MockUser = {
@@ -45,14 +54,55 @@ function createMockPool(): PoolLike {
         name: params[0] as string,
         salt: params[1] as string,
         hash: params[2] as string,
-        progress: null
+        progress: null,
+        progress_version: 0
       };
       users.push(u);
       return { rows: [{ id: u.id, name: u.name }] as T[] };
     }
+    if (s.startsWith('UPDATE users SET progress = $1, progress_version = progress_version + 1, updated_at = NOW() WHERE id = $2 AND progress_version = $3')) {
+      const u = users.find(x => x.id === params[1] && x.progress_version === params[2]);
+      if (!u) return { rows: [] as T[] };
+      u.progress = params[0] as string;
+      u.progress_version += 1;
+      return { rows: [{ progress_version: u.progress_version }] as T[] };
+    }
     if (s.startsWith('UPDATE users SET progress = $1')) {
       const u = users.find(x => x.id === params[1]);
-      if (u) u.progress = params[0] as string;
+      if (!u) return { rows: [] as T[] };
+      u.progress = params[0] as string;
+      u.progress_version += 1;
+      return { rows: [{ progress_version: u.progress_version }] as T[] };
+    }
+    if (s.startsWith('UPDATE users SET salt = $1, hash = $2')) {
+      const u = users.find(x => x.id === params[2]);
+      if (u) {
+        u.salt = params[0] as string;
+        u.hash = params[1] as string;
+      }
+      return { rows: [] as T[] };
+    }
+    if (s.startsWith('DELETE FROM users WHERE id = $1')) {
+      const uid = params[0] as number;
+      const idx = users.findIndex(x => x.id === uid);
+      if (idx >= 0) users.splice(idx, 1);
+      for (const [k, v] of sessions.entries()) {
+        if (v.user_id === uid) sessions.delete(k);
+      }
+      return { rows: [] as T[] };
+    }
+    if (s.startsWith('DELETE FROM sessions WHERE user_id = $1 AND token <> $2')) {
+      const [uid, keepToken] = params as [number, string];
+      for (const [k, v] of sessions.entries()) {
+        if (v.user_id === uid && k !== keepToken) sessions.delete(k);
+      }
+      return { rows: [] as T[] };
+    }
+    if (s.startsWith('DELETE FROM sessions WHERE user_id = $1')) {
+      const uid = params[0] as number;
+      for (const [k, v] of sessions.entries()) {
+        if (v.user_id === uid) sessions.delete(k);
+      }
       return { rows: [] as T[] };
     }
     if (s.startsWith('DELETE FROM sessions WHERE expires < $1')) {
@@ -166,7 +216,7 @@ test('auth-service handles register, duplicate 409, login, progress, internal AI
   });
   assert.equal(regRes.status, 200);
   const regBody = await regRes.json();
-  assert.deepEqual(regBody, { user: { id: 1, name: 'alice_1' }, progress: null });
+  assert.deepEqual(regBody, { user: { id: 1, name: 'alice_1' }, progress: null, progressVersion: 0 });
   const setCookie = regRes.headers.get('set-cookie');
   assert.ok(setCookie && setCookie.includes('HttpOnly') && setCookie.includes('SameSite=Strict'));
   const cookie = setCookie.split(';')[0];
@@ -188,12 +238,24 @@ test('auth-service handles register, duplicate 409, login, progress, internal AI
   const progRes = await fetch(`${srv.base}/api/account/progress`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', Cookie: cookie },
-    body: JSON.stringify({ progress: { learned: 42 } })
+    body: JSON.stringify({ progress: { learned: 42 }, version: 0 })
   });
   assert.equal(progRes.status, 200);
+  assert.deepEqual(await progRes.json(), { ok: true, progressVersion: 1 });
+
+  // Stale version returns 409 Conflict with latest progress
+  const conflictRes = await fetch(`${srv.base}/api/account/progress`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', Cookie: cookie },
+    body: JSON.stringify({ progress: { learned: 1 }, version: 0 })
+  });
+  assert.equal(conflictRes.status, 409);
+  const conflictJson = await conflictRes.json();
+  assert.equal(conflictJson.progressVersion, 1);
+  assert.deepEqual(conflictJson.progress, { learned: 42 });
 
   const meRes = await fetch(`${srv.base}/api/account/me`, { headers: { Cookie: cookie } });
-  assert.deepEqual(await meRes.json(), { user: { id: 1, name: 'alice_1' }, progress: { learned: 42 } });
+  assert.deepEqual(await meRes.json(), { user: { id: 1, name: 'alice_1' }, progress: { learned: 42 }, progressVersion: 1 });
 
   // Internal session check
   const unauthInternal = await fetch(`${srv.base}/internal/session`, { headers: { Cookie: cookie } });
@@ -244,6 +306,35 @@ test('auth-service handles register, duplicate 409, login, progress, internal AI
   assert.equal(q2.allowed, false);
   assert.equal(q2.remaining, 200);
 
+  // Quota refund
+  const qRefundRes = await fetch(`${srv.base}/internal/users/1/quota/refund`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-internal-token': INTERNAL_TOKEN },
+    body: JSON.stringify({ amount: 120 })
+  });
+  assert.equal(qRefundRes.status, 200);
+  const qRefund = await qRefundRes.json();
+  assert.equal(qRefund.remaining, 320);
+
+  // Password change revokes other sessions
+  const secondLoginRes = await fetch(`${srv.base}/api/account/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },
+    body: JSON.stringify({ name: 'alice_1', password: 'strongpassword123' })
+  });
+  const secondCookie = secondLoginRes.headers.get('set-cookie')!.split(';')[0];
+
+  const pwRes = await fetch(`${srv.base}/api/account/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', Cookie: cookie },
+    body: JSON.stringify({ currentPassword: 'strongpassword123', newPassword: 'evenstrongerpassword!' })
+  });
+  assert.equal(pwRes.status, 200);
+  const otherAfterPw = await fetch(`${srv.base}/api/account/me`, { headers: { Cookie: secondCookie } });
+  assert.equal((await otherAfterPw.json()).user, null);
+  const selfAfterPw = await fetch(`${srv.base}/api/account/me`, { headers: { Cookie: cookie } });
+  assert.equal((await selfAfterPw.json()).user.name, 'alice_1');
+
   // Logout
   const logoutRes = await fetch(`${srv.base}/api/account/logout`, {
     method: 'POST',
@@ -252,7 +343,25 @@ test('auth-service handles register, duplicate 409, login, progress, internal AI
   });
   assert.equal(logoutRes.status, 200);
   const afterLogout = await fetch(`${srv.base}/api/account/me`, { headers: { Cookie: cookie } });
-  assert.deepEqual(await afterLogout.json(), { user: null, progress: null });
+  assert.deepEqual(await afterLogout.json(), { user: null, progress: null, progressVersion: 0 });
+
+  // Logout all & account deletion
+  const reloginRes = await fetch(`${srv.base}/api/account/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },
+    body: JSON.stringify({ name: 'alice_1', password: 'evenstrongerpassword!' })
+  });
+  assert.equal(reloginRes.status, 200);
+  const reloginCookie = reloginRes.headers.get('set-cookie')!.split(';')[0];
+
+  const delRes = await fetch(`${srv.base}/api/account`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', Cookie: reloginCookie },
+    body: JSON.stringify({ password: 'evenstrongerpassword!' })
+  });
+  assert.equal(delRes.status, 200);
+  const afterDel = await fetch(`${srv.base}/api/account/me`, { headers: { Cookie: reloginCookie } });
+  assert.deepEqual(await afterDel.json(), { user: null, progress: null, progressVersion: 0 });
 });
 
 test('auth-service enforces trustProxy IP rate limit (12/15min)', async t => {

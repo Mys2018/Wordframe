@@ -413,3 +413,59 @@
     width: 100%;
   }
 }
+
+.forecastPanel {
+  margin-top: 16px;
+}
+
+.forecastBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  align-items: end;
+}
+
+.forecastCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.forecastCount {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.forecastTrack {
+  width: 100%;
+  max-width: 44px;
+  height: 76px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.forecastFill {
+  width: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: height 0.2s ease;
+}
+
+.forecastFill[data-empty='1'] {
+  background: var(--border-strong);
+  opacity: 0.45;
+}
+
+.forecastLabel {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: capitalize;
+  text-align: center;
+}

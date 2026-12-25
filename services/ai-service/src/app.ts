@@ -353,6 +353,20 @@ export function createAiApp(options: AiAppOptions) {
     }
 
     const batchCount = typeof body.count === 'number' ? body.count : 6;
+    let chargedAmount = 0;
+    const refundUnused = async (amountToRefund: number) => {
+      if (!shared || !account || !authClient || !authClient.refundQuota || amountToRefund <= 0) return;
+      const clamped = Math.min(chargedAmount, amountToRefund);
+      if (clamped <= 0) return;
+      try {
+        await authClient.refundQuota(account.id, clamped);
+        chargedAmount -= clamped;
+        quotaCharged = chargedAmount;
+      } catch (err) {
+        console.warn(JSON.stringify({ event: 'quota_refund_failed', userId: account.id, amount: clamped, error: String(err) }));
+      }
+    };
+
     if (shared && account && authClient) {
       const amount = thinkingEvaluate
         ? 1
@@ -377,6 +391,7 @@ export function createAiApp(options: AiAppOptions) {
         });
         return;
       }
+      chargedAmount = amount;
       quotaCharged = amount;
     }
 
@@ -444,6 +459,7 @@ export function createAiApp(options: AiAppOptions) {
               : upstream.status === 429
                 ? 'PlusVibe ограничил запросы. Попробуй позже.'
                 : 'PlusVibe отклонил запрос. Проверь доступ к модели и баланс.';
+        await refundUnused(chargedAmount);
         respond(502, { error });
         return;
       }
@@ -503,6 +519,7 @@ export function createAiApp(options: AiAppOptions) {
           content_len: trimmed.length,
           reasoning_tokens: output.usage?.completion_tokens_details?.reasoning_tokens ?? null
         }));
+        await refundUnused(chargedAmount);
         respond(502, { error: 'Ответ модели пришёл в неверном формате. Попробуй ещё раз.' });
         return;
       }
@@ -516,6 +533,7 @@ export function createAiApp(options: AiAppOptions) {
           content_len: trimmed.length,
           reasoning_tokens: output.usage?.completion_tokens_details?.reasoning_tokens ?? null
         }));
+        await refundUnused(chargedAmount);
         respond(502, {
           error: (batch || thinkingGenerate)
             ? 'Ни одно задание модели не прошло проверку. Попробуй ещё раз или выбери меньше карточек.'
@@ -526,8 +544,18 @@ export function createAiApp(options: AiAppOptions) {
         return;
       }
 
+      if (shared && chargedAmount > 0) {
+        const resObj = result as Record<string, unknown>;
+        if (batch && Array.isArray(resObj.cards) && resObj.cards.length < chargedAmount) {
+          await refundUnused(chargedAmount - resObj.cards.length);
+        } else if (thinkingGenerate && Array.isArray(resObj.items) && resObj.items.length < chargedAmount) {
+          await refundUnused(chargedAmount - resObj.items.length);
+        }
+      }
+
       respond(200, result as Record<string, unknown>);
     } catch (error: unknown) {
+      await refundUnused(chargedAmount);
       const name = (error as { name?: string } | null)?.name;
       const timedOut = name === 'TimeoutError' || name === 'AbortError';
       respond(timedOut ? 504 : 502, {

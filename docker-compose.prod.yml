@@ -1,7 +1,24 @@
 services:
   auth-service:
     environment:
+      NODE_ENV: production
       WORDFRAME_SECURE_COOKIE: "1"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN must be set in production}
+
+  content-service:
+    environment:
+      NODE_ENV: production
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN must be set in production}
+
+  ai-service:
+    environment:
+      NODE_ENV: production
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN must be set in production}
+
+  api-gateway:
+    environment:
+      NODE_ENV: production
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN must be set in production}
 
   frontend:
     ports: !reset []
@@ -9,6 +26,13 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      WORDFRAME_DOMAIN: ${WORDFRAME_DOMAIN:-34.63.233.219}
     depends_on:
       frontend:
         condition: service_healthy

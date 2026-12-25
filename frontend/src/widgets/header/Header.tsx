@@ -14,7 +14,7 @@ const NAV_ITEMS: { id: PageId; href: string; label: string; icon: IconName }[] =
 ];
 
 export function Header() {
-  const { page } = useAppState();
+  const { page, syncStatus } = useAppState();
   const { config } = useContent();
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -86,6 +86,30 @@ export function Header() {
             <div className={styles.quotaSlot} data-quota-wrap="1">
               <QuotaWidget />
             </div>
+          )}
+
+          {user && syncStatus !== 'idle' && syncStatus !== 'saved' && (
+            <span
+              role="status"
+              title={
+                syncStatus === 'saving'
+                  ? 'Сохраняем прогресс…'
+                  : syncStatus === 'offline'
+                    ? 'Нет сети — прогресс сохраняется локально'
+                    : 'Ошибка синхронизации — повторим позже'
+              }
+              style={{
+                fontSize: '12px',
+                fontWeight: 600,
+                padding: '4px 9px',
+                borderRadius: '999px',
+                background: syncStatus === 'error' ? 'var(--bad-bg)' : 'var(--warn-bg)',
+                color: syncStatus === 'error' ? 'var(--bad-ink)' : 'var(--warn-ink)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {syncStatus === 'saving' ? 'Сохранение…' : syncStatus === 'offline' ? 'Офлайн' : 'Не сохранено'}
+            </span>
           )}
 
           {config.localSettings && (

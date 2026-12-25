@@ -65,7 +65,7 @@ describe('content-service', () => {
     assert.equal(body.ok, true);
     assert.equal(body.service, 'content-service');
     assert.deepEqual(body.counts, {
-      words: 1055,
+      words: 1155,
       grammarTopics: 25,
       thinkingTotal: 148
     });
@@ -102,8 +102,8 @@ describe('content-service', () => {
       thinkingData: { en2en: unknown[]; situations: unknown[]; frames: unknown[] };
     };
 
-    assert.equal(body.words.length, 1055);
-    assert.equal(Object.keys(body.glosses).length, 811);
+    assert.equal(body.words.length, 1155);
+    assert.equal(Object.keys(body.glosses).length, 911);
     assert.deepEqual(body.levels, ['A1', 'A2', 'B1', 'B2', 'C1']);
     assert.equal(Object.keys(body.authoredDistractors).length, 45);
     assert.equal(body.grammarTopics.length, 25);
@@ -129,7 +129,7 @@ describe('content-service', () => {
     const resA1 = await fetch(`${baseUrl}/api/content/words?level=A1`);
     assert.equal(resA1.status, 200);
     const bodyA1 = (await resA1.json()) as { words: Array<{ level: string; part: string; phrasal?: boolean }> };
-    assert.ok(bodyA1.words.length > 0 && bodyA1.words.length < 1055);
+    assert.ok(bodyA1.words.length > 0 && bodyA1.words.length < 1155);
     assert.ok(bodyA1.words.every(w => w.level === 'A1'));
 
     const resPhrasal = await fetch(`${baseUrl}/api/content/words?part=phrasal`);
@@ -245,7 +245,7 @@ describe('content-service', () => {
     });
     assert.equal(cardsRes.status, 200);
     const cardsBody = (await cardsRes.json()) as { cards: Array<{ id: string }> };
-    assert.equal(cardsBody.cards.length, 1055);
+    assert.equal(cardsBody.cards.length, 1155);
 
     const cardRes = await fetch(`${baseUrl}/internal/content/cards/A1-0`, {
       headers: { 'x-internal-token': internalToken }
@@ -278,6 +278,29 @@ describe('content-service', () => {
       headers: { 'x-internal-token': internalToken }
     });
     assert.equal(missingTopicRes.status, 404);
+
+    // Card reports moderation endpoints require internal auth
+    const unauthReports = await fetch(`${baseUrl}/internal/card-reports`);
+    assert.equal(unauthReports.status, 401);
+
+    const reportsRes = await fetch(`${baseUrl}/internal/card-reports?status=open`, {
+      headers: { 'x-internal-token': internalToken }
+    });
+    assert.equal(reportsRes.status, 200);
+
+    const badStatusRes = await fetch(`${baseUrl}/internal/card-reports/1`, {
+      method: 'PATCH',
+      headers: { 'x-internal-token': internalToken, 'content-type': 'application/json' },
+      body: JSON.stringify({ status: 'invalid' })
+    });
+    assert.equal(badStatusRes.status, 400);
+
+    const patchRes = await fetch(`${baseUrl}/internal/card-reports/1`, {
+      method: 'PATCH',
+      headers: { 'x-internal-token': internalToken, 'content-type': 'application/json' },
+      body: JSON.stringify({ status: 'resolved' })
+    });
+    assert.equal(patchRes.status, 200);
   });
 
   it('Every CEFR level A1-C1 has at least 8 standard cards for prep, conj, and det with 4 distinct options', async () => {

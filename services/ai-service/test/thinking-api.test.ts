@@ -51,6 +51,10 @@ test('/api/thinking/evaluate validates input, enforces auth/sec-fetch-site/busy 
       const allowed = amount <= remaining;
       if (allowed) remaining -= amount;
       return { allowed, remaining, limit: 500 };
+    },
+    refundQuota: async (_id, amount) => {
+      remaining = Math.min(500, remaining + amount);
+      return { allowed: true, remaining, limit: 500 };
     }
   });
 
@@ -128,8 +132,8 @@ test('/api/thinking/evaluate validates input, enforces auth/sec-fetch-site/busy 
     modelPayload = { ...modelPayload, native: 'Привет world' };
     const badOutRes = await post(validBody);
     assert.equal(badOutRes.status, 502);
-    assert.equal(((await badOutRes.json()) as { quotaCharged: number }).quotaCharged, 1);
-    assert.equal(remaining, 2);
+    assert.equal(((await badOutRes.json()) as { quotaCharged: number }).quotaCharged, 0);
+    assert.equal(remaining, 3);
   } finally {
     await srv.close();
   }
@@ -199,6 +203,10 @@ test('/api/thinking/generate supports en2en, situation, and frame modes with str
       const allowed = amount <= remaining;
       if (allowed) remaining -= amount;
       return { allowed, remaining, limit: 500 };
+    },
+    refundQuota: async (_id, amount) => {
+      remaining = Math.min(500, remaining + amount);
+      return { allowed: true, remaining, limit: 500 };
     }
   });
 
@@ -244,15 +252,16 @@ test('/api/thinking/generate supports en2en, situation, and frame modes with str
     const sitRes = await post({ mode: 'situation', level: 'B2', theme: 'кофейня' });
     assert.equal(sitRes.status, 200);
     const sitData = (await sitRes.json()) as { quotaCharged: number; items: Array<{ category: string }> };
-    assert.equal(sitData.quotaCharged, 3);
+    // Requested default 3, model returned 1 -> refund 2, charge 1, remaining 3
+    assert.equal(sitData.quotaCharged, 1);
     assert.equal(sitData.items.length, 1);
     assert.equal(sitData.items[0].category, 'Кафе и сервис');
-    assert.equal(remaining, 1);
+    assert.equal(remaining, 3);
 
-    const overRes = await post({ mode: 'frame', level: 'B1', count: 2 });
+    const overRes = await post({ mode: 'frame', level: 'B1', count: 4 });
     assert.equal(overRes.status, 429);
     assert.equal(((await overRes.json()) as { quotaCharged: number }).quotaCharged, 0);
-    assert.equal(remaining, 1);
+    assert.equal(remaining, 3);
 
     const frRes = await post({ mode: 'frame', level: 'B1', count: 1 });
     assert.equal(frRes.status, 200);
@@ -260,7 +269,7 @@ test('/api/thinking/generate supports en2en, situation, and frame modes with str
     assert.equal(frData.quotaCharged, 1);
     assert.equal(frData.items.length, 1);
     assert.equal(frData.items[0].frame, 'might as well');
-    assert.equal(remaining, 0);
+    assert.equal(remaining, 2);
   } finally {
     await srv.close();
   }
