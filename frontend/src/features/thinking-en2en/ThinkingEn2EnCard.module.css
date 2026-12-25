@@ -289,6 +289,21 @@
     padding: 15px;
   }
 
+  .cardtop {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .thinkingEnFormat {
+    margin-left: auto;
+  }
+
+  .thinkingEnFormat button {
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
   .prompt {
     margin: 12px 0;
     padding: 12px 15px;
@@ -313,5 +328,14 @@
     min-height: 46px;
     gap: 10px;
     padding: 9px 12px;
+  }
+
+  .answerForm {
+    flex-direction: column;
+  }
+
+  .answerForm button {
+    width: 100%;
+    min-height: 46px;
   }
 }

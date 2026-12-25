@@ -284,7 +284,12 @@ export function StatsDashboard() {
                   data-empty={d.count === 0 ? '1' : undefined}
                 />
               </div>
-              <span className={styles.forecastLabel}>{d.label}</span>
+              <span className={styles.forecastLabel} title={d.label}>
+                <span className={styles.forecastLabelFull}>{d.label}</span>
+                <span className={styles.forecastLabelShort}>
+                  {d.dayOffset === 0 ? 'Сег.' : d.dayOffset === 1 ? 'Зав.' : d.label}
+                </span>
+              </span>
             </div>
           ))}
         </div>

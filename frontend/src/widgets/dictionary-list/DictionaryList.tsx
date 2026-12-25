@@ -509,7 +509,7 @@ export function DictionaryList() {
             <div>
               <h3>Импорт CSV / TSV (Anki, Quizlet)</h3>
               <p className={panelStyles.desc}>
-                Формат строки: слово;перевод;пример;перевод_примера;уровень;теги (или через Tab). До 100 слов за раз.
+                Формат строки: слово; перевод; пример; перевод примера; уровень; теги (или через Tab). До 100 слов за раз.
               </p>
             </div>
             <button
@@ -638,7 +638,7 @@ export function DictionaryList() {
                 type="text"
                 lang="en"
                 maxLength={280}
-                placeholder="Выдели слово скобками [word] или напиши фразу как есть"
+                placeholder="Пример со словом [word]"
                 value={newSentence}
                 onChange={(e) => setNewSentence(e.target.value)}
               />
@@ -649,7 +649,7 @@ export function DictionaryList() {
               <input
                 type="text"
                 maxLength={360}
-                placeholder="Естественный перевод предложения на русский"
+                placeholder="Перевод примера на русский"
                 value={newTranslation}
                 onChange={(e) => setNewTranslation(e.target.value)}
               />

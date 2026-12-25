@@ -111,7 +111,7 @@ export function DailyReviewBanner() {
         </h3>
         <p>{description}</p>
       </div>
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      <div className={styles.bannerActions}>
         {!pending && (
           <button
             type="button"

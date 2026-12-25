@@ -50,6 +50,7 @@
 .createPanel {
   padding: 18px 20px;
   margin-bottom: 16px;
+  overflow: hidden;
 }
 
 .createHead {
@@ -58,6 +59,16 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
+}
+
+.createHead > div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.createHead button {
+  flex-shrink: 0;
 }
 
 .createHead h3 {
@@ -97,6 +108,9 @@
 
 .selectInput {
   padding-right: 34px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
@@ -263,9 +277,14 @@
   }
 
   .dictTab {
+    flex-direction: column;
     justify-content: center;
-    padding: 6px 8px;
-    font-size: 13px;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: 12.5px;
+    line-height: 1.2;
+    text-align: center;
+    min-height: 48px;
   }
 
   .createRow {
@@ -278,8 +297,11 @@
   }
 
   .toolbarSelect {
-    flex: 1 1 140px;
-    font-size: 16px;
+    flex: 1 1 135px;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    font-size: 15px;
   }
 
   .entry {
@@ -292,7 +314,8 @@
   }
 
   .entry .tools button {
-    min-height: 40px;
+    min-width: 42px;
+    min-height: 42px;
   }
 }
 

@@ -104,7 +104,7 @@
 @media (max-width: 680px) {
   .dailyGoal {
     min-width: 95px;
-    margin-left: 0;
+    margin-left: auto;
   }
   .reviewBack {
     white-space: normal;

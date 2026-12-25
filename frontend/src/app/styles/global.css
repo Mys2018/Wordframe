@@ -8,6 +8,7 @@
 
 html {
   scrollbar-width: none;
+  overflow-x: clip;
 }
 
 html::-webkit-scrollbar {
@@ -20,6 +21,7 @@ body {
   color: var(--ink);
   font: 15.5px/1.5 var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 button,

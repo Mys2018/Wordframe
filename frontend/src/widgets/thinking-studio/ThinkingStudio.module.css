@@ -482,29 +482,62 @@
 }
 
 @media (max-width: 680px) {
+  .thinkingSetup {
+    padding: 14px;
+  }
+
   .thinkingModeSwitch {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
+    gap: 4px;
   }
 
   .thinkingModeTab {
-    flex: 1 1 auto;
+    flex: none;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    text-align: center;
     justify-content: center;
     flex-direction: column;
     gap: 2px;
-    padding: 7px 8px;
+    padding: 6px 4px;
+    font-size: 12.5px;
+    line-height: 1.2;
+  }
+
+  .thinkingModeTab small {
+    font-size: 10.5px;
   }
 
   .thinkingSetupControls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
     width: 100%;
     margin-left: 0;
+    gap: 8px;
   }
 
   .filterSelect {
-    flex: 1;
+    min-width: 0;
+    width: 100%;
   }
 
   .filterSelect select {
-    font-size: 16px;
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thinkingNewBtn {
+    white-space: nowrap;
+    min-height: 44px;
   }
 
   .thinkingAiBarInput input {
@@ -522,5 +555,11 @@
   .dailyGoal {
     min-width: 105px;
     margin-left: 0;
+  }
+}
+
+@media (max-width: 680px), (hover: none) {
+  .desktopHint {
+    display: none;
   }
 }

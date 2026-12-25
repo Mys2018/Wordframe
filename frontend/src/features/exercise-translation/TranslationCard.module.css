@@ -306,4 +306,11 @@
     gap: 10px;
     padding: 9px 12px;
   }
+  .answerForm {
+    flex-direction: column;
+  }
+  .answerForm button {
+    width: 100%;
+    min-height: 46px;
+  }
 }

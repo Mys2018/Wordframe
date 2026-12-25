@@ -468,4 +468,32 @@
   color: var(--muted);
   text-transform: capitalize;
   text-align: center;
+  white-space: nowrap;
+}
+
+.forecastLabelShort {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .forecastBars {
+    gap: 4px;
+  }
+
+  .forecastTrack {
+    height: 64px;
+  }
+
+  .forecastLabel {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+
+  .forecastLabelFull {
+    display: none;
+  }
+
+  .forecastLabelShort {
+    display: inline;
+  }
 }

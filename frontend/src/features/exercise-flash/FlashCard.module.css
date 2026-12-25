@@ -102,38 +102,6 @@
   margin-left: auto;
 }
 
-.flashBad {
-  border-color: var(--bad-border);
-  color: var(--bad-ink);
-}
-
-.flashBad:hover {
-  background: var(--bad-bg);
-}
-
-@media (max-width: 680px) {
-  .flashCard {
-    height: 245px;
-  }
-  .rateActions {
-    width: 100%;
-    margin-left: 0;
-  }
-  .rateActions button {
-    flex: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flashInner {
-    transition: none;
-  }
-}
-
-.rateActions {
-  flex-wrap: wrap;
-}
-
 .rateActions button {
   display: inline-flex;
   flex-direction: column;
@@ -162,4 +130,41 @@
 .flashEasy {
   border-color: var(--ok-border);
   color: var(--ok-ink);
+}
+
+.flashBad {
+  border-color: var(--bad-border);
+  color: var(--bad-ink);
+}
+
+.flashBad:hover {
+  background: var(--bad-bg);
+}
+
+@media (max-width: 680px) {
+  .flashCard {
+    height: 255px;
+  }
+  .flashFace {
+    padding: 16px;
+    gap: 7px;
+  }
+  .rateActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin-left: 0;
+  }
+  .rateActions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashInner {
+    transition: none;
+  }
 }

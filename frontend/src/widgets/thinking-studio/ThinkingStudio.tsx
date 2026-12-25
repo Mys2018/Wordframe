@@ -711,7 +711,7 @@ export function ThinkingStudio() {
         )}
 
         <div className={styles.actions}>
-          <span className={panelStyles.meta}>
+          <span className={`${panelStyles.meta} ${aiReady ? styles.desktopHint : ''}`}>
             {aiReady
               ? 'Ctrl+Enter — разобрать с ИИ'
               : isSit
@@ -822,7 +822,7 @@ export function ThinkingStudio() {
                 type="text"
                 maxLength={200}
                 autoComplete="off"
-                placeholder="Тема для ИИ (необязательно): работа, поездки, переговоры…"
+                placeholder="Тема для ИИ: работа, поездки, переговоры…"
                 value={aiTheme}
                 onChange={(e) => setAiTheme(e.target.value)}
               />
