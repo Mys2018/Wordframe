@@ -35,7 +35,7 @@ export function FlashCard({ session, card, onFlip, onRate, onReport }: FlashCard
 
   return (
     <section className={`${panelStyles.panel} ${cardStyles.exercise} ${styles.flashExercise}`}>
-      <div className={cardStyles.cardtop}>
+      <div className={`${cardStyles.cardtop} ${styles.cardtop}`}>
         <span className={panelStyles.counter}>
           <strong>{card.level}</strong> Карточка {session.pos + 1} / {session.ids.length}
         </span>
