@@ -23,6 +23,8 @@ export const RANKS: readonly RankTier[] = [
 
 export const DAILY_GOAL_BONUS_XP = 30;
 export const THINKING_BASE_XP = 15;
+export const STREAK_FREEZE_COST = 150;
+export const MAX_STREAK_FREEZES = 2;
 
 export interface RankProgress {
   level: number;
@@ -189,7 +191,7 @@ export function evaluateAchievements(
   const masteredCount = recordsEntries.filter(
     ([id, r]) => (!bank || bank.has(id)) && (r?.reviewStage || 0) >= 4
   ).length;
-  const streaks = computeStreaks(state.days || {}, today);
+  const streaks = computeStreaks(state.days || {}, today, state.frozenDays || []);
   const ctx: AchievementContext = {
     totalAnswers,
     bestCombo: state.bestCombo || 0,

@@ -6,7 +6,10 @@ import type {
   CardReportPayload,
   ContentBootstrap,
   CustomAiConfig,
+  DialogueSummaryResult,
+  DialogueTurnResponse,
   GrammarExercise,
+  ReadingStoryResult,
   ThinkingEvalResult,
   WordCard,
   WordContext,
@@ -127,7 +130,12 @@ export const api = {
 
   getSettings: () => requestJson<AiSettings>('/api/settings'),
 
-  saveSettings: (payload: { model: string; keySource?: 'shared' | 'personal'; apiKey?: string }) =>
+  saveSettings: (payload: {
+    model: string;
+    keySource?: 'shared' | 'personal';
+    apiKey?: string;
+    clearPersonalKey?: boolean;
+  }) =>
     requestJson<AiSettings>('/api/settings', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -164,6 +172,18 @@ export const api = {
 
   generateThinking: (payload: Record<string, unknown>, customAi?: CustomAiConfig | null) =>
     requestJson<{ items: Record<string, unknown>[]; quotaCharged?: number | null }>('/api/thinking/generate', {
+      method: 'POST',
+      body: JSON.stringify(withCustomAiPayload(payload, customAi)),
+    }),
+
+  dialogueThinking: (payload: Record<string, unknown>, customAi?: CustomAiConfig | null) =>
+    requestJson<DialogueTurnResponse | DialogueSummaryResult>('/api/thinking/dialogue', {
+      method: 'POST',
+      body: JSON.stringify(withCustomAiPayload(payload, customAi)),
+    }),
+
+  generateReadingStory: (payload: Record<string, unknown>, customAi?: CustomAiConfig | null) =>
+    requestJson<ReadingStoryResult>('/api/reading/story', {
       method: 'POST',
       body: JSON.stringify(withCustomAiPayload(payload, customAi)),
     }),

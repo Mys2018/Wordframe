@@ -53,7 +53,7 @@ export class HttpAuthClient implements AuthClient {
 
   async saveAiSettings(
     userId: number | string,
-    payload: { source: 'shared' | 'personal'; apiKey?: string; model: string }
+    payload: { source: 'shared' | 'personal'; apiKey?: string; model: string; clearPersonalKey?: boolean }
   ): Promise<void> {
     const res = await this.fetchFn(`${this.baseUrl}/internal/users/${encodeURIComponent(String(userId))}/ai-settings`, {
       method: 'PUT',

@@ -59,6 +59,7 @@ export function TrainingSetup({ gap }: { gap: boolean }) {
     ['typed', 'Свой ответ'],
     ['listen', 'Аудирование'],
     ['speak', 'Произношение'],
+    ['scramble', 'Сборка фразы'],
     ['gap', 'Пропуски'],
     ['flash', 'Карточки'],
   ];
@@ -211,7 +212,10 @@ export function TrainingSetup({ gap }: { gap: boolean }) {
           <select
             id="practice-exercise"
             value={exercise}
-            onChange={(e) => handleExerciseChange(e.target.value)}
+            onChange={(e) => {
+              handleExerciseChange(e.target.value);
+              e.currentTarget.blur();
+            }}
           >
             {formats.map(([value, label]) => (
               <option key={value} value={value}>

@@ -1,8 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useAppState, useContent } from '@/entities/session';
-import { evaluateAchievements, evaluateDailyQuests, getRankProgress } from '@/entities/gamification';
+import {
+  evaluateAchievements,
+  evaluateDailyQuests,
+  getRankProgress,
+  MAX_STREAK_FREEZES,
+  STREAK_FREEZE_COST,
+} from '@/entities/gamification';
 import { isThinkingDone, thinkingPool } from '@/entities/thinking';
 import { cardsAtLevel, gameCollection, weakWordIds, wordsDue } from '@/entities/word';
+import { PlacementTestModal } from '@/features/placement-test';
 import { ProgressBackup } from '@/features/progress-backup';
 import { calendarDay, computeReviewForecast, computeStreaks, day, dayNumberToKey, heatmapDateFormat, shuffle } from '@/shared/lib';
 import { buttonStyles, Icon, panelStyles } from '@/shared/ui';
@@ -11,31 +18,53 @@ import styles from './StatsDashboard.module.css';
 const DAILY_GOALS = [10, 20, 30, 50] as const;
 
 export function StatsDashboard() {
-  const { words, levels, gapBank, thinkingData } = useContent();
-  const { state, bank, buildSession, updateState, navigate } = useAppState();
+  const { words, levels, grammarTopics, gapBank, thinkingData } = useContent();
+  const { state, bank, buildSession, newWorkout, updateState, navigate, buyStreakFreeze } = useAppState();
+  const [placementOpen, setPlacementOpen] = useState(false);
 
   const today = calendarDay();
   const todayKey = day();
 
-  const { count, correct, streaks, weakIds, weekAnswers, masteredCount, dueCount } = useMemo(() => {
+  const { count, correct, streaks, weakIds, weekAnswers, prevWeekAnswers, masteredCount, dueCount, weakestTopics } = useMemo(() => {
     const records = Object.entries(state.records);
     const totalCount = records.reduce((total, [, r]) => total + r.n, 0);
     const totalCorrect = records.reduce((total, [, r]) => total + r.ok, 0);
     const mastered = records.filter(([id, r]) => bank.has(id) && (r.reviewStage || 0) >= 4).length;
     let last7 = 0;
+    let prev7 = 0;
     for (let offset = 0; offset < 7; offset++) {
       last7 += state.days[dayNumberToKey(today - offset)] || 0;
+      prev7 += state.days[dayNumberToKey(today - 7 - offset)] || 0;
     }
+    const topicPerf = grammarTopics
+      .map((topic) => {
+        let n = 0;
+        let ok = 0;
+        for (const ex of topic.exercises) {
+          const r = state.records[ex.id];
+          if (r) {
+            n += r.n;
+            ok += r.ok;
+          }
+        }
+        return { topic, n, ok, acc: n ? ok / n : 1 };
+      })
+      .filter((t) => t.n > 0 && t.ok < t.n)
+      .sort((a, b) => a.acc - b.acc)
+      .slice(0, 2);
+
     return {
       count: totalCount,
       correct: totalCorrect,
-      streaks: computeStreaks(state.days, today),
+      streaks: computeStreaks(state.days, today, state.frozenDays),
       weakIds: weakWordIds(state.records, bank),
       weekAnswers: last7,
+      prevWeekAnswers: prev7,
       masteredCount: mastered,
       dueCount: wordsDue(state.records, state.saved, bank, today).length,
+      weakestTopics: topicPerf,
     };
-  }, [bank, state.days, state.records, state.saved, today]);
+  }, [bank, grammarTopics, state.days, state.frozenDays, state.records, state.saved, today]);
 
   const rank = useMemo(() => getRankProgress(state.xp), [state.xp]);
   const quests = useMemo(() => evaluateDailyQuests(state, todayKey), [state, todayKey]);
@@ -202,7 +231,70 @@ export function StatsDashboard() {
               </li>
             ))}
           </ul>
+          <div className={styles.freezeRow}>
+            <span>
+              <Icon name="shield" className={styles.inlineIcon} /> Заморозки серии:{' '}
+              <strong>
+                {state.streakFreezes} / {MAX_STREAK_FREEZES}
+              </strong>
+            </span>
+            <button
+              type="button"
+              className={buttonStyles.quietbtn}
+              disabled={state.streakFreezes >= MAX_STREAK_FREEZES || state.xp < STREAK_FREEZE_COST}
+              onClick={buyStreakFreeze}
+            >
+              Купить ({STREAK_FREEZE_COST} XP)
+            </button>
+          </div>
         </div>
+      </section>
+
+      <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.goalPanel}`}>
+        <div className={styles.goalRow}>
+          <div>
+            <h3>Недельный итог</h3>
+            <p className={panelStyles.desc}>
+              За 7 дней: <strong>{weekAnswers}</strong> отв.
+              {prevWeekAnswers > 0
+                ? ` (${weekAnswers >= prevWeekAnswers ? '+' : ''}${weekAnswers - prevWeekAnswers} к прошлой неделе)`
+                : ''}
+              {' · '}Закреплено: <strong>{masteredCount}</strong>
+              {' · '}Кальки в книге:{' '}
+              <a href="#thinking" style={{ textDecoration: 'underline' }}>
+                {state.savedCalques.filter((c) => !c.resolved).length}
+              </a>
+            </p>
+          </div>
+          <button
+            type="button"
+            className={buttonStyles.quietbtn}
+            onClick={() => setPlacementOpen(true)}
+          >
+            <Icon name="compass" /> Пройти тест уровня
+          </button>
+        </div>
+        {weakestTopics.length > 0 && (
+          <div className={styles.weakTopicsRow}>
+            <span className={panelStyles.meta}>Слабые темы грамматики:</span>
+            {weakestTopics.map(({ topic, ok, n }) => (
+              <button
+                key={topic.id}
+                type="button"
+                className={buttonStyles.quietbtn}
+                onClick={() => {
+                  updateState((prev) => {
+                    const next = { ...prev, mode: 'gap' as const, gapTopic: topic.id, activeAiDeck: false, review: null };
+                    return { ...next, sessions: { ...prev.sessions, [`gap:${topic.id}`]: newWorkout(next) } };
+                  });
+                  navigate('practice');
+                }}
+              >
+                {topic.title} ({Math.round((100 * ok) / n)}%) — отработать
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.heatmapPanel}`}>
@@ -394,6 +486,7 @@ export function StatsDashboard() {
       </div>
 
       <ProgressBackup />
+      <PlacementTestModal open={placementOpen} onClose={() => setPlacementOpen(false)} />
     </>
   );
 }

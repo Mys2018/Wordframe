@@ -1,0 +1,246 @@
+.wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.scenarios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scenarioCard {
+  display: grid;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  text-align: left;
+  align-content: start;
+}
+
+.scenarioCard:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.scenarioMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.scenarioLevel {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font: 700 11px/1.2 var(--font-mono);
+}
+
+.scenarioCard b {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.scenarioCard small {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.customForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.customForm input {
+  flex: 1 1 220px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--ink);
+}
+
+.chatBox {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+}
+
+.chatHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chatGoal {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.transcript {
+  display: grid;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bubble {
+  max-width: 86%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.bubbleAssistant {
+  justify-self: start;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.bubbleUser {
+  justify-self: end;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+
+.bubbleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bubbleRu {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.coachTip {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.nudgeBox {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--info-bg);
+  color: var(--info-ink);
+  font-size: 13px;
+}
+
+.composer {
+  display: grid;
+  gap: 8px;
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 15px;
+  resize: vertical;
+}
+
+.composerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.micActive {
+  background: var(--bad-bg) !important;
+  border-color: var(--bad-border) !important;
+  color: var(--bad-ink) !important;
+}
+
+.errorBox {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bad-bg);
+  border: 1px solid var(--bad-border);
+  color: var(--bad-ink);
+  font-size: 13.5px;
+}
+
+.summary {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+}
+
+.summarySection {
+  display: grid;
+  gap: 6px;
+}
+
+.summaryLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.impItem {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--surface);
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.chunkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+@media (max-width: 680px) {
+  .scenarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chatBox {
+    padding: 14px;
+  }
+  .bubble {
+    max-width: 96%;
+  }
+  .composerActions button {
+    flex: 1 1 auto;
+  }
+}

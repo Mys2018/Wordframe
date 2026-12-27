@@ -7,7 +7,7 @@ const englishWord = /^[a-z]+(?:[' -][a-z]+)*$/i;
 
 const clean = (value: unknown, limit: number): value is string =>
   typeof value === 'string' && value.trim().length > 0
-  && value.length <= limit && !/[<>&\x00-\x1f]/.test(value);
+  && value.length <= limit && !/[<>\x00-\x1f]/.test(value);
 
 const cleanMultiline = (value: unknown, limit: number): string | null => {
   if (typeof value !== 'string' || value.length > limit) return null;
@@ -24,7 +24,7 @@ const russian = (value: unknown, limit: number): value is string =>
 
 const validTheme = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0
-  && value.trim().length <= 200 && !/[<>&\x00-\x1f]/.test(value);
+  && value.trim().length <= 200 && !/[<>\x00-\x1f]/.test(value);
 
 const normKey = (value: string): string =>
   value.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'")
@@ -52,6 +52,13 @@ function uniqueStrings(list: unknown, validator: (item: string) => boolean): str
   return out;
 }
 
+export interface ChunkDetail {
+  phrase: string;
+  translationRu: string;
+  example: string;
+  exampleRu: string;
+}
+
 export function evaluateSpec(rawBody: unknown): GenerationSpec<{
   score: number;
   verdict: string;
@@ -59,6 +66,7 @@ export function evaluateSpec(rawBody: unknown): GenerationSpec<{
   native: string;
   calque: string;
   chunks: string[];
+  chunkDetails?: ChunkDetail[];
 }> | undefined {
   if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) return undefined;
   const body = rawBody as Record<string, unknown>;
@@ -109,8 +117,9 @@ export function evaluateSpec(rawBody: unknown): GenerationSpec<{
       + '"corrected": "minimal grammatically correct English version of the learner\'s own answer", '
       + '"native": "natural idiomatic English version a native speaker would say in this situation", '
       + '"calque": "Russian explanation of Russian-to-English calque / literal translation if present, or empty string \\"\\" if none", '
-      + '"chunks": ["0 to 4 short reusable English chunks/collocations from the native phrasing"]}. '
-      + 'Use plain text without HTML or Markdown. Keep corrected, native, and chunks strictly in English (no Cyrillic). Keep verdict (and non-empty calque) in Russian.',
+      + '"chunks": ["0 to 4 short reusable English chunks/collocations from the native phrasing"], '
+      + '"chunkDetails": [{"phrase":"exact chunk","translationRu":"concise Russian meaning","example":"short English sentence containing [exact chunk]","exampleRu":"Russian translation of example"}]}. '
+      + 'Use plain text without HTML or Markdown. Keep corrected, native, chunks, phrase, and example strictly in English (no Cyrillic). Keep verdict, translationRu, exampleRu (and non-empty calque) in Russian.',
     input,
     validate(rawResult: unknown) {
       if (!rawResult || typeof rawResult !== 'object' || Array.isArray(rawResult)) return undefined;
@@ -127,7 +136,38 @@ export function evaluateSpec(rawBody: unknown): GenerationSpec<{
       if (!Array.isArray(result.chunks) || result.chunks.length > 4) return undefined;
       const chunks = uniqueStrings(result.chunks, c => english(c, 100));
       if (!chunks) return undefined;
-      return { score: result.score, verdict, corrected, native, calque, chunks };
+      const out: {
+        score: number;
+        verdict: string;
+        corrected: string;
+        native: string;
+        calque: string;
+        chunks: string[];
+        chunkDetails?: ChunkDetail[];
+      } = { score: result.score, verdict, corrected, native, calque, chunks };
+      if (Array.isArray(result.chunkDetails)) {
+        const validDetails: ChunkDetail[] = [];
+        for (const item of result.chunkDetails.slice(0, 4)) {
+          if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+          const d = item as Record<string, unknown>;
+          const phrase = typeof d.phrase === 'string' ? d.phrase.trim() : '';
+          const translationRu = typeof d.translationRu === 'string' ? d.translationRu.trim() : '';
+          const example = typeof d.example === 'string' ? d.example.trim() : '';
+          const exampleRu = typeof d.exampleRu === 'string' ? d.exampleRu.trim() : '';
+          if (
+            english(phrase, 100) &&
+            russian(translationRu, 120) &&
+            english(example, 260) &&
+            russian(exampleRu, 320)
+          ) {
+            validDetails.push({ phrase, translationRu, example, exampleRu });
+          }
+        }
+        if (validDetails.length > 0) {
+          out.chunkDetails = validDetails;
+        }
+      }
+      return out;
     }
   };
 }
@@ -150,7 +190,7 @@ export function thinkingGenerateSpec(
   const history = body.history === undefined ? [] : body.history;
   if (!Array.isArray(history) || history.length > 200
     || !history.every(entry => typeof entry === 'string' && entry.trim().length > 0
-      && entry.length <= 300 && !/[<>&\x00-\x1f]/.test(entry))) return undefined;
+      && entry.length <= 300 && !/[<>\x00-\x1f]/.test(entry))) return undefined;
 
   const seenHistory = new Set((history as string[]).map(normKey).filter(Boolean));
   const candidates = Math.min(7, count + 2);

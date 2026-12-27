@@ -1,0 +1,81 @@
+.prompt {
+  display: grid;
+  gap: 8px;
+}
+
+.translation {
+  font-size: clamp(19px, 2.8vw, 23px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 60px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-2);
+  align-items: center;
+}
+
+.slotsPlaceholder {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 4px;
+}
+
+.tile {
+  min-height: 40px;
+  padding: 7px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: var(--control-shadow);
+}
+
+.tile:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.tilePlaced {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.tileUsed {
+  opacity: 0.35;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.feedbackPhrase {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+@media (max-width: 680px) {
+  .tile {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}

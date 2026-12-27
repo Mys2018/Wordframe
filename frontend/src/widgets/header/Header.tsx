@@ -10,6 +10,7 @@ const NAV_ITEMS: { id: PageId; href: string; label: string; icon: IconName }[] =
   { id: 'dictionary', href: '#dictionary', label: 'Словарь', icon: 'book' },
   { id: 'grammar', href: '#grammar', label: 'Грамматика', icon: 'grammar' },
   { id: 'thinking', href: '#thinking', label: 'Мышление', icon: 'brain' },
+  { id: 'reading', href: '#reading', label: 'Чтение', icon: 'file-text' },
   { id: 'stats', href: '#stats', label: 'Прогресс', icon: 'chart' },
 ];
 

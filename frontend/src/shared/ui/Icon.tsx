@@ -29,7 +29,15 @@ export type IconName =
   | 'trophy'
   | 'plus'
   | 'trash'
-  | 'mic';
+  | 'mic'
+  | 'eye'
+  | 'eye-off'
+  | 'shield'
+  | 'message'
+  | 'file-text'
+  | 'compare'
+  | 'compass'
+  | 'puzzle';
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
@@ -157,6 +165,49 @@ function renderPaths(name: IconName) {
           <rect x="9" y="3" width="6" height="11" rx="3" />
           <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
         </>
+      );
+    case 'eye':
+      return (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      );
+    case 'eye-off':
+      return (
+        <>
+          <path d="M10.7 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a18.2 18.2 0 0 1-3.2 4.3M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 5.4-1.6" />
+          <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
+        </>
+      );
+    case 'shield':
+      return <path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3Z" />;
+    case 'message':
+      return <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />;
+    case 'file-text':
+      return (
+        <>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+        </>
+      );
+    case 'compare':
+      return (
+        <>
+          <rect x="3" y="4" width="7" height="16" rx="1.5" />
+          <rect x="14" y="4" width="7" height="16" rx="1.5" />
+        </>
+      );
+    case 'compass':
+      return (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z" />
+        </>
+      );
+    case 'puzzle':
+      return (
+        <path d="M14 4a2 2 0 1 1 0 4h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H6v-4a2 2 0 1 0 0-4V8h4a2 2 0 1 1 4-4Z" />
       );
   }
 }

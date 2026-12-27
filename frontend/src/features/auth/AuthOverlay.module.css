@@ -87,3 +87,54 @@
 .error:empty {
   display: none;
 }
+
+.hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordWrap input {
+  padding-right: 44px;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.eyeBtn:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.guestRow {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.guestBtn {
+  width: 100%;
+  min-height: 42px;
+  justify-content: center;
+  font-weight: 600;
+}

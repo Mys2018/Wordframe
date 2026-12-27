@@ -143,42 +143,29 @@
   display: none;
 }
 
-@media (max-width: 950px) and (min-width: 681px) {
+@media (max-width: 1200px) and (min-width: 1041px) {
   .navwrap {
-    gap: 16px;
-  }
-  .navLink {
-    gap: 6px;
-    padding-inline: 9px;
-  }
-}
-
-@media (max-width: 850px) {
-  .navwrap {
+    gap: 14px;
     padding-inline: 22px;
   }
-}
-
-@media (max-width: 760px) and (min-width: 681px) {
   .navLink {
     font-size: 14px;
-  }
-  .navLink svg {
-    display: none;
+    gap: 6px;
+    padding: 8px 11px;
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 1040px) {
   .header {
     position: relative;
     z-index: 30;
   }
   .navwrap {
-    height: 58px;
+    height: 60px;
     flex-wrap: nowrap;
     justify-content: space-between;
     gap: 8px;
-    padding-inline: clamp(12px, 3.6vw, 20px);
+    padding-inline: clamp(14px, 3.6vw, 24px);
     padding-block: 7px;
   }
   .brand {
@@ -192,7 +179,7 @@
     display: grid;
     place-content: center;
     gap: 4px;
-    width: 40px;
+    width: 42px;
     min-height: 44px;
     margin-left: auto;
     border: 1px solid var(--border-strong);

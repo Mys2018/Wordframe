@@ -367,3 +367,113 @@
     font-size: 13px;
   }
 }
+
+.modeSwitch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  gap: 3px;
+}
+
+.modeSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.modeSwitch button[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+.trapBox {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.timelinesPair {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.miniTimelineCard {
+  padding: 13px 15px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  display: grid;
+  gap: 6px;
+}
+
+.contrastTableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.contrastTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.contrastTable th,
+.contrastTable td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.contrastTable th {
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.pairExamples {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.pairRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pairSide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+@media (max-width: 720px) {
+  .timelinesPair,
+  .pairRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -12,6 +12,7 @@ import { api, ApiError } from '@/shared/api/client';
 import {
   calendarDay,
   day,
+  evaluateStreakFreezeAutoUse,
   phrasalOptions,
   scheduleReview,
   scheduleReviewGrade,
@@ -26,6 +27,8 @@ import {
   applyLearningProgress,
   DAILY_GOAL_BONUS_XP,
   evaluateAchievements,
+  MAX_STREAK_FREEZES,
+  STREAK_FREEZE_COST,
 } from '@/entities/gamification';
 import { allParts, cardsAtLevel, isTranslationMode, olderAiOptions } from '@/entities/word';
 import { DEFAULT_APP_STATE, mergeAppStates, normalizeAppState, workoutKey } from '@/entities/user';
@@ -77,6 +80,10 @@ interface AppStateContextValue {
   saveThinkingAiItems: (mode: ThinkingMode, items: (ThinkingEn2En | ThinkingSituation | ThinkingFrame)[]) => void;
   resetWordErrors: (id: string) => void;
   awardThinkingXp: (cardId: string, score?: number, countDay?: boolean) => void;
+  awardReadingXp: (amount: number) => void;
+  addCalques: (entries: Array<{ prompt: string; userAnswer: string; calque: string; native: string }>) => void;
+  toggleCalqueResolved: (id: string) => void;
+  buyStreakFreeze: () => boolean;
   aiCount: number;
   setAiCount: (count: number) => void;
   filtersOpen: boolean;
@@ -108,6 +115,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const syncTimerRef = useRef<number | undefined>(undefined);
   const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const inFlightRef = useRef(false);
   const pendingDirtyRef = useRef(false);
   const progressVersionRef = useRef(0);
   const latestStateRef = useRef<AppState>(state);
@@ -189,13 +197,36 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
 
     const normalized = normalizeAppState(initial, validLevels, topicsById);
+    const freezeCheck = evaluateStreakFreezeAutoUse(
+      normalized.days,
+      normalized.frozenDays,
+      normalized.streakFreezes,
+      calendarDay()
+    );
+    let finalState = normalized;
+    if (freezeCheck.consumed && freezeCheck.frozenDayKey) {
+      finalState = {
+        ...normalized,
+        streakFreezes: Math.max(0, normalized.streakFreezes - 1),
+        frozenDays: [...normalized.frozenDays, freezeCheck.frozenDayKey].slice(-60),
+      };
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(finalState));
+      } catch {}
+      note('Заморозка серии защитила твой стрик за вчера!');
+    }
     progressVersionRef.current = remoteProgressVersion;
-    knownAchievementsRef.current = new Set(normalized.unlockedAchievements);
-    goalBonusNotifiedDayRef.current = normalized.dailyMeta.goalBonusClaimed ? normalized.dailyMeta.date : '';
-    setState(normalized);
+    knownAchievementsRef.current = new Set(finalState.unlockedAchievements);
+    goalBonusNotifiedDayRef.current = finalState.dailyMeta.goalBonusClaimed ? finalState.dailyMeta.date : '';
+    setState(finalState);
     setInitializedFor(initToken);
-    if (user) setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'saved');
-  }, [contentLoading, initializedFor, remoteProgress, remoteProgressVersion, storageKey, topicsById, user, validLevels]);
+    if (user) {
+      setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'saved');
+      if (freezeCheck.consumed || (initial && !remoteProgress)) {
+        pendingDirtyRef.current = true;
+      }
+    }
+  }, [contentLoading, initializedFor, note, remoteProgress, remoteProgressVersion, storageKey, topicsById, user, validLevels]);
 
   const flushSave = useCallback(
     async (next: AppState, keepalive = false) => {
@@ -204,10 +235,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setSyncStatus('offline');
         return;
       }
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
       const snapshot = JSON.stringify(next);
+      const bodyBytes = new TextEncoder().encode(
+        JSON.stringify({ progress: next, version: progressVersionRef.current })
+      ).length;
+      const useKeepalive = keepalive && bodyBytes <= 58_000;
       setSyncStatus('saving');
       try {
-        const res = await api.saveProgress(next, progressVersionRef.current, keepalive);
+        const res = await api.saveProgress(next, progressVersionRef.current, useKeepalive);
         if (typeof res.progressVersion === 'number') {
           progressVersionRef.current = res.progressVersion;
         }
@@ -230,7 +267,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             try {
               localStorage.setItem(storageKey, JSON.stringify(merged));
             } catch {}
-            const retryRes = await api.saveProgress(merged, serverVersion, keepalive);
+            const retryBytes = new TextEncoder().encode(
+              JSON.stringify({ progress: merged, version: serverVersion })
+            ).length;
+            const retryRes = await api.saveProgress(merged, serverVersion, keepalive && retryBytes <= 58_000);
             if (typeof retryRes.progressVersion === 'number') {
               progressVersionRef.current = retryRes.progressVersion;
             }
@@ -245,6 +285,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         }
         setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
         note('Не удалось сохранить прогресс на сервере. Он остался в браузере.');
+      } finally {
+        inFlightRef.current = false;
       }
     },
     [note, storageKey, topicsById, user, validLevels]
@@ -265,7 +307,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         syncTimerRef.current = window.setTimeout(() => {
           syncQueueRef.current = syncQueueRef.current
             .catch(() => {})
-            .then(() => flushSave(next, false));
+            .then(() => flushSave(latestStateRef.current, false));
         }, 500);
       }
     },
@@ -275,7 +317,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) return;
     const handleFlush = () => {
-      if (!pendingDirtyRef.current) return;
+      if (!pendingDirtyRef.current || inFlightRef.current) return;
       window.clearTimeout(syncTimerRef.current);
       void flushSave(latestStateRef.current, true);
     };
@@ -391,7 +433,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const page = useMemo<PageId>(() => {
     const [section] = route;
     if (section === 'settings' && config.localSettings) return 'settings';
-    if (['stats', 'dictionary', 'grammar', 'thinking'].includes(section)) return section as PageId;
+    if (['stats', 'dictionary', 'grammar', 'thinking', 'reading'].includes(section)) return section as PageId;
     return 'practice';
   }, [config.localSettings, route]);
 
@@ -460,11 +502,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         const todayKey = day();
         if (n !== -1) {
           const prevRec = nextRecords[id] ?? { n: 0, ok: 0 };
-          const rec = { ...prevRec, n: prevRec.n + 1, ok: prevRec.ok + (n === 0 ? 1 : 0) };
+          const rec = { ...prevRec, n: prevRec.n + 1, ok: prevRec.ok + (n === 0 ? 1 : 0), updatedAt: Date.now() };
           const mode: PracticeMode = isDaily
             ? (prev.dailyReview?.itemModes?.[id] || prev.dailyReview?.direction || prev.mode)
             : prev.mode;
-          if (isTranslationMode(mode) || mode === 'listen' || mode === 'flash' || mode === 'speak') {
+          if (isTranslationMode(mode) || mode === 'listen' || mode === 'flash' || mode === 'speak' || mode === 'scramble') {
             scheduleReview(rec, n === 0, calendarDay());
           }
           nextRecords[id] = rec;
@@ -514,8 +556,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     (grade: ReviewGrade) => {
       const rating: 0 | 1 = grade === 1 ? 1 : 0;
       updateState((prev) => {
+        const isDaily = route[0] === 'practice' && route[1] === 'review' && Boolean(prev.dailyReview);
         const wKey = workoutKey(prev);
-        const cur = prev.review ?? prev.sessions[wKey] ?? activeSession;
+        const cur = isDaily ? prev.dailyReview! : prev.review ?? prev.sessions[wKey] ?? activeSession;
         const id = cur.ids[cur.pos];
         if (!id) return prev;
         const nextPos = cur.pos + 1;
@@ -529,6 +572,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           const rec = { ...(nextRecords[id] ?? { n: 0, ok: 0 }) };
           rec.n++;
           if (rating === 0) rec.ok++;
+          rec.updatedAt = Date.now();
           scheduleReviewGrade(rec, grade, calendarDay());
           nextRecords[id] = rec;
           nextDays[dKey] = (nextDays[dKey] || 0) + 1;
@@ -544,7 +588,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             unlockedAchievements: gam.unlockedAchievements,
           };
         }
-        if (nextPos >= cur.ids.length && prev.infinite && !prev.review && !prev.activeAiDeck) {
+        if (!isDaily && nextPos >= cur.ids.length && prev.infinite && !prev.review && !prev.activeAiDeck) {
           return {
             ...prev,
             ...gamFields,
@@ -554,6 +598,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           };
         }
         const updated = { ...cur, answers: nextAnswers, pos: nextPos, flashFlipped: false };
+        if (isDaily) {
+          return { ...prev, ...gamFields, records: nextRecords, days: nextDays, dailyReview: updated };
+        }
         return prev.review
           ? { ...prev, ...gamFields, records: nextRecords, days: nextDays, review: updated }
           : { ...prev, ...gamFields, records: nextRecords, days: nextDays, sessions: { ...prev.sessions, [wKey]: updated } };
@@ -562,7 +609,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setGapRuleOpen(false);
       setFiltersOpen(false);
     },
-    [activeSession, bank, newWorkout, updateState]
+    [activeSession, bank, newWorkout, route, updateState]
   );
 
   const saveWord = useCallback(
@@ -586,7 +633,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       updateState((prev) => {
         const customCards = [card, ...prev.customCards.filter((c) => c.id !== card.id)].slice(0, 300);
         const saved = [card.id, ...prev.saved.filter((id) => id !== card.id)];
-        const nextState = { ...prev, customCards, saved };
+        const nextWordTags = { ...prev.wordTags };
+        if (Array.isArray(card.tags) && card.tags.length > 0) {
+          const cleaned = [...new Set(card.tags.map((t) => t.trim().toLowerCase().slice(0, 24)).filter(Boolean))].slice(0, 5);
+          if (cleaned.length > 0) nextWordTags[card.id] = cleaned;
+        }
+        const nextState = { ...prev, customCards, saved, wordTags: nextWordTags };
         const { unlockedIds } = evaluateAchievements(nextState, bank);
         return { ...nextState, unlockedAchievements: unlockedIds };
       });
@@ -737,6 +789,87 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [bank, updateState]
   );
 
+  const awardReadingXp = useCallback(
+    (amount: number) => {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const gain = Math.min(50, Math.floor(amount));
+      updateState((prev) => {
+        const todayKey = day();
+        const nextDays = { ...prev.days, [todayKey]: (prev.days[todayKey] || 0) + 1 };
+        const nextXp = (prev.xp || 0) + gain;
+        const preview = { ...prev, days: nextDays, xp: nextXp };
+        const { unlockedIds } = evaluateAchievements(preview, bank);
+        return { ...preview, unlockedAchievements: unlockedIds };
+      });
+      note(`Чтение засчитано: +${gain} XP`);
+    },
+    [bank, note, updateState]
+  );
+
+  const addCalques = useCallback(
+    (entries: Array<{ prompt: string; userAnswer: string; calque: string; native: string }>) => {
+      const cleanEntries = entries.filter((e) => e.calque && e.calque.trim().length > 0);
+      if (!cleanEntries.length) return;
+      const todayKey = day();
+      updateState((prev) => {
+        const existingTexts = new Set(prev.savedCalques.map((c) => c.calque.trim().toLowerCase()));
+        const added = cleanEntries
+          .filter((e) => {
+            const key = e.calque.trim().toLowerCase();
+            if (existingTexts.has(key)) return false;
+            existingTexts.add(key);
+            return true;
+          })
+          .map((e) => ({
+            id: `calque-${crypto.randomUUID()}`,
+            date: todayKey,
+            prompt: e.prompt.slice(0, 300),
+            userAnswer: e.userAnswer.slice(0, 300),
+            calque: e.calque.trim().slice(0, 400),
+            native: e.native.trim().slice(0, 300),
+            resolved: false,
+          }));
+        if (!added.length) return prev;
+        return { ...prev, savedCalques: [...added, ...prev.savedCalques].slice(0, 100) };
+      });
+    },
+    [updateState]
+  );
+
+  const toggleCalqueResolved = useCallback(
+    (id: string) => {
+      updateState((prev) => ({
+        ...prev,
+        savedCalques: prev.savedCalques.map((c) => (c.id === id ? { ...c, resolved: !c.resolved } : c)),
+      }));
+    },
+    [updateState]
+  );
+
+  const buyStreakFreeze = useCallback((): boolean => {
+    const cur = latestStateRef.current;
+    if ((cur.streakFreezes || 0) >= MAX_STREAK_FREEZES) {
+      note('У тебя уже максимум заморозок серии (2).');
+      return false;
+    }
+    if ((cur.xp || 0) < STREAK_FREEZE_COST) {
+      note(`Нужно ${STREAK_FREEZE_COST} XP для покупки заморозки.`);
+      return false;
+    }
+    updateState((prev) => {
+      if ((prev.streakFreezes || 0) >= MAX_STREAK_FREEZES || (prev.xp || 0) < STREAK_FREEZE_COST) {
+        return prev;
+      }
+      return {
+        ...prev,
+        xp: prev.xp - STREAK_FREEZE_COST,
+        streakFreezes: (prev.streakFreezes || 0) + 1,
+      };
+    });
+    note('Заморозка серии добавлена!');
+    return true;
+  }, [note, updateState]);
+
   return (
     <AppStateContext.Provider
       value={{
@@ -766,6 +899,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         saveThinkingAiItems,
         resetWordErrors,
         awardThinkingXp,
+        awardReadingXp,
+        addCalques,
+        toggleCalqueResolved,
+        buyStreakFreeze,
         aiCount,
         setAiCount,
         filtersOpen,

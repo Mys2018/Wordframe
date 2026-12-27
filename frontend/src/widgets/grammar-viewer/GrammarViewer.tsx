@@ -1,7 +1,8 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useAi, useAppState, useContent } from '@/entities/session';
+import { GRAMMAR_CONTRASTS } from '@/entities/grammar';
 import { useGloss, useNotice } from '@/shared/model';
-import { speakText } from '@/shared/lib';
+import { shuffle, speakText } from '@/shared/lib';
 import { Icon, buttonStyles, panelStyles } from '@/shared/ui';
 import styles from './GrammarViewer.module.css';
 
@@ -61,7 +62,7 @@ function HighlightedSentence({ text, target }: { text: string; target?: string }
 
 export function GrammarViewer() {
   const { grammarTopics, grammarVisuals, topicsById, topicsByGroup } = useContent();
-  const { state, route, navigate, newWorkout, updateState } = useAppState();
+  const { state, route, navigate, buildSession, newWorkout, updateState } = useAppState();
   const {
     aiEnabled,
     aiExamples,
@@ -73,11 +74,18 @@ export function GrammarViewer() {
   } = useAi();
   const { note } = useNotice();
 
+  const [viewMode, setViewMode] = useState<'topics' | 'contrasts'>(
+    route[1] === 'contrasts' ? 'contrasts' : 'topics'
+  );
+  const [contrastId, setContrastId] = useState<string>(GRAMMAR_CONTRASTS[0].id);
+
   const active = topicsById.get(route[1]) ?? grammarTopics[0];
+  const activeContrast =
+    GRAMMAR_CONTRASTS.find((c) => c.id === contrastId) ?? GRAMMAR_CONTRASTS[0];
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [active?.id]);
+  }, [active?.id, viewMode, contrastId]);
 
   if (!active) return null;
 
@@ -108,11 +116,199 @@ export function GrammarViewer() {
     navigate('practice');
   };
 
+  const handlePracticeContrast = (topicIds: [string, string]) => {
+    const leftEx = topicsById.get(topicIds[0])?.exercises.map((e) => e.id) ?? [];
+    const rightEx = topicsById.get(topicIds[1])?.exercises.map((e) => e.id) ?? [];
+    const mixedIds = shuffle([
+      ...shuffle(leftEx).slice(0, 5),
+      ...shuffle(rightEx).slice(0, 5),
+    ]);
+    if (!mixedIds.length) return;
+    updateState((prev) => ({
+      ...prev,
+      mode: 'gap',
+      activeAiDeck: false,
+      review: buildSession(mixedIds, 'gap', prev),
+    }));
+    navigate('practice');
+  };
+
   return (
     <>
       <div className={panelStyles.rowhead}>
         <h2>Грамматика</h2>
+        <div className={styles.modeSwitch} role="tablist" aria-label="Режим грамматики">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'topics'}
+            onClick={() => setViewMode('topics')}
+          >
+            Справочник ({grammarTopics.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'contrasts'}
+            onClick={() => setViewMode('contrasts')}
+          >
+            <Icon name="compare" /> Сравнение пар ({GRAMMAR_CONTRASTS.length})
+          </button>
+        </div>
       </div>
+
+      {viewMode === 'contrasts' ? (
+        <div className={styles.grammarLayout}>
+          <aside className={`${panelStyles.panel} ${styles.grammarIndex}`} aria-label="Контрастные пары">
+            <div className={styles.grammarGroup}>
+              <h3>Частые пары</h3>
+              {GRAMMAR_CONTRASTS.map((pair) => (
+                <button
+                  key={pair.id}
+                  type="button"
+                  className={styles.grammarTopic}
+                  aria-current={activeContrast.id === pair.id ? 'true' : undefined}
+                  onClick={() => setContrastId(pair.id)}
+                >
+                  {pair.title}
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div className={styles.grammarArea}>
+            <label className={styles.grammarTopicSelect}>
+              Пара тем
+              <select value={contrastId} onChange={(e) => setContrastId(e.target.value)}>
+                {GRAMMAR_CONTRASTS.map((pair) => (
+                  <option key={pair.id} value={pair.id}>
+                    {pair.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <article className={`${panelStyles.panel} ${styles.grammarContent}`}>
+              <div className={styles.grammarVisualHeading}>
+                <span className={styles.grammarVisualLevel}>{activeContrast.level}</span>
+                <h3>{activeContrast.title}</h3>
+              </div>
+              <p className={styles.grammarRule}>{activeContrast.summary}</p>
+
+              <div className={styles.trapBox}>
+                <strong>Типичная русская ошибка:</strong> {activeContrast.ruTrap}
+              </div>
+
+              <div className={styles.timelinesPair}>
+                {activeContrast.topicIds.map((tid) => {
+                  const t = topicsById.get(tid);
+                  const vis = grammarVisuals[tid];
+                  if (!t) return null;
+                  return (
+                    <div key={tid} className={styles.miniTimelineCard}>
+                      <h4>{t.title}</h4>
+                      {vis?.timeline && (
+                        <div className={styles.grammarTimeline} aria-hidden="true">
+                          <div className={styles.grammarTimelineTrack} />
+                          {vis.timeline.bars.map(([start, end], i) => (
+                            <span
+                              key={i}
+                              className={styles.grammarTimelineRange}
+                              style={{ left: `${start}%`, width: `${end - start}%` }}
+                            />
+                          ))}
+                          {vis.timeline.dots.map((pt, i) => (
+                            <span
+                              key={i}
+                              className={styles.grammarTimelinePoint}
+                              style={{ left: `${pt}%` }}
+                            />
+                          ))}
+                          <span
+                            className={styles.grammarTimelineNow}
+                            style={{ left: `${vis.timeline.reference}%` }}
+                          />
+                        </div>
+                      )}
+                      <p className={panelStyles.desc}>{vis?.timeline?.description ?? t.rule}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className={styles.contrastTableWrap}>
+                <table className={styles.contrastTable}>
+                  <thead>
+                    <tr>
+                      <th>Критерий</th>
+                      <th>{topicsById.get(activeContrast.topicIds[0])?.title ?? activeContrast.topicIds[0]}</th>
+                      <th>{topicsById.get(activeContrast.topicIds[1])?.title ?? activeContrast.topicIds[1]}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activeContrast.rows.map((row) => (
+                      <tr key={row.label}>
+                        <td><b>{row.label}</b></td>
+                        <td>{row.left}</td>
+                        <td>{row.right}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <section className={styles.grammarVisualExamples}>
+                <h4>Сравнение в контексте</h4>
+                <div className={styles.pairExamples}>
+                  {activeContrast.pairs.map((p, idx) => (
+                    <div key={idx} className={styles.pairRow}>
+                      <div className={styles.pairSide}>
+                        <div>
+                          <span lang="en" style={{ fontWeight: 600 }}>{p.leftEn}</span>
+                          <p className={styles.grammarExampleTranslation}>{p.leftRu}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className={buttonStyles.iconbtn}
+                          aria-label="Прослушать пример"
+                          onClick={() => speakText(p.leftEn, state.speechRate, note, state.speechAccent)}
+                        >
+                          <Icon name="volume" />
+                        </button>
+                      </div>
+                      <div className={styles.pairSide}>
+                        <div>
+                          <span lang="en" style={{ fontWeight: 600 }}>{p.rightEn}</span>
+                          <p className={styles.grammarExampleTranslation}>{p.rightRu}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className={buttonStyles.iconbtn}
+                          aria-label="Прослушать пример"
+                          onClick={() => speakText(p.rightEn, state.speechRate, note, state.speechAccent)}
+                        >
+                          <Icon name="volume" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <div className={styles.grammarActions}>
+                <button
+                  type="button"
+                  className={buttonStyles.primary}
+                  onClick={() => handlePracticeContrast(activeContrast.topicIds)}
+                >
+                  Тренировать на различие (10)
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      ) : (
+        <>
 
       {topicError && (
         <div
@@ -306,6 +502,8 @@ export function GrammarViewer() {
           </article>
         </div>
       </div>
+        </>
+      )}
     </>
   );
 }

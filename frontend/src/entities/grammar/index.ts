@@ -1,4 +1,6 @@
 import type { GrammarExercise, GrammarTopic, SessionState } from '@/shared/types';
+export { GRAMMAR_CONTRASTS } from './contrasts';
+export type { GrammarContrastPair } from './contrasts';
 
 export const mixedTopics = 'all-topics';
 

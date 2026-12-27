@@ -42,7 +42,12 @@ export const DEFAULT_APP_STATE: AppState = {
   thinkingMode: 'en2en',
   thinkingLevel: 'all-levels',
   thinkingEnFormat: 'choice',
-  thinkingAiItems: { en2en: [], situation: [], frame: [] },
+  thinkingAiItems: { en2en: [], situation: [], frame: [], dialogue: [] },
+  savedCalques: [],
+  streakFreezes: 1,
+  frozenDays: [],
+  placementDone: false,
+  listeningMode: 'full',
 };
 
 export function normalizeAppState(
@@ -68,10 +73,24 @@ export function normalizeAppState(
     next.thinkingDone = {};
   }
 
-  if (!['en2en', 'situation', 'frame'].includes(next.thinkingMode)) next.thinkingMode = 'en2en';
+  if (!['en2en', 'situation', 'frame', 'dialogue'].includes(next.thinkingMode)) next.thinkingMode = 'en2en';
   if (!['all-levels', 'A2', 'B1', 'B2', 'C1'].includes(next.thinkingLevel)) next.thinkingLevel = 'all-levels';
   if (!['choice', 'typed'].includes(next.thinkingEnFormat)) next.thinkingEnFormat = 'choice';
+  if (next.listeningMode !== 'cloze') next.listeningMode = 'full';
   next.autoSpeak = Boolean(input.autoSpeak);
+  next.placementDone = Boolean(input.placementDone);
+  next.streakFreezes =
+    typeof input.streakFreezes === 'number' && Number.isFinite(input.streakFreezes)
+      ? Math.max(0, Math.min(2, Math.floor(input.streakFreezes)))
+      : DEFAULT_APP_STATE.streakFreezes;
+  next.frozenDays = Array.isArray(input.frozenDays)
+    ? [...new Set(input.frozenDays.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(d)))].slice(-60)
+    : [];
+  next.savedCalques = Array.isArray(input.savedCalques)
+    ? input.savedCalques
+        .filter((c): c is AppState['savedCalques'][number] => Boolean(c && typeof c === 'object' && typeof c.id === 'string' && typeof c.calque === 'string'))
+        .slice(0, 100)
+    : [];
 
   if (!input.wordTags || typeof input.wordTags !== 'object' || Array.isArray(input.wordTags)) {
     next.wordTags = {};
@@ -87,9 +106,9 @@ export function normalizeAppState(
   }
 
   const rawThAi = input.thinkingAiItems;
-  const cleanThAi: AppState['thinkingAiItems'] = { en2en: [], situation: [], frame: [] };
+  const cleanThAi: AppState['thinkingAiItems'] = { en2en: [], situation: [], frame: [], dialogue: [] };
   if (rawThAi && typeof rawThAi === 'object' && !Array.isArray(rawThAi)) {
-    for (const mode of ['en2en', 'situation', 'frame'] as ThinkingMode[]) {
+    for (const mode of ['en2en', 'situation', 'frame', 'dialogue'] as ThinkingMode[]) {
       const list = (rawThAi as Record<string, unknown>)[mode];
       if (Array.isArray(list)) {
         cleanThAi[mode] = list.filter((it): it is AppState['thinkingAiItems'][ThinkingMode][number] => Boolean(it && typeof it === 'object' && typeof (it as { id?: unknown }).id === 'string')).slice(-60);

@@ -159,6 +159,21 @@ export function PlusVibeSettings() {
             <button className={buttonStyles.quietbtn} type="submit" name="test" value="both">
               Сохранить и проверить
             </button>
+            {config.quota && aiSettings.hasPersonalKey && (
+              <button
+                className={buttonStyles.quietbtn}
+                type="button"
+                onClick={() => {
+                  if (!window.confirm('Удалить сохранённый личный ключ PlusVibe с сервера и перейти на общий ключ?')) return;
+                  void saveAiSettings(
+                    { model: selectedModel || aiSettings.model, keySource: 'shared', clearPersonalKey: true },
+                    false
+                  );
+                }}
+              >
+                Удалить сохранённый ключ
+              </button>
+            )}
           </div>
 
           <p className={panelStyles.desc}>

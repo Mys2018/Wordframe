@@ -5,14 +5,14 @@ const letters = /[\p{L}]+(?:'[\p{L}]+)*/gu;
 
 export const safeText = (value: unknown, limit: number): value is string =>
   typeof value === 'string' && value.trim().length > 0
-  && value.length <= limit && !/[<>&\x00-\x1f]/.test(value);
+  && value.length <= limit && !/[<>\x00-\x1f]/.test(value);
 
 export const translated = (value: unknown, limit: number): value is string =>
   safeText(value, limit) && /\p{Script=Cyrillic}/u.test(value);
 
 export const validTheme = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0
-  && value.trim().length <= 200 && !/[<>&\x00-\x1f]/.test(value);
+  && value.trim().length <= 200 && !/[<>\x00-\x1f]/.test(value);
 
 export function createGenerationSpec(
   cards: Map<string, Card>,

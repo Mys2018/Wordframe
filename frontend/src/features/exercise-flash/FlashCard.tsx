@@ -1,8 +1,9 @@
+import { useEffect } from 'react';
 import { useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
 import { cardReportData, currentContext } from '@/entities/word';
 import type { CardReportTarget } from '@/features/card-report';
-import { cleared, previewReviewIntervals, speakText, type ReviewGrade } from '@/shared/lib';
+import { cleared, getWordIpa, previewReviewIntervals, speakText, type ReviewGrade } from '@/shared/lib';
 import { Icon, buttonStyles, panelStyles } from '@/shared/ui';
 import type { SessionState, WordCard } from '@/shared/types';
 import cardStyles from '@/features/exercise-translation/TranslationCard.module.css';
@@ -24,8 +25,15 @@ export function FlashCard({ session, card, onFlip, onRate, onReport }: FlashCard
   const saved = state.saved.includes(card.id);
   const flipped = Boolean(session.flashFlipped);
   const context = currentContext(card, session);
+  const ipa = getWordIpa(card.word, card.ipa);
   const reportPayload = config.cardReport ? cardReportData(session, card, false) : null;
   const intervals = previewReviewIntervals(state.records[card.id]);
+
+  useEffect(() => {
+    if (!state.autoSpeak || flipped) return;
+    speakText(card.word, state.speechRate, undefined, state.speechAccent);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card.id, state.autoSpeak]);
   const grades: readonly [ReviewGrade, string, string][] = [
     [1, 'Снова', styles.flashBad],
     [2, 'Трудно', styles.flashHard ?? ''],
@@ -84,10 +92,12 @@ export function FlashCard({ session, card, onFlip, onRate, onReport }: FlashCard
           <span className={styles.flashFace} aria-hidden={flipped}>
             <small>Английский</small>
             <strong lang="en">{card.word}</strong>
+            {ipa && <span className={styles.flashIpa}>{ipa}</span>}
           </span>
           <span className={`${styles.flashFace} ${styles.flashBack}`} aria-hidden={!flipped}>
             <small>Перевод</small>
             <strong lang="ru">{card.right}</strong>
+            {ipa && <span className={styles.flashIpa}>{ipa}</span>}
             <p className={styles.flashContext} lang="en">
               {cleared(context.sentence)}
             </p>
@@ -99,7 +109,16 @@ export function FlashCard({ session, card, onFlip, onRate, onReport }: FlashCard
       <div className={styles.actions}>
         {flipped ? (
           <>
-            <span className={panelStyles.meta}>Оцени, насколько помнишь слово (1–4)</span>
+            <div className={styles.flashMetaRow}>
+              <span className={panelStyles.meta}>Оцени, насколько помнишь слово (1–4)</span>
+              <button
+                type="button"
+                className={buttonStyles.quietbtn}
+                onClick={() => speakText(context.sentence, state.speechRate, note, state.speechAccent)}
+              >
+                <Icon name="volume" /> Пример
+              </button>
+            </div>
             <div className={styles.rateActions}>
               {grades.map(([grade, label, cls]) => (
                 <button

@@ -25,7 +25,7 @@ export function DailyReviewBanner() {
   const hasAny = Object.keys(state.records).some((id) => bank.has(id));
 
   const description = pending
-    ? 'Начатую подборку можно продолжить.'
+    ? `Начатую подборку (${state.dailyReview?.isMix ? 'Микс дня' : 'Повторение'}) можно продолжить (${state.dailyReview!.pos}/${state.dailyReview!.ids.length}).`
     : count
       ? `${reviewWordCount(count)} к повторению.`
       : hasAny
@@ -112,16 +112,23 @@ export function DailyReviewBanner() {
         <p>{description}</p>
       </div>
       <div className={styles.bannerActions}>
-        {!pending && (
+        {pending && (
           <button
             type="button"
-            className={buttonStyles.quietbtn}
-            title="5 слов + 3 пропуска + 2 аудирования"
-            onClick={startDailyMix}
+            className={buttonStyles.textbtn}
+            onClick={() => updateState((prev) => ({ ...prev, dailyReview: null }))}
           >
-            <Icon name="spark" /> Микс дня (10)
+            Сбросить
           </button>
         )}
+        <button
+          type="button"
+          className={buttonStyles.quietbtn}
+          title="5 слов + 3 пропуска + 2 аудирования"
+          onClick={startDailyMix}
+        >
+          <Icon name="spark" /> Микс дня (10)
+        </button>
         {hasDue && (
           <button
             type="button"

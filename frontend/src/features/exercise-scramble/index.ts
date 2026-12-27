@@ -1,0 +1,1 @@
+export { ScrambleCard } from './ScrambleCard';

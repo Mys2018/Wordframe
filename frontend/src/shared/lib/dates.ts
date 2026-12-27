@@ -26,7 +26,11 @@ export function dayNumberToKey(dayNum: number): string {
   return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()].join('-');
 }
 
-export function computeStreaks(days: Record<string, number>, today = calendarDay()): { current: number; best: number } {
+export function computeStreaks(
+  days: Record<string, number>,
+  today = calendarDay(),
+  frozenDays: string[] = []
+): { current: number; best: number } {
   const active = new Set<number>();
   for (const [k, v] of Object.entries(days)) {
     if (v > 0) {
@@ -35,20 +39,57 @@ export function computeStreaks(days: Record<string, number>, today = calendarDay
     }
   }
   if (!active.size) return { current: 0, best: 0 };
-  const sorted = [...active].sort((a, b) => a - b);
-  let best = 1;
-  let run = 1;
-  for (let i = 1; i < sorted.length; i++) {
-    run = sorted[i] === sorted[i - 1] + 1 ? run + 1 : 1;
-    if (run > best) best = run;
+
+  const frozen = new Set<number>();
+  for (const k of frozenDays) {
+    const n = dayKeyToDayNumber(k);
+    if (n !== null) frozen.add(n);
   }
-  let cursor: number | null = active.has(today) ? today : active.has(today - 1) ? today - 1 : null;
+
+  const bridged = new Set<number>([...active, ...frozen]);
+  const sorted = [...bridged].sort((a, b) => a - b);
+  let best = 0;
+  let runActive = 0;
+  let prevDay: number | null = null;
+  for (const d of sorted) {
+    if (prevDay !== null && d === prevDay + 1) {
+      if (active.has(d)) runActive += 1;
+    } else {
+      runActive = active.has(d) ? 1 : 0;
+    }
+    if (runActive > best) best = runActive;
+    prevDay = d;
+  }
+
+  let cursor: number | null = active.has(today)
+    ? today
+    : active.has(today - 1) || frozen.has(today - 1)
+      ? today - 1
+      : null;
   let current = 0;
-  while (cursor !== null && active.has(cursor)) {
-    current++;
+  while (cursor !== null && bridged.has(cursor)) {
+    if (active.has(cursor)) current++;
     cursor--;
   }
   return { current, best };
+}
+
+export function evaluateStreakFreezeAutoUse(
+  days: Record<string, number>,
+  frozenDays: string[],
+  streakFreezes: number,
+  today = calendarDay()
+): { consumed: boolean; frozenDayKey?: string } {
+  if (streakFreezes <= 0) return { consumed: false };
+  const yesterdayKey = dayNumberToKey(today - 1);
+  const twoDaysAgoKey = dayNumberToKey(today - 2);
+  const frozenSet = new Set(frozenDays);
+  const activeYesterday = (days[yesterdayKey] || 0) > 0;
+  const activeTwoDaysAgo = (days[twoDaysAgoKey] || 0) > 0 || frozenSet.has(twoDaysAgoKey);
+  if (!activeYesterday && activeTwoDaysAgo && !frozenSet.has(yesterdayKey)) {
+    return { consumed: true, frozenDayKey: yesterdayKey };
+  }
+  return { consumed: false };
 }
 
 export const heatmapDateFormat = new Intl.DateTimeFormat('ru', {

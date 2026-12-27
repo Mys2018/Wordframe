@@ -1,9 +1,11 @@
 import express, { type Request, type Response } from 'express';
 import { customConfig, customRequest } from './custom-ai';
 import { deckSpec } from './deck';
+import { dialogueSpec } from './dialogue-ai';
 import { gapBatchSpec } from './gap-batch';
 import { createGenerationSpec, customCardSpec, validTheme } from './generation-spec';
 import { allowedModel, DEFAULT_MODEL, MODELS } from './models';
+import { readingStorySpec } from './reading-ai';
 import { evaluateSpec, thinkingGenerateSpec } from './thinking-ai';
 import type {
   AiSettings,
@@ -134,6 +136,7 @@ export function createAiApp(options: AiAppOptions) {
       return {
         configured: Boolean(personal.source === 'personal' ? personal.key : activeKey),
         keySource: personal.source,
+        hasPersonalKey: Boolean(personal.key),
         model: personal.model ?? model,
         models: MODELS,
         quota: personal.source === 'personal' ? null : await authClient.getQuota(account.id)
@@ -201,17 +204,20 @@ export function createAiApp(options: AiAppOptions) {
         sendJson(res, 400, { error: 'Введи свой ключ PlusVibe.' });
         return;
       }
+      const clearPersonalKey = body.keySource === 'shared' && body.clearPersonalKey === true;
       try {
         await authClient.saveAiSettings(account.id, {
           source: body.keySource,
-          apiKey: typeof body.apiKey === 'string' ? body.apiKey : undefined,
-          model: body.model
+          apiKey: clearPersonalKey ? undefined : (typeof body.apiKey === 'string' ? body.apiKey : undefined),
+          model: body.model,
+          ...(clearPersonalKey ? { clearPersonalKey: true } : {})
         });
       } catch {
         sendJson(res, 500, { error: 'Не удалось сохранить ключ. Обратись к владельцу сервера.' });
         return;
       }
-      if (typeof body.apiKey === 'string' && body.apiKey) personal.key = body.apiKey;
+      if (clearPersonalKey) personal.key = null;
+      else if (typeof body.apiKey === 'string' && body.apiKey) personal.key = body.apiKey;
       personal.source = body.keySource;
       personal.model = body.model;
     } else {
@@ -229,13 +235,15 @@ export function createAiApp(options: AiAppOptions) {
   async function handleAiExecution(
     req: Request,
     res: Response,
-    kind: 'test' | 'generate' | 'thinking-evaluate' | 'thinking-generate'
+    kind: 'test' | 'generate' | 'thinking-evaluate' | 'thinking-generate' | 'thinking-dialogue' | 'reading-story'
   ) {
     const testModel = kind === 'test';
     const generating = kind === 'generate';
     const thinkingEvaluate = kind === 'thinking-evaluate';
     const thinkingGenerate = kind === 'thinking-generate';
-    const aiRequest = generating || thinkingEvaluate || thinkingGenerate;
+    const thinkingDialogue = kind === 'thinking-dialogue';
+    const readingStory = kind === 'reading-story';
+    const aiRequest = generating || thinkingEvaluate || thinkingGenerate || thinkingDialogue || readingStory;
 
     if (testModel && !accounts && !localSettings) {
       sendJson(res, 404, { error: 'Запрос не найден.' });
@@ -301,9 +309,9 @@ export function createAiApp(options: AiAppOptions) {
       return;
     }
 
-    if ((generating || thinkingGenerate) && body.theme !== undefined
+    if ((generating || thinkingGenerate || readingStory) && body.theme !== undefined
       && body.theme !== '' && !validTheme(body.theme)) {
-      respond(400, { error: 'Тема предложений должна быть до 200 символов без спецсимволов <, > и &.' });
+      respond(400, { error: 'Тема предложений должна быть до 200 символов без спецсимволов < и >.' });
       return;
     }
 
@@ -329,19 +337,27 @@ export function createAiApp(options: AiAppOptions) {
         ? evaluateSpec(body)
         : thinkingGenerate
           ? thinkingGenerateSpec(body)
-          : deckBatch
-            ? deckSpec(body, cards)
-            : gapBatch
-              ? gapBatchSpec(body, topics, generationSpec)
-              : customCard
-                ? customCardSpec(body)
-                : generationSpec(body.kind, body.id, theme);
+          : thinkingDialogue
+            ? dialogueSpec(body)
+            : readingStory
+              ? readingStorySpec(body)
+              : deckBatch
+                ? deckSpec(body, cards)
+                : gapBatch
+                  ? gapBatchSpec(body, topics, generationSpec)
+                  : customCard
+                    ? customCardSpec(body)
+                    : generationSpec(body.kind, body.id, theme);
 
     if (!spec) {
       respond(400, {
         error: thinkingEvaluate
           ? 'Проверь текст ответа и параметры задания.'
-          : 'Не удалось запустить генерацию с выбранными настройками.'
+          : thinkingDialogue
+            ? 'Проверь сообщение и параметры диалога.'
+            : readingStory
+              ? 'Проверь список слов, уровень и тему истории.'
+              : 'Не удалось запустить генерацию с выбранными настройками.'
       });
       return;
     }
@@ -368,15 +384,17 @@ export function createAiApp(options: AiAppOptions) {
     };
 
     if (shared && account && authClient) {
-      const amount = thinkingEvaluate
+      const amount = thinkingEvaluate || thinkingDialogue
         ? 1
-        : thinkingGenerate
-          ? (spec.count ?? 1)
-          : batch
-            ? batchCount
-            : body.kind === 'examples'
-              ? 2
-              : 1;
+        : readingStory
+          ? 2
+          : thinkingGenerate
+            ? (spec.count ?? 1)
+            : batch
+              ? batchCount
+              : body.kind === 'examples'
+                ? 2
+                : 1;
       let quota;
       try {
         quota = await authClient.consumeQuota(account.id, amount);
@@ -409,10 +427,14 @@ export function createAiApp(options: AiAppOptions) {
           )
         : thinkingGenerate
           ? Math.min(24000, (isDeepSeek ? 6000 : 1200) + (spec.count ?? 1) * (isDeepSeek ? 1500 : 650))
-          : isDeepSeek
-            ? 4096
-            : 1200;
-      const timeoutMs = batch ? 120_000 : thinkingGenerate ? 60_000 : 45_000;
+          : readingStory
+            ? (isDeepSeek ? 6000 : 2400)
+            : thinkingDialogue
+              ? (isDeepSeek ? 4096 : 1600)
+              : isDeepSeek
+                ? 4096
+                : 1200;
+      const timeoutMs = batch ? 120_000 : (thinkingGenerate || readingStory || thinkingDialogue) ? 60_000 : 45_000;
       const system = 'You write clear English-learning material for Russian speakers. Return only raw JSON, without Markdown. '
         + spec.instruction
         + (generating && body.sentenceStyle === 'complex'
@@ -483,7 +505,11 @@ export function createAiApp(options: AiAppOptions) {
             ? 'thinking-evaluate'
             : thinkingGenerate
               ? 'thinking-' + String(body.mode)
-              : body.kind,
+              : thinkingDialogue
+                ? 'thinking-dialogue-' + String(body.action)
+                : readingStory
+                  ? 'reading-story'
+                  : body.kind,
           count: thinkingGenerate ? spec.count : batch ? batchCount : 1,
           prompt_tokens: output.usage.prompt_tokens,
           completion_tokens: output.usage.completion_tokens,
@@ -574,6 +600,8 @@ export function createAiApp(options: AiAppOptions) {
   app.post('/api/generate', (req, res) => { void handleAiExecution(req, res, 'generate'); });
   app.post('/api/thinking/evaluate', (req, res) => { void handleAiExecution(req, res, 'thinking-evaluate'); });
   app.post('/api/thinking/generate', (req, res) => { void handleAiExecution(req, res, 'thinking-generate'); });
+  app.post('/api/thinking/dialogue', (req, res) => { void handleAiExecution(req, res, 'thinking-dialogue'); });
+  app.post('/api/reading/story', (req, res) => { void handleAiExecution(req, res, 'reading-story'); });
 
   app.use((_req, res) => {
     sendJson(res, 404, { error: 'Запрос не найден.' });

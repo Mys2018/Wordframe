@@ -1,4 +1,13 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+
+function scryptAsync(password: string, salt: string, keylen: number): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    scrypt(password, salt, keylen, (err, derivedKey) => {
+      if (err) reject(err);
+      else resolve(derivedKey);
+    });
+  });
+}
 
 export function digest(value: string): string {
   return createHash('sha256').update(value).digest('hex');
@@ -17,14 +26,14 @@ export function parseEncryptionKey(hexKey?: string): Buffer | null {
   return null;
 }
 
-export function hashPassword(password: string): { salt: string; hash: string } {
+export async function hashPassword(password: string): Promise<{ salt: string; hash: string }> {
   const salt = randomBytes(16).toString('hex');
-  const hash = scryptSync(password, salt, 64).toString('hex');
+  const hash = (await scryptAsync(password, salt, 64)).toString('hex');
   return { salt, hash };
 }
 
-export function verifyPassword(password: string, salt: string, expectedHash: string): boolean {
-  const actual = scryptSync(password, salt, 64).toString('hex');
+export async function verifyPassword(password: string, salt: string, expectedHash: string): Promise<boolean> {
+  const actual = (await scryptAsync(password, salt, 64)).toString('hex');
   return safeEqual(actual, expectedHash);
 }
 

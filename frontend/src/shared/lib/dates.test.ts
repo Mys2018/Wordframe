@@ -4,6 +4,7 @@ import {
   computeReviewForecast,
   computeStreaks,
   dayNumberToKey,
+  evaluateStreakFreezeAutoUse,
   previewReviewIntervals,
   scheduleReview,
   scheduleReviewGrade,
@@ -66,5 +67,23 @@ describe('dates and SRS', () => {
     expect(forecast).toHaveLength(7);
     expect(forecast[0].count).toBe(2); // w1 overdue + w3 saved/new due today
     expect(forecast[1].count).toBe(1); // w2 tomorrow
+  });
+
+  it('bridges streaks across frozenDays and auto-consumes freeze for missed yesterday', () => {
+    const today = calendarDay(new Date(2026, 11, 20));
+    const dToday = dayNumberToKey(today);
+    const dYesterday = dayNumberToKey(today - 1);
+    const dTwoAgo = dayNumberToKey(today - 2);
+    const dThreeAgo = dayNumberToKey(today - 3);
+
+    const days = { [dThreeAgo]: 5, [dTwoAgo]: 4, [dToday]: 2 };
+    expect(computeStreaks(days, today)).toEqual({ current: 1, best: 2 });
+    expect(computeStreaks(days, today, [dYesterday])).toEqual({ current: 3, best: 3 });
+
+    const auto = evaluateStreakFreezeAutoUse({ [dTwoAgo]: 3 }, [], 1, today);
+    expect(auto).toEqual({ consumed: true, frozenDayKey: dYesterday });
+
+    const noFreeze = evaluateStreakFreezeAutoUse({ [dTwoAgo]: 3 }, [], 0, today);
+    expect(noFreeze).toEqual({ consumed: false });
   });
 });

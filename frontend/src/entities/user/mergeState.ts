@@ -1,4 +1,4 @@
-import type { AppState, ThinkingMode, WordCard, WordRecord } from '@/shared/types';
+import type { AppState, SavedCalque, ThinkingMode, WordCard, WordRecord } from '@/shared/types';
 
 function mergeCardsById(primary: WordCard[], secondary: WordCard[], cap: number): WordCard[] {
   const map = new Map<string, WordCard>();
@@ -11,6 +11,19 @@ function mergeCardsById(primary: WordCard[], secondary: WordCard[], cap: number)
   return [...map.values()].slice(0, cap);
 }
 
+function mergeCalques(local: SavedCalque[] = [], remote: SavedCalque[] = []): SavedCalque[] {
+  const map = new Map<string, SavedCalque>();
+  for (const item of remote) {
+    if (item?.id) map.set(item.id, item);
+  }
+  for (const item of local) {
+    if (!item?.id) continue;
+    const prev = map.get(item.id);
+    map.set(item.id, prev ? { ...prev, ...item, resolved: Boolean(prev.resolved || item.resolved) } : item);
+  }
+  return [...map.values()].slice(0, 100);
+}
+
 export function mergeAppStates(local: AppState, remote: AppState): AppState {
   const records: Record<string, WordRecord> = { ...remote.records };
   for (const [id, rec] of Object.entries(local.records)) {
@@ -18,13 +31,17 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     if (!other) {
       records[id] = rec;
     } else {
-      const winner = (rec.n || 0) >= (other.n || 0) ? rec : other;
+      const localTs = rec.updatedAt ?? 0;
+      const remoteTs = other.updatedAt ?? 0;
+      const pickLocal = localTs !== remoteTs ? localTs > remoteTs : (rec.n || 0) >= (other.n || 0);
+      const winner = pickLocal ? rec : other;
+      // Keep SRS fields (reviewStage, reviewDue, ease, interval) atomically from the newer record
+      // so a forgotten word on one device is NOT overwritten by an older high interval.
       records[id] = {
         ...winner,
         n: Math.max(rec.n || 0, other.n || 0),
-        ok: Math.max(rec.ok || 0, other.ok || 0),
-        reviewStage: Math.max(rec.reviewStage || 0, other.reviewStage || 0),
-        reviewDue: Math.max(rec.reviewDue || 0, other.reviewDue || 0),
+        ok: Math.min(Math.max(rec.n || 0, other.n || 0), Math.max(rec.ok || 0, other.ok || 0)),
+        updatedAt: Math.max(localTs, remoteTs) || undefined,
       };
     }
   }
@@ -56,8 +73,9 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     en2en: [],
     situation: [],
     frame: [],
+    dialogue: [],
   };
-  for (const mode of ['en2en', 'situation', 'frame'] as ThinkingMode[]) {
+  for (const mode of ['en2en', 'situation', 'frame', 'dialogue'] as ThinkingMode[]) {
     const map = new Map<string, AppState['thinkingAiItems'][ThinkingMode][number]>();
     for (const item of remote.thinkingAiItems?.[mode] || []) {
       if (item?.id) map.set(item.id, item);
@@ -73,6 +91,8 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     customAliases[k] = [...new Set([...(customAliases[k] || []), ...vals])].slice(-8);
   }
 
+  const frozenDays = [...new Set([...(remote.frozenDays || []), ...(local.frozenDays || [])])].slice(-60);
+
   return {
     ...remote,
     ...local,
@@ -86,6 +106,10 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     thinkingDone,
     thinkingAiItems,
     unlockedAchievements,
+    savedCalques: mergeCalques(local.savedCalques, remote.savedCalques),
+    frozenDays,
+    streakFreezes: Math.max(local.streakFreezes || 0, remote.streakFreezes || 0),
+    placementDone: Boolean(local.placementDone || remote.placementDone),
     xp: Math.max(local.xp || 0, remote.xp || 0),
     bestCombo: Math.max(local.bestCombo || 0, remote.bestCombo || 0),
   };

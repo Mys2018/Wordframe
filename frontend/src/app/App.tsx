@@ -25,6 +25,9 @@ const GrammarPage = lazy(() =>
 const ThinkingPage = lazy(() =>
   import('@/pages/thinking').then((m) => ({ default: m.ThinkingPage }))
 );
+const ReadingPage = lazy(() =>
+  import('@/pages/reading').then((m) => ({ default: m.ReadingPage }))
+);
 const StatsPage = lazy(() =>
   import('@/pages/stats').then((m) => ({ default: m.StatsPage }))
 );
@@ -34,7 +37,7 @@ const SettingsPage = lazy(() =>
 
 function AppShell() {
   const { loading: contentLoading, error: contentError, reload: reloadContent } = useContent();
-  const { loading: authLoading, error: authError, requiresAuth } = useAuth();
+  const { loading: authLoading, error: authError, requiresAuth, guestMode, exitGuestMode } = useAuth();
   const { page } = useAppState();
 
   if (contentError || authError) {
@@ -69,6 +72,28 @@ function AppShell() {
   return (
     <>
       <Header />
+      {guestMode && (
+        <div
+          role="status"
+          style={{
+            background: 'var(--accent-soft)',
+            borderBottom: '1px solid var(--accent-border)',
+            color: 'var(--ink)',
+            padding: '8px 18px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            fontSize: '13.5px',
+          }}
+        >
+          <span>Гостевой режим: прогресс сохраняется только в этом браузере.</span>
+          <button type="button" className={buttonStyles.quietbtn} onClick={exitGuestMode}>
+            Войти / Создать аккаунт
+          </button>
+        </div>
+      )}
       <main className="wf-main">
         <Hero />
         <div id="view">
@@ -82,6 +107,7 @@ function AppShell() {
               {page === 'dictionary' && <DictionaryPage />}
               {page === 'grammar' && <GrammarPage />}
               {page === 'thinking' && <ThinkingPage />}
+              {page === 'reading' && <ReadingPage />}
               {page === 'stats' && <StatsPage />}
               {page === 'settings' && <SettingsPage />}
             </Suspense>

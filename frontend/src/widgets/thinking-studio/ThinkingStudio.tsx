@@ -9,6 +9,7 @@ import {
   thinkingModes,
   thinkingPool,
 } from '@/entities/thinking';
+import { ThinkingDialogueCard } from '@/features/thinking-dialogue';
 import { ThinkingEn2EnCard } from '@/features/thinking-en2en';
 import { ThinkingFrameCard } from '@/features/thinking-frame';
 import { ThinkingSituationCard } from '@/features/thinking-situation';
@@ -16,6 +17,7 @@ import { api } from '@/shared/api/client';
 import { day, shuffle, speakText } from '@/shared/lib';
 import type {
   Assessment,
+  ChunkDetail,
   ThinkingEn2En,
   ThinkingEvalResult,
   ThinkingFrame,
@@ -23,6 +25,7 @@ import type {
   ThinkingMode,
   ThinkingSessionState,
   ThinkingSituation,
+  WordCard,
 } from '@/shared/types';
 import { buttonStyles, Icon, panelStyles } from '@/shared/ui';
 import styles from './ThinkingStudio.module.css';
@@ -31,10 +34,12 @@ function ThinkingAiFeedback({
   ev,
   speechRate,
   onSaveChunk,
+  savingChunk,
 }: {
   ev: ThinkingEvalResult;
   speechRate: number;
-  onSaveChunk: (chunk: string) => void;
+  onSaveChunk: (chunk: string, detail?: ChunkDetail) => void;
+  savingChunk: string | null;
 }) {
   const { note } = useNotice();
   const score = Math.max(1, Math.min(5, Number(ev.score) || 1));
@@ -104,29 +109,34 @@ function ThinkingAiFeedback({
         <div className={styles.thinkingAiSection}>
           <span className={styles.thinkingAiLabel}>Полезные блоки</span>
           <div className={styles.thinkingAiChunks}>
-            {ev.chunks.map((c) => (
-              <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <button
-                  type="button"
-                  className={styles.thinkingChunkPill}
-                  lang="en"
-                  title="Прослушать"
-                  onClick={() => speakText(c, speechRate, note)}
-                >
-                  {c}
-                  <Icon name="volume" />
-                </button>
-                <button
-                  type="button"
-                  className={buttonStyles.iconbtn}
-                  aria-label={`Сохранить «${c}» в словарь`}
-                  title="Добавить фразу в Мой словарь"
-                  onClick={() => onSaveChunk(c)}
-                >
-                  <Icon name="plus" />
-                </button>
-              </span>
-            ))}
+            {ev.chunks.map((c) => {
+              const detail = ev.chunkDetails?.find((d) => d.phrase.toLowerCase() === c.toLowerCase());
+              const isSaving = savingChunk === c;
+              return (
+                <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <button
+                    type="button"
+                    className={styles.thinkingChunkPill}
+                    lang="en"
+                    title={detail ? detail.translationRu : 'Прослушать'}
+                    onClick={() => speakText(c, speechRate, note)}
+                  >
+                    {c}
+                    <Icon name="volume" />
+                  </button>
+                  <button
+                    type="button"
+                    className={buttonStyles.iconbtn}
+                    disabled={isSaving}
+                    aria-label={`Сохранить «${c}» в словарь`}
+                    title={detail ? `Добавить «${detail.translationRu}» в словарь` : 'Сгенерировать карточку и добавить в словарь'}
+                    onClick={() => onSaveChunk(c, detail)}
+                  >
+                    <Icon name={isSaving ? 'refresh' : 'plus'} />
+                  </button>
+                </span>
+              );
+            })}
           </div>
         </div>
       )}
@@ -149,7 +159,16 @@ function loadStoredThinkingSessions(): Map<string, ThinkingSessionState> {
 
 export function ThinkingStudio() {
   const { config, thinkingData } = useContent();
-  const { state, updateState, awardThinkingXp, addCustomCard, saveThinkingAiItems } = useAppState();
+  const {
+    state,
+    updateState,
+    awardThinkingXp,
+    addCustomCard,
+    saveThinkingAiItems,
+    addCalques,
+    toggleCalqueResolved,
+    navigate,
+  } = useAppState();
   const { aiEnabled, customAi, refreshQuota } = useAi();
   const { note } = useNotice();
 
@@ -158,6 +177,8 @@ export function ThinkingStudio() {
   const [evalPending, setEvalPending] = useState(false);
   const [genPending, setGenPending] = useState(false);
   const [genStatus, setGenStatus] = useState('');
+  const [savingChunk, setSavingChunk] = useState<string | null>(null);
+  const [calquesOpen, setCalquesOpen] = useState(false);
 
   const mergedThinkingData = useMemo(
     () => ({
@@ -193,23 +214,55 @@ export function ThinkingStudio() {
   }, [sessions]);
 
   const handleSaveChunkToDict = useCallback(
-    (chunk: string) => {
+    async (chunk: string, detail?: ChunkDetail) => {
       const clean = chunk.trim();
       if (!clean) return;
-      const card = {
-        id: `custom-word-${crypto.randomUUID()}`,
-        level: (['A2', 'B1', 'B2', 'C1'].includes(state.thinkingLevel) ? state.thinkingLevel : 'B1'),
-        part: 'verb',
-        word: clean,
-        right: 'выражение из Мышления',
-        sentence: `[${clean}]`,
-        translation: 'Добавлено из разбора Thinking Studio',
-        options: ['выражение из Мышления', 'попробовать позже', 'принять решение', 'сделать перерыв'],
-        tags: ['мышление'],
-      };
-      addCustomCard(card);
+      const lvl = ['A2', 'B1', 'B2', 'C1'].includes(state.thinkingLevel) ? state.thinkingLevel : 'B1';
+      if (detail) {
+        const card: WordCard = {
+          id: `custom-word-${crypto.randomUUID()}`,
+          level: lvl,
+          part: 'verb',
+          word: detail.phrase,
+          right: detail.translationRu,
+          sentence: detail.example.includes('[') ? detail.example : `[${detail.phrase}]`,
+          translation: detail.exampleRu,
+          options: [detail.translationRu, 'отложить на потом', 'перепроверить план', 'уточнить детали'],
+          tags: ['мышление'],
+        };
+        addCustomCard(card);
+        return;
+      }
+      if (!aiEnabled) {
+        note('Чтобы сохранить фразу с переводом, добавь её в «Словаре» или подключи ключ ИИ.');
+        navigate('dictionary');
+        return;
+      }
+      if (savingChunk) return;
+      setSavingChunk(clean);
+      try {
+        const data = await api.generate(
+          { kind: 'custom-card', word: clean, level: lvl, part: clean.includes(' ') ? 'phrasal' : 'verb' },
+          customAi
+        );
+        const generated = (data as { card?: WordCard }).card;
+        if (!generated) {
+          note('Не удалось получить перевод выражения. Добавь его вручную в Словаре.');
+          return;
+        }
+        addCustomCard({
+          ...generated,
+          id: `custom-word-${crypto.randomUUID()}`,
+          tags: ['мышление'],
+        });
+      } catch (err) {
+        note(err instanceof Error ? err.message : 'Не удалось создать карточку для фразы.');
+      } finally {
+        setSavingChunk(null);
+        void refreshQuota();
+      }
     },
-    [addCustomCard, state.thinkingLevel]
+    [addCustomCard, aiEnabled, customAi, navigate, note, refreshQuota, savingChunk, state.thinkingLevel]
   );
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -222,6 +275,9 @@ export function ThinkingStudio() {
   const aiReady = config.thinkingAi && aiEnabled;
 
   const session = useMemo(() => {
+    if (mode === 'dialogue') {
+      return buildThinkingSession(mergedThinkingData, 'en2en', level, state.thinkingDone);
+    }
     const existing = sessions.get(sessionKey);
     if (existing) return existing;
     return buildThinkingSession(mergedThinkingData, mode, level, state.thinkingDone);
@@ -229,6 +285,7 @@ export function ThinkingStudio() {
 
   // Persist lazily created session into map so pos/answers survive re-renders
   useEffect(() => {
+    if (mode === 'dialogue') return;
     if (!sessions.has(sessionKey)) {
       setSessions((prev) => {
         if (prev.has(sessionKey)) return prev;
@@ -237,7 +294,7 @@ export function ThinkingStudio() {
         return next;
       });
     }
-  }, [session, sessionKey, sessions]);
+  }, [mode, session, sessionKey, sessions]);
 
   const mutateSession = useCallback(
     (updater: (cur: ThinkingSessionState) => ThinkingSessionState) => {
@@ -367,21 +424,31 @@ export function ThinkingStudio() {
   };
 
   const handleEvaluate = useCallback(async () => {
-    if (!aiReady || evalPending) return;
+    if (evalPending) return;
     const card = session.items[session.pos];
     if (!card || !['situation', 'frame'].includes(session.mode)) return;
+    const setInlineError = (msg: string) =>
+      mutateSession((cur) => ({
+        ...cur,
+        evalErrors: { ...cur.evalErrors, [card.id]: msg },
+      }));
+
+    if (!aiReady) {
+      setInlineError('Добавь ключ ИИ (PlusVibe или свой API) в Настройках, чтобы включить разбор ответов.');
+      return;
+    }
     const answer = (session.responses[card.id] ?? '').trim();
     if (!answer) {
-      note('Напиши свой ответ на английском перед разбором.');
+      setInlineError('Напиши свой ответ на английском перед разбором.');
       textareaRef.current?.focus();
       return;
     }
     if (answer.length > 500) {
-      note('Ответ не должен превышать 500 символов.');
+      setInlineError('Ответ не должен превышать 500 символов.');
       return;
     }
-    if (/[<>&]/.test(answer)) {
-      note('Убери символы <, > и & из ответа.');
+    if (/[<>]/.test(answer)) {
+      setInlineError('Убери символы < и > из ответа.');
       return;
     }
 
@@ -419,6 +486,16 @@ export function ThinkingStudio() {
         ...cur,
         evaluations: { ...cur.evaluations, [card.id]: data },
       }));
+      if (data.calque && data.calque.trim()) {
+        addCalques([
+          {
+            prompt: String(payload.prompt || ''),
+            userAnswer: answer,
+            calque: data.calque.trim(),
+            native: data.native || '',
+          },
+        ]);
+      }
       markDoneAndActivity(card.id, data.score, true);
     } catch (err) {
       const msg =
@@ -427,23 +504,20 @@ export function ThinkingStudio() {
           : err instanceof Error
             ? err.message
             : 'Не удалось получить разбор от ИИ.';
-      mutateSession((cur) => ({
-        ...cur,
-        evalErrors: { ...cur.evalErrors, [card.id]: msg },
-      }));
+      setInlineError(msg);
     } finally {
       setEvalPending(false);
       void refreshQuota();
     }
-  }, [aiReady, customAi, evalPending, markDoneAndActivity, mutateSession, note, refreshQuota, session.items, session.mode, session.pos, session.responses]);
+  }, [addCalques, aiReady, customAi, evalPending, markDoneAndActivity, mutateSession, refreshQuota, session.items, session.mode, session.pos, session.responses]);
 
   const handleGenerate = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!aiReady || genPending) return;
     const reqLevel = (thinkingLevels as readonly string[]).includes(level) ? level : 'B1';
     const theme = aiTheme.trim().slice(0, 200);
-    if (theme && /[<>&]/.test(theme)) {
-      note('Тема не должна содержать символы <, > и &.');
+    if (theme && /[<>]/.test(theme)) {
+      note('Тема не должна содержать символы < и >.');
       return;
     }
     const history = session.items
@@ -665,7 +739,8 @@ export function ThinkingStudio() {
           <ThinkingAiFeedback
             ev={ev}
             speechRate={state.speechRate}
-            onSaveChunk={handleSaveChunkToDict}
+            savingChunk={savingChunk}
+            onSaveChunk={(chunk, detail) => void handleSaveChunkToDict(chunk, detail)}
           />
         )}
 
@@ -789,32 +864,89 @@ export function ThinkingStudio() {
                 ))}
               </select>
             </label>
-            <button
-              type="button"
-              className={`${buttonStyles.quietbtn} ${styles.thinkingNewBtn}`}
-              title="Собрать новую подборку"
-              onClick={handleNewSession}
-            >
-              <Icon name="refresh" /> Новая подборка
-            </button>
+            {mode !== 'dialogue' && (
+              <button
+                type="button"
+                className={`${buttonStyles.quietbtn} ${styles.thinkingNewBtn}`}
+                title="Собрать новую подборку"
+                onClick={handleNewSession}
+              >
+                <Icon name="refresh" /> Новая подборка
+              </button>
+            )}
           </div>
         </div>
 
         <div className={styles.thinkingProgressRow}>
-          <span className={panelStyles.meta}>
-            Пройдено в режиме:{' '}
-            <strong>
-              {doneInPool} / {modePool.length}
-            </strong>
-          </span>
-          {session.items.length > 0 && (
+          {mode !== 'dialogue' ? (
+            <>
+              <span className={panelStyles.meta}>
+                Пройдено в режиме:{' '}
+                <strong>
+                  {doneInPool} / {modePool.length}
+                </strong>
+              </span>
+              {session.items.length > 0 && (
+                <span className={panelStyles.meta}>
+                  Подборка: {Math.min(session.pos + 1, session.items.length)} / {session.items.length}
+                </span>
+              )}
+            </>
+          ) : (
             <span className={panelStyles.meta}>
-              Подборка: {Math.min(session.pos + 1, session.items.length)} / {session.items.length}
+              Ролевой мини-диалог · 3–4 реплики с разбором
             </span>
+          )}
+          {state.savedCalques.length > 0 && (
+            <button
+              type="button"
+              className={buttonStyles.quietbtn}
+              aria-expanded={calquesOpen}
+              onClick={() => setCalquesOpen((v) => !v)}
+            >
+              Мои кальки ({state.savedCalques.filter((c) => !c.resolved).length})
+            </button>
           )}
         </div>
 
-        {aiReady ? (
+        {calquesOpen && state.savedCalques.length > 0 && (
+          <div className={styles.calquesBook}>
+            {state.savedCalques.map((item) => (
+              <div
+                key={item.id}
+                className={`${styles.calqueItem} ${item.resolved ? styles.calqueResolved : ''}`}
+              >
+                <div className={styles.calqueItemBody}>
+                  <p>{item.calque}</p>
+                  {item.native && (
+                    <div className={styles.calqueNative}>
+                      <span lang="en">{item.native}</span>
+                      <button
+                        type="button"
+                        className={buttonStyles.iconbtn}
+                        aria-label="Прослушать естественную фразу"
+                        onClick={() => speakText(item.native, state.speechRate, note)}
+                      >
+                        <Icon name="volume" />
+                      </button>
+                    </div>
+                  )}
+                  <small className={panelStyles.meta}>{item.date}</small>
+                </div>
+                <button
+                  type="button"
+                  className={buttonStyles.quietbtn}
+                  aria-pressed={Boolean(item.resolved)}
+                  onClick={() => toggleCalqueResolved(item.id)}
+                >
+                  <Icon name="check" /> {item.resolved ? 'Разобрано' : 'Разобрался'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {mode !== 'dialogue' && aiReady ? (
           <form id="thinking-ai-gen-form" className={styles.thinkingAiBar} onSubmit={handleGenerate}>
             <div className={styles.thinkingAiBarInput}>
               <input
@@ -837,7 +969,7 @@ export function ThinkingStudio() {
               {genPending ? ' Генерируем…' : ' Сгенерировать ещё с ИИ (+3)'}
             </button>
           </form>
-        ) : config.thinkingAi && config.localSettings ? (
+        ) : mode !== 'dialogue' && config.thinkingAi && config.localSettings ? (
           <p className={styles.thinkingAiHint}>
             ИИ-разбор ответов и генерация заданий появятся после добавления ключа в{' '}
             <a href="#settings">Настройках</a>.
@@ -852,9 +984,12 @@ export function ThinkingStudio() {
       </section>
 
       <div className={styles.grid}>
-        {card ? (
+        {mode === 'dialogue' ? (
+          <ThinkingDialogueCard />
+        ) : card ? (
           mode === 'en2en' ? (
             <ThinkingEn2EnCard
+              key={card.id}
               session={session}
               card={card as ThinkingEn2En}
               format={state.thinkingEnFormat}

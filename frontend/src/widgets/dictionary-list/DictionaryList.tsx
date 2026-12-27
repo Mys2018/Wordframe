@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from '
 import { useAi, useAppState, useContent } from '@/entities/session';
 import { allLevels, allParts, gameCollection, partLabels, weakWordIds, wordStatus } from '@/entities/word';
 import { api } from '@/shared/api/client';
-import { calendarDay, cleared, reviewDue, shuffle, speakText } from '@/shared/lib';
+import { buildCsvExport, calendarDay, cleared, getWordIpa, parseCsvTags, parseImportRows, reviewDue, shuffle, speakText } from '@/shared/lib';
 import { useNotice } from '@/shared/model';
 import type { WordCard } from '@/shared/types';
 import { buttonStyles, Icon, panelStyles } from '@/shared/ui';
@@ -79,31 +79,6 @@ function buildFallbackOptions(
   return options;
 }
 
-function parseCsvTags(raw: string): string[] {
-  return [...new Set(raw.split(/[,#]+/).map((t) => t.trim().toLowerCase().slice(0, 24)).filter(Boolean))].slice(0, 5);
-}
-
-function parseImportRows(text: string): { word: string; right: string; sentence: string; translation: string; level: string; tags: string[] }[] {
-  const rows: { word: string; right: string; sentence: string; translation: string; level: string; tags: string[] }[] = [];
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
-    const sep = line.includes('\t') ? '\t' : ';';
-    const cols = line.split(sep).map((c) => c.trim());
-    if (cols.length < 2) continue;
-    const [word, right, sentence = '', translation = '', rawLevel = 'B1', rawTags = ''] = cols;
-    if (!word || !right || /[<>&]/.test(line)) continue;
-    const level = ['A1', 'A2', 'B1', 'B2', 'C1'].includes(rawLevel.toUpperCase()) ? rawLevel.toUpperCase() : 'B1';
-    rows.push({ word: word.slice(0, 70), right: right.slice(0, 110), sentence: sentence.slice(0, 280), translation: translation.slice(0, 360), level, tags: parseCsvTags(rawTags) });
-    if (rows.length >= 100) break;
-  }
-  return rows;
-}
-
-function escapeCsvCell(value: string): string {
-  return /[;\r\n"]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-}
-
 export function DictionaryList() {
   const { words, levels } = useContent();
   const { aiEnabled, customAi, refreshQuota } = useAi();
@@ -138,6 +113,7 @@ export function DictionaryList() {
   // Custom word creation / edit form state
   const [createOpen, setCreateOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingOriginal, setEditingOriginal] = useState<WordCard | null>(null);
   const [newWord, setNewWord] = useState('');
   const [newRight, setNewRight] = useState('');
   const [newLevel, setNewLevel] = useState('B1');
@@ -253,6 +229,7 @@ export function DictionaryList() {
 
   const resetCreateForm = () => {
     setEditingId(null);
+    setEditingOriginal(null);
     setNewWord('');
     setNewRight('');
     setNewSentence('');
@@ -263,12 +240,13 @@ export function DictionaryList() {
 
   const handleEditCustom = (card: WordCard) => {
     setEditingId(card.id);
+    setEditingOriginal(card);
     setNewWord(card.word);
     setNewRight(card.right);
     setNewLevel(card.level);
     setNewPart(card.phrasal ? 'phrasal' : card.part);
-    setNewSentence(card.sentence);
-    setNewTranslation(card.translation);
+    setNewSentence(card.contexts?.[0]?.sentence ?? card.sentence ?? '');
+    setNewTranslation(card.contexts?.[0]?.translation ?? card.translation ?? '');
     setNewTags((state.wordTags?.[card.id] ?? []).join(', '));
     setAiDraft(null);
     setCreateOpen(true);
@@ -276,18 +254,8 @@ export function DictionaryList() {
   };
 
   const handleExportCsv = () => {
-    const header = 'word;translation;sentence;sentence_translation;level;tags';
-    const lines = savedCards.map((w) =>
-      [
-        escapeCsvCell(w.word),
-        escapeCsvCell(w.right),
-        escapeCsvCell(cleared(w.sentence)),
-        escapeCsvCell(w.translation),
-        escapeCsvCell(w.level),
-        escapeCsvCell((state.wordTags?.[w.id] ?? []).join(',')),
-      ].join(';')
-    );
-    const blob = new Blob(['\uFEFF' + [header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const csv = buildCsvExport(savedCards, state.wordTags || {});
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -373,8 +341,8 @@ export function DictionaryList() {
       note('Укажи английское слово и его перевод.');
       return;
     }
-    if (/[<>&]/.test(`${word}${right}${newSentence}${newTranslation}`)) {
-      note('Убери символы <, > и & из полей карточки.');
+    if (/[<>]/.test(`${word}${right}${newSentence}${newTranslation}`)) {
+      note('Убери символы < и > из полей карточки.');
       return;
     }
     const isPhrasal = newPart === 'phrasal';
@@ -388,6 +356,17 @@ export function DictionaryList() {
       Array.isArray(aiDraft.options) &&
       aiDraft.options.length === 4;
 
+    const preserved =
+      !useAiExtras &&
+      editingOriginal &&
+      editingOriginal.word.toLowerCase() === word.toLowerCase() &&
+      editingOriginal.right.toLowerCase() === right.toLowerCase() &&
+      Array.isArray(editingOriginal.options) &&
+      editingOriginal.options.length === 4
+        ? editingOriginal
+        : null;
+    const extrasSource = useAiExtras ? aiDraft : preserved;
+
     const cardId = editingId ?? `custom-word-${crypto.randomUUID()}`;
     const card: WordCard = {
       id: cardId,
@@ -398,13 +377,13 @@ export function DictionaryList() {
       right,
       sentence,
       translation,
-      options: useAiExtras
-        ? aiDraft.options!
+      options: extrasSource?.options
+        ? extrasSource.options
         : buildFallbackOptions(right, partValue, newLevel, words),
-      ...(useAiExtras && aiDraft.optionTranslations ? { optionTranslations: aiDraft.optionTranslations } : {}),
-      ...(useAiExtras && aiDraft.reverseOptions ? { reverseOptions: aiDraft.reverseOptions } : {}),
-      ...(useAiExtras && aiDraft.reverseTranslations ? { reverseTranslations: aiDraft.reverseTranslations } : {}),
-      ...(useAiExtras && aiDraft.glosses && aiDraft.sentence === sentence ? { glosses: aiDraft.glosses } : {}),
+      ...(extrasSource?.optionTranslations ? { optionTranslations: extrasSource.optionTranslations } : {}),
+      ...(extrasSource?.reverseOptions ? { reverseOptions: extrasSource.reverseOptions } : {}),
+      ...(extrasSource?.reverseTranslations ? { reverseTranslations: extrasSource.reverseTranslations } : {}),
+      ...(extrasSource?.glosses && extrasSource.sentence === sentence ? { glosses: extrasSource.glosses } : {}),
     };
 
     if (editingId) {
@@ -883,7 +862,14 @@ export function DictionaryList() {
                         ) : null}
                       </div>
                       <div>
-                        <b lang="en">{w.word}</b> · {w.right}
+                        <b lang="en">{w.word}</b>
+                        {getWordIpa(w.word, w.ipa) ? (
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--muted)', marginLeft: '6px' }}>
+                            {getWordIpa(w.word, w.ipa)}
+                          </span>
+                        ) : null}
+                        {' · '}
+                        {w.right}
                       </div>
                       {contexts.map((ctx, idx) => (
                         <div key={idx} className={styles.entryContext}>

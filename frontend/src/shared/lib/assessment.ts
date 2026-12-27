@@ -31,9 +31,15 @@ export const translationAliases = new Map<string, AliasSense>([
 
 export function buildKnownWordsSet(words: WordCard[]): Set<string> {
   return new Set(
-    words.flatMap(
-      (w) => normalizeTranslation([w.word, w.right, w.sentence, w.translation].join(' ')).match(/[a-z]+|[а-я]+/gu) ?? []
-    )
+    words.flatMap((w) => {
+      const texts = [w.word, w.right, w.sentence, w.translation];
+      if (w.contexts?.length) {
+        for (const ctx of w.contexts) {
+          texts.push(ctx.sentence, ctx.translation);
+        }
+      }
+      return normalizeTranslation(texts.filter(Boolean).join(' ')).match(/[a-z]+|[а-я]+/gu) ?? [];
+    })
   );
 }
 

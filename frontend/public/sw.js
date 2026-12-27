@@ -1,18 +1,32 @@
-const CACHE_NAME = 'wordframe-v1';
+const CACHE_NAME = 'wordframe-v2';
 const BOOTSTRAP_URL = '/api/content/bootstrap';
+const MAX_ASSET_ENTRIES = 60;
+
+async function trimCache(cache, maxEntries) {
+  const keys = await cache.keys();
+  const assetKeys = keys.filter((req) => new URL(req.url).pathname.startsWith('/assets/'));
+  if (assetKeys.length <= maxEntries) return;
+  const excess = assetKeys.slice(0, assetKeys.length - maxEntries);
+  await Promise.all(excess.map((req) => cache.delete(req)));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/index.html', '/manifest.webmanifest', '/icon.svg'])).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        cache.addAll(['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png'])
+      )
+      .catch(() => {})
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
   );
   self.clients.claim();
 });
@@ -46,19 +60,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Hashed Vite assets: Cache-First
+  // Hashed Vite assets: Cache-First with bounded LRU-ish trimming
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
           cached ||
-          fetch(request).then((res) => {
-            if (res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return res;
-          })
+          fetch(request)
+            .then((res) => {
+              if (res.ok) {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then(async (cache) => {
+                  await cache.put(request, copy);
+                  await trimCache(cache, MAX_ASSET_ENTRIES);
+                });
+              }
+              return res;
+            })
+            .catch(() => Response.error())
       )
     );
     return;

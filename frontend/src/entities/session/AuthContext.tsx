@@ -9,7 +9,10 @@ interface AuthContextValue {
   remoteProgressVersion: number;
   loading: boolean;
   error: string | null;
+  guestMode: boolean;
   requiresAuth: boolean;
+  enterGuestMode: () => void;
+  exitGuestMode: () => void;
   login: (name: string, password: string) => Promise<void>;
   register: (name: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -27,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [remoteProgressVersion, setRemoteProgressVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [guestMode, setGuestMode] = useState(false);
 
   useEffect(() => {
     if (contentLoading) return;
@@ -74,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (name: string, password: string) => {
     const res = await api.login(name, password);
+    setGuestMode(false);
     setUser(res.user);
     setRemoteProgress(res.progress);
     setRemoteProgressVersion(typeof res.progressVersion === 'number' ? res.progressVersion : 0);
@@ -81,10 +86,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (name: string, password: string) => {
     const res = await api.register(name, password);
+    setGuestMode(false);
     setUser(res.user);
     setRemoteProgress(res.progress);
     setRemoteProgressVersion(typeof res.progressVersion === 'number' ? res.progressVersion : 0);
   }, []);
+
+  const enterGuestMode = useCallback(() => setGuestMode(true), []);
+  const exitGuestMode = useCallback(() => setGuestMode(false), []);
 
   const logout = useCallback(async () => {
     await api.logout();
@@ -105,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.reload();
   }, []);
 
-  const requiresAuth = Boolean(config.accounts && !loading && !error && !user);
+  const requiresAuth = Boolean(config.accounts && !loading && !error && !user && !guestMode);
 
   return (
     <AuthContext.Provider
@@ -115,7 +124,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         remoteProgressVersion,
         loading,
         error,
+        guestMode,
         requiresAuth,
+        enterGuestMode,
+        exitGuestMode,
         login,
         register,
         logout,

@@ -9,7 +9,7 @@ const wordKey = (value: string) => textKey(value).split(' ').map(word =>
 const templateKey = (sentence: string) => textKey(sentence.replace(/\[[^\]]+\]/g, ' WORDTARGET '));
 const clean = (value: unknown, limit: number): value is string =>
   typeof value === 'string' && value.trim().length > 0 && value.length <= limit
-  && !/[<>&\x00-\x1f]/.test(value);
+  && !/[<>\x00-\x1f]/.test(value);
 const english = (value: unknown, limit: number): value is string =>
   clean(value, limit) && /[a-z]/i.test(value) && !/\p{Script=Cyrillic}/u.test(value);
 const russian = (value: unknown, limit: number): value is string =>
@@ -78,7 +78,7 @@ export function deckSpec(
   const part = body.part;
   const history = body.history as Array<[string, string]>;
   const theme = typeof body.theme === 'string' ? body.theme.trim() : '';
-  if (theme && (theme.length > 200 || /[<>&\x00-\x1f]/.test(theme))) return undefined;
+  if (theme && (theme.length > 200 || /[<>\x00-\x1f]/.test(theme))) return undefined;
 
   const known = [...cards.values()];
   const relevantKnown = known.filter(
@@ -165,7 +165,15 @@ export function deckSpec(
           right: card.right,
           glosses,
           ...options,
-          ...(phrasal ? { part: 'verb', phrasal: true } : {}),
+          ...(phrasal
+            ? { part: 'verb', phrasal: true }
+            : part !== 'all'
+              ? { part }
+              : typeof (rawCard as { part?: unknown }).part === 'string'
+                && parts.has((rawCard as { part: string }).part)
+                && (rawCard as { part: string }).part !== 'all'
+                ? { part: (rawCard as { part: string }).part }
+                : {}),
           level
         });
         if (deck.length === size) break;

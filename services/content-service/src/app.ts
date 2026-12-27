@@ -15,7 +15,7 @@ export function safeText(value: unknown, limit: number): value is string {
     typeof value === 'string' &&
     value.trim().length > 0 &&
     value.length <= limit &&
-    !/[<>&\x00-\x1f]/.test(value)
+    !/[<>\x00-\x1f]/.test(value)
   );
 }
 

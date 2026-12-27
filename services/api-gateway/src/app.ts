@@ -174,7 +174,9 @@ function sha256(value: string): string {
       aiGapBatch: true,
       customAi: true,
       cardReport: true,
-      thinkingAi: true
+      thinkingAi: true,
+      thinkingDialogue: true,
+      readingStory: true
     });
   });
 
@@ -333,7 +335,9 @@ function sha256(value: string): string {
     '/api/settings/test',
     '/api/generate',
     '/api/thinking/evaluate',
-    '/api/thinking/generate'
+    '/api/thinking/generate',
+    '/api/thinking/dialogue',
+    '/api/reading/story'
   ]) {
     app.all(aiPath, (req, res) => {
       void proxyRequest(req, res, aiUrl);

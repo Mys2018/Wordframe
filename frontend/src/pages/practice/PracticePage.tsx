@@ -9,8 +9,10 @@ import { CardReportModal, type CardReportTarget } from '@/features/card-report';
 import { FlashCard } from '@/features/exercise-flash';
 import { GapCard } from '@/features/exercise-gap';
 import { ListeningCard } from '@/features/exercise-listen';
+import { ScrambleCard } from '@/features/exercise-scramble';
 import { SpeakingCard } from '@/features/exercise-speak';
 import { TranslationCard } from '@/features/exercise-translation';
+import { PlacementTestModal } from '@/features/placement-test';
 import { DailyReviewBanner } from '@/widgets/daily-review-banner';
 import { GenerationStatus } from '@/widgets/generation-status';
 import { AiThemePresets, TrainingSetup } from '@/widgets/training-setup';
@@ -41,6 +43,7 @@ export function PracticePage() {
   } = useAppState();
 
   const [reportTarget, setReportTarget] = useState<CardReportTarget | null>(null);
+  const [placementOpen, setPlacementOpen] = useState(false);
 
   const s = activeSession;
   const gap = practiceMode === 'gap';
@@ -105,6 +108,12 @@ export function PracticePage() {
 
   const handleFlip = useCallback(() => {
     updateState((prev) => {
+      if (dailySession && prev.dailyReview) {
+        return {
+          ...prev,
+          dailyReview: { ...prev.dailyReview, flashFlipped: !prev.dailyReview.flashFlipped },
+        };
+      }
       const wKey = workoutKey(prev);
       const cur = prev.review ?? prev.sessions[wKey] ?? s;
       const updated = { ...cur, flashFlipped: !cur.flashFlipped };
@@ -112,7 +121,7 @@ export function PracticePage() {
         ? { ...prev, review: updated }
         : { ...prev, sessions: { ...prev.sessions, [wKey]: updated } };
     });
-  }, [s, updateState]);
+  }, [dailySession, s, updateState]);
 
   const handleFlashRate = useCallback(
     (grade: ReviewGrade) => {
@@ -130,13 +139,34 @@ export function PracticePage() {
   // Global keyboard shortcuts for practice
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+      if (e.ctrlKey || e.metaKey || e.repeat) return;
       const target = e.target as HTMLElement | null;
-      if (target?.matches('input,textarea,select')) return;
-      if (reportTarget) return;
+      if (reportTarget || placementOpen) return;
 
       const id = s.ids[s.pos];
       if (!id) return;
+
+      // Alt+H works even when focus is inside an input field
+      if (e.altKey && e.code === 'KeyH') {
+        if (practiceMode === 'gap') {
+          e.preventDefault();
+          setGapRuleOpen((o) => !o);
+        } else if (
+          isTranslationMode(practiceMode) &&
+          practiceMode !== 'ru-en' &&
+          s.answers[id] === undefined
+        ) {
+          const w = bank.get(id);
+          if (w && contextIndex(w, s) !== 'ai' && w.hint) {
+            e.preventDefault();
+            setHintOpen((h) => !h);
+          }
+        }
+        return;
+      }
+
+      if (e.altKey) return;
+      if (target?.matches('input,textarea,select')) return;
 
       if (isTranslationMode(practiceMode) && practiceFormat === 'choice' && /^[1-4]$/.test(e.key)) {
         const layout = s.layouts?.[id];
@@ -209,6 +239,7 @@ export function PracticePage() {
     handleFlip,
     handleNext,
     note,
+    placementOpen,
     practiceFormat,
     practiceMode,
     reportTarget,
@@ -221,11 +252,12 @@ export function PracticePage() {
   ]);
 
   const shortcutsHint = () => {
-    if (practiceMode === 'gap') return 'Клавиши: Enter проверить и дальше · H правило · R озвучка после ответа';
+    if (practiceMode === 'gap') return 'Клавиши: Enter проверить и дальше · H / Alt+H правило · R озвучка после ответа';
     if (practiceMode === 'flash') return 'Клавиши: Space переворот · 1–4 оценка (Снова/Трудно/Хорошо/Легко) · R озвучка · S в словарь';
     if (practiceMode === 'listen') return 'Клавиши: Space / R озвучка · Enter проверить и дальше · S в словарь';
     if (practiceMode === 'speak') return 'Клавиши: R озвучка образца · S в словарь · Enter дальше';
-    if (practiceFormat === 'typed') return 'Клавиши: Enter проверить и дальше · H подсказка · R озвучка · S в словарь';
+    if (practiceMode === 'scramble') return 'Клавиши: Backspace убрать слово · Enter проверить и дальше · S в словарь';
+    if (practiceFormat === 'typed') return 'Клавиши: Enter проверить и дальше · Alt+H подсказка · R озвучка · S в словарь';
     return 'Клавиши: 1–4 выбор · Enter дальше · Space / R озвучка · H подсказка · S в словарь';
   };
 
@@ -286,9 +318,27 @@ export function PracticePage() {
               <p>
                 Верных ответов — {good} из {s.ids.length}.
               </p>
-              <a className={buttonStyles.primary} href="#practice">
-                К тренировке
-              </a>
+              <div className={panelStyles.finishActions}>
+                {good < s.ids.length && (
+                  <button
+                    type="button"
+                    className={buttonStyles.quietbtn}
+                    onClick={() => {
+                      const wrongIds = s.ids.filter((id) => s.answers[id] !== 0);
+                      const rev = buildSession(shuffle(wrongIds));
+                      if (s.aiGaps) rev.aiGaps = s.aiGaps;
+                      if (s.aiContexts) rev.aiContexts = s.aiContexts;
+                      updateState((prev) => ({ ...prev, dailyReview: null, review: rev }));
+                      window.location.hash = 'practice';
+                    }}
+                  >
+                    <Icon name="repeat" /> Повторить ошибки
+                  </button>
+                )}
+                <a className={buttonStyles.primary} href="#practice">
+                  К тренировке
+                </a>
+              </div>
             </section>
           )}
         </div>
@@ -328,6 +378,17 @@ export function PracticePage() {
     } else if (practiceMode === 'speak') {
       cardNode = (
         <SpeakingCard
+          key={`${currentItem.id}-${s.pos}`}
+          session={s}
+          card={currentItem as NonNullable<ReturnType<typeof bank.get>>}
+          onNext={handleNext}
+          onReport={setReportTarget}
+          endsWorkout={endsWorkout}
+        />
+      );
+    } else if (practiceMode === 'scramble') {
+      cardNode = (
+        <ScrambleCard
           key={`${currentItem.id}-${s.pos}`}
           session={s}
           card={currentItem as NonNullable<ReturnType<typeof bank.get>>}
@@ -555,6 +616,41 @@ export function PracticePage() {
       </div>
 
       <DailyReviewBanner />
+      {!state.placementDone && Object.keys(state.records).length < 5 && (
+        <section
+          className={`${panelStyles.panel} ${panelStyles.tint}`}
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px 14px',
+            padding: '12px 16px',
+            marginBottom: '14px',
+          }}
+        >
+          <div>
+            <strong style={{ fontSize: '15px' }}>Не знаешь, с какого уровня начать?</strong>
+            <p className={panelStyles.desc}>Короткий тест на 10 вопросов подберёт твой уровень A1–C1.</p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={buttonStyles.primary}
+              onClick={() => setPlacementOpen(true)}
+            >
+              <Icon name="compass" /> Пройти тест уровня
+            </button>
+            <button
+              type="button"
+              className={buttonStyles.textbtn}
+              onClick={() => updateState((prev) => ({ ...prev, placementDone: true }))}
+            >
+              Позже
+            </button>
+          </div>
+        </section>
+      )}
       <TrainingSetup gap={gap} />
 
       <div className={styles.grid}>
@@ -564,6 +660,7 @@ export function PracticePage() {
       </div>
 
       <CardReportModal target={reportTarget} onClose={() => setReportTarget(null)} />
+      <PlacementTestModal open={placementOpen} onClose={() => setPlacementOpen(false)} />
     </>
   );
 }

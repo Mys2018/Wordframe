@@ -57,7 +57,7 @@ interface AiContextValue {
   dismissGrammarError: (topicId: string) => void;
   loadSettings: () => Promise<void>;
   saveAiSettings: (
-    payload: { model: string; keySource?: 'shared' | 'personal'; apiKey?: string },
+    payload: { model: string; keySource?: 'shared' | 'personal'; apiKey?: string; clearPersonalKey?: boolean },
     testBoth: boolean
   ) => Promise<void>;
   saveCustomAi: (cfg: CustomAiConfig) => void;
@@ -158,7 +158,7 @@ export function AiProvider({ children }: { children: ReactNode }) {
 
   const saveAiSettings = useCallback(
     async (
-      payload: { model: string; keySource?: 'shared' | 'personal'; apiKey?: string },
+      payload: { model: string; keySource?: 'shared' | 'personal'; apiKey?: string; clearPersonalKey?: boolean },
       testBoth: boolean
     ) => {
       if (settingsBusy) return;

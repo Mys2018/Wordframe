@@ -454,3 +454,133 @@ test('auth-service decodes split multi-byte UTF-8 chunks without U+FFFD corrupti
   assert.equal(me.progress.sample, text);
   assert.ok(!me.progress.sample.includes('\uFFFD'));
 });
+
+test('auth-service limits registrations per IP (3/hour) without resetting on success', async t => {
+  const srv = await startTestServer();
+  t.after(srv.close);
+
+  for (let i = 1; i <= 3; i++) {
+    const res = await fetch(`${srv.base}/api/account/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Sec-Fetch-Site': 'same-origin',
+        'X-Wordframe-IP': '198.51.100.200'
+      },
+      body: JSON.stringify({ name: `reguser_${i}`, password: 'strongpassword123' })
+    });
+    assert.equal(res.status, 200);
+  }
+
+  const fourth = await fetch(`${srv.base}/api/account/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Sec-Fetch-Site': 'same-origin',
+      'X-Wordframe-IP': '198.51.100.200'
+    },
+    body: JSON.stringify({ name: 'reguser_4', password: 'strongpassword123' })
+  });
+  assert.equal(fourth.status, 429);
+
+  // Different IP is still allowed to register
+  const otherIp = await fetch(`${srv.base}/api/account/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Sec-Fetch-Site': 'same-origin',
+      'X-Wordframe-IP': '198.51.100.201'
+    },
+    body: JSON.stringify({ name: 'reguser_other', password: 'strongpassword123' })
+  });
+  assert.equal(otherIp.status, 200);
+});
+
+test('auth-service rate-limits password change and account deletion, and clears personal AI key', async t => {
+  const srv = await startTestServer();
+  t.after(srv.close);
+
+  const regRes = await fetch(`${srv.base}/api/account/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Sec-Fetch-Site': 'same-origin',
+      'X-Wordframe-IP': '198.51.100.220'
+    },
+    body: JSON.stringify({ name: 'sec_user', password: 'strongpassword123' })
+  });
+  assert.equal(regRes.status, 200);
+  const cookie = regRes.headers.get('set-cookie')!.split(';')[0];
+
+  // Store personal key then wipe it via clearPersonalKey
+  await fetch(`${srv.base}/internal/users/1/ai-settings`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'x-internal-token': INTERNAL_TOKEN },
+    body: JSON.stringify({ source: 'personal', apiKey: 'sk-pv-wipe-me', model: 'gpt-6-luna' })
+  });
+  let ai = await (await fetch(`${srv.base}/internal/users/1/ai-settings`, {
+    headers: { 'x-internal-token': INTERNAL_TOKEN }
+  })).json();
+  assert.equal(ai.key, 'sk-pv-wipe-me');
+
+  await fetch(`${srv.base}/internal/users/1/ai-settings`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'x-internal-token': INTERNAL_TOKEN },
+    body: JSON.stringify({ source: 'shared', model: 'gpt-6-luna', clearPersonalKey: true })
+  });
+  ai = await (await fetch(`${srv.base}/internal/users/1/ai-settings`, {
+    headers: { 'x-internal-token': INTERNAL_TOKEN }
+  })).json();
+  assert.equal(ai.source, 'shared');
+  assert.equal(ai.key, null);
+
+  // 12 failed password change / delete attempts -> 429
+  for (let i = 0; i < 6; i++) {
+    const pwRes = await fetch(`${srv.base}/api/account/password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Sec-Fetch-Site': 'same-origin',
+        'X-Wordframe-IP': '198.51.100.221',
+        Cookie: cookie
+      },
+      body: JSON.stringify({ currentPassword: 'wrongpassword123', newPassword: 'newstrongpassword1' })
+    });
+    assert.equal(pwRes.status, 401);
+    const delRes = await fetch(`${srv.base}/api/account`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Sec-Fetch-Site': 'same-origin',
+        'X-Wordframe-IP': '198.51.100.221',
+        Cookie: cookie
+      },
+      body: JSON.stringify({ password: 'wrongpassword123' })
+    });
+    assert.equal(delRes.status, 401);
+  }
+
+  const blockedPw = await fetch(`${srv.base}/api/account/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Sec-Fetch-Site': 'same-origin',
+      'X-Wordframe-IP': '198.51.100.221',
+      Cookie: cookie
+    },
+    body: JSON.stringify({ currentPassword: 'strongpassword123', newPassword: 'newstrongpassword1' })
+  });
+  assert.equal(blockedPw.status, 429);
+
+  const blockedDel = await fetch(`${srv.base}/api/account`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      'Sec-Fetch-Site': 'same-origin',
+      'X-Wordframe-IP': '198.51.100.221',
+      Cookie: cookie
+    },
+    body: JSON.stringify({ password: 'strongpassword123' })
+  });
+  assert.equal(blockedDel.status, 429);
+});

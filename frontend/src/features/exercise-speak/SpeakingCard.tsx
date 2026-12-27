@@ -3,7 +3,7 @@ import { useAppState, useContent } from '@/entities/session';
 import { cardReportData, currentContext } from '@/entities/word';
 import type { CardReportTarget } from '@/features/card-report';
 import { computeListeningDiff } from '@/features/exercise-listen';
-import { cleared, normalizeDictation, speakText } from '@/shared/lib';
+import { cleared, getWordIpa, normalizeDictation, speakText } from '@/shared/lib';
 import { useNotice } from '@/shared/model';
 import type { SessionState, WordCard } from '@/shared/types';
 import { buttonStyles, Icon, LookupPhrase, panelStyles } from '@/shared/ui';
@@ -27,12 +27,27 @@ function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
   return (w.SpeechRecognition || w.webkitSpeechRecognition || null) as (new () => SpeechRecognitionLike) | null;
 }
 
-function tokenMatchRatio(expected: string, actual: string): number {
+/**
+ * Balanced F1 match ratio over word tokens (penalizes BOTH missing and extra words).
+ */
+export function computeSpeakingF1(expected: string, actual: string): number {
+  const expectedTokens = normalizeDictation(expected).split(/\s+/).filter(Boolean);
+  const actualTokens = normalizeDictation(actual).split(/\s+/).filter(Boolean);
+  if (!expectedTokens.length || !actualTokens.length) return 0;
   const diff = computeListeningDiff(expected, actual);
-  const expectedCount = normalizeDictation(expected).split(/\s+/).filter(Boolean).length;
-  if (!expectedCount) return 0;
   const sameCount = diff.filter((t) => t.kind === 'same').length;
-  return sameCount / expectedCount;
+  if (sameCount === 0) return 0;
+  const precision = sameCount / actualTokens.length;
+  const recall = sameCount / expectedTokens.length;
+  return (2 * precision * recall) / (precision + recall);
+}
+
+function supportsSelfRecording(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof MediaRecorder !== 'undefined' &&
+    Boolean(navigator.mediaDevices?.getUserMedia)
+  );
 }
 
 interface SpeakingCardProps {
@@ -50,11 +65,22 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
 
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [lastScore, setLastScore] = useState<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
+  // Local self-recording shadowing state
+  const [recording, setRecording] = useState(false);
+  const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
+  const recordingUrlRef = useRef<string | null>(null);
+
   const RecognitionCtor = useMemo(() => getSpeechRecognitionCtor(), []);
+  const canSelfRecord = useMemo(() => supportsSelfRecording(), []);
   const context = currentContext(card, session);
   const targetSentence = cleared(context.sentence);
+  const ipa = getWordIpa(card.word, card.ipa);
   const value = session.answers[card.id];
   const answered = value !== undefined;
   const saved = state.saved.includes(card.id);
@@ -62,20 +88,54 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
   const reportPayload = config.cardReport ? cardReportData(session, card, false) : null;
   const sentenceGlosses = context.glosses ?? glosses[card.sentence];
 
+  const stopSelfRecordingStream = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {}
+    }
+    mediaRecorderRef.current = null;
+    if (mediaStreamRef.current) {
+      for (const track of mediaStreamRef.current.getTracks()) track.stop();
+      mediaStreamRef.current = null;
+    }
+    setRecording(false);
+  };
+
   useEffect(() => {
     setTranscript('');
+    setLastScore(null);
+    setListening(false);
+    stopSelfRecordingStream();
+    if (recordingUrlRef.current) {
+      URL.revokeObjectURL(recordingUrlRef.current);
+      recordingUrlRef.current = null;
+    }
+    setRecordingUrl(null);
     if (state.autoSpeak && !answered) {
       speakText(targetSentence, state.speechRate, undefined, state.speechAccent);
     }
     return () => {
-      try {
-        recognitionRef.current?.stop();
-      } catch {}
+      const rec = recognitionRef.current;
+      if (rec) {
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        try {
+          rec.stop();
+        } catch {}
+        recognitionRef.current = null;
+      }
+      stopSelfRecordingStream();
+      if (recordingUrlRef.current) {
+        URL.revokeObjectURL(recordingUrlRef.current);
+        recordingUrlRef.current = null;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card.id]);
 
-  const startRecording = () => {
+  const startRecognition = () => {
     if (!RecognitionCtor) return;
     if (listening) {
       try {
@@ -93,10 +153,12 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
     setListening(true);
 
     rec.onresult = (event) => {
+      if (recognitionRef.current !== rec) return;
       const text = event.results?.[0]?.[0]?.transcript?.trim() ?? '';
       setTranscript(text);
     };
     rec.onerror = (event) => {
+      if (recognitionRef.current !== rec) return;
       setListening(false);
       if (event.error === 'not-allowed') {
         note('Доступ к микрофону запрещён в браузере.');
@@ -105,6 +167,7 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
       }
     };
     rec.onend = () => {
+      if (recognitionRef.current !== rec) return;
       setListening(false);
     };
     try {
@@ -115,14 +178,53 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
     }
   };
 
+  const toggleSelfRecord = async () => {
+    if (!canSelfRecord) return;
+    if (recording) {
+      stopSelfRecordingStream();
+      return;
+    }
+    try {
+      window.speechSynthesis?.cancel();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      chunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        if (mediaStreamRef.current) {
+          for (const track of mediaStreamRef.current.getTracks()) track.stop();
+          mediaStreamRef.current = null;
+        }
+        if (chunksRef.current.length > 0) {
+          if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+          const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+          const nextUrl = URL.createObjectURL(blob);
+          recordingUrlRef.current = nextUrl;
+          setRecordingUrl(nextUrl);
+        }
+        setRecording(false);
+      };
+      recorder.start();
+      setRecording(true);
+    } catch {
+      note('Не удалось получить доступ к микрофону для записи.');
+      setRecording(false);
+    }
+  };
+
   const handleCheck = () => {
     const clean = transcript.trim();
     if (!clean) {
       note('Сначала произнеси фразу в микрофон.');
       return;
     }
-    const ratio = tokenMatchRatio(targetSentence, clean);
-    answerCard(ratio >= 0.8 ? 0 : 1, clean);
+    const f1 = computeSpeakingF1(targetSentence, clean);
+    setLastScore(Math.round(f1 * 100));
+    answerCard(f1 >= 0.8 ? 0 : 1, clean);
   };
 
   const diffTokens =
@@ -168,7 +270,10 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
             answered={true}
           />
         </p>
-        <p className={panelStyles.meta}>{context.translation}</p>
+        <p className={panelStyles.meta}>
+          {context.translation}
+          {ipa ? <span className={styles.ipaTag}> · {ipa}</span> : null}
+        </p>
 
         <div className={styles.speakControls}>
           <button
@@ -183,12 +288,29 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
               type="button"
               className={`${buttonStyles.quietbtn} ${styles.speakBtn} ${listening ? styles.speakActive : ''}`}
               aria-pressed={listening}
-              onClick={startRecording}
+              onClick={startRecognition}
             >
               <Icon name="mic" /> {listening ? 'Слушаю… Нажми стоп' : 'Произнести фразу'}
             </button>
           )}
+          {canSelfRecord && (
+            <button
+              type="button"
+              className={`${buttonStyles.quietbtn} ${styles.speakBtn} ${recording ? styles.speakActive : ''}`}
+              aria-pressed={recording}
+              onClick={() => void toggleSelfRecord()}
+            >
+              <Icon name="mic" /> {recording ? 'Стоп записи' : 'Записать себя'}
+            </button>
+          )}
         </div>
+
+        {recordingUrl && (
+          <div className={styles.selfAudioWrap}>
+            <span className={panelStyles.meta}>Твоя запись (локально в браузере):</span>
+            <audio controls src={recordingUrl} className={styles.selfAudio} />
+          </div>
+        )}
 
         {!RecognitionCtor && (
           <div className={styles.speakUnsupported}>
@@ -218,10 +340,10 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
         >
           <b>
             {value === 0
-              ? 'Отличное произношение!'
+              ? `Отличное произношение!${lastScore !== null ? ` (${lastScore}%)` : ''}`
               : value === -1
                 ? 'Карточка пропущена.'
-                : 'Есть расхождения с образцом.'}
+                : `Есть расхождения с образцом.${lastScore !== null ? ` (${lastScore}%)` : ''}`}
           </b>
           {value === 1 && diffTokens.length > 0 && (
             <div className={styles.speakDiff} lang="en" aria-label="Сравнение с образцом">
@@ -249,8 +371,8 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
           )}
         </div>
       ) : (
-        RecognitionCtor && (
-          <div className={cardStyles.actions}>
+        <div className={cardStyles.actions}>
+          {RecognitionCtor ? (
             <button
               type="button"
               className={buttonStyles.primary}
@@ -259,11 +381,13 @@ export function SpeakingCard({ session, card, onNext, onReport, endsWorkout }: S
             >
               Проверить
             </button>
-            <button type="button" className={buttonStyles.textbtn} onClick={() => answerCard(-1)}>
-              Пропустить <Icon name="skip" />
-            </button>
-          </div>
-        )
+          ) : (
+            <span />
+          )}
+          <button type="button" className={buttonStyles.textbtn} onClick={() => answerCard(-1)}>
+            Пропустить <Icon name="skip" />
+          </button>
+        </div>
       )}
 
       {answered && (

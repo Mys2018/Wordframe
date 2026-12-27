@@ -78,7 +78,7 @@ export interface AuthClient {
   getAiSettings(userId: number | string): Promise<AiSettings>;
   saveAiSettings(
     userId: number | string,
-    payload: { source: 'shared' | 'personal'; apiKey?: string; model: string }
+    payload: { source: 'shared' | 'personal'; apiKey?: string; model: string; clearPersonalKey?: boolean }
   ): Promise<void>;
   getQuota(userId: number | string): Promise<QuotaResult>;
   consumeQuota(userId: number | string, amount: number): Promise<QuotaResult>;

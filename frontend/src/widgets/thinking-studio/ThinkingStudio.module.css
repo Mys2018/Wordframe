@@ -563,3 +563,49 @@
     display: none;
   }
 }
+
+.calquesBook {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.calqueItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+}
+
+.calqueResolved {
+  opacity: 0.65;
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.calqueItemBody {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 240px;
+  font-size: 14px;
+}
+
+.calqueNative {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+@media (max-width: 680px) {
+  .thinkingModeSwitch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

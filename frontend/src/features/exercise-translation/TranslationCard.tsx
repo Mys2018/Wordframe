@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAppState, useContent } from '@/entities/session';
 import { useNotice } from '@/shared/model';
 import { applyLearningProgress } from '@/entities/gamification';
@@ -15,13 +15,14 @@ import {
   assessTranslation,
   calendarDay,
   choiceTranslation,
+  getWordIpa,
   normalizeAnswer,
   normalizeTranslation,
   scheduleReview,
   speakText,
 } from '@/shared/lib';
 import { Icon, LookupPhrase, buttonStyles, panelStyles } from '@/shared/ui';
-import type { SessionState, WordCard } from '@/shared/types';
+import type { SessionState, WordCard, WordRecord } from '@/shared/types';
 import styles from './TranslationCard.module.css';
 
 interface TranslationCardProps {
@@ -56,8 +57,12 @@ export function TranslationCard({
   const { note } = useNotice();
 
   const [typedValue, setTypedValue] = useState(session.draft ?? '');
+  const [typedError, setTypedError] = useState('');
+  const typedInputRef = useRef<HTMLInputElement | null>(null);
+  const wrongSnapshotRef = useRef<{ cardId: string; record: WordRecord | undefined; combo: number } | null>(null);
 
   const id = card.id;
+  const ipa = getWordIpa(card.word, card.ipa);
   const val = session.answers[id];
   const answered = val !== undefined;
   const saved = state.saved.includes(id);
@@ -104,9 +109,23 @@ export function TranslationCard({
   const handleSubmitTyped = (e: FormEvent) => {
     e.preventDefault();
     const response = typedValue.trim();
-    if (!normalizeAnswer(response)) return;
+    if (!normalizeAnswer(response)) {
+      setTypedError('Введи перевод перед проверкой.');
+      typedInputRef.current?.focus();
+      return;
+    }
+    setTypedError('');
     const res = assessTranslation(card, response, reverse, state.customAliases, knownWords);
     const correct = ['exact', 'alias', 'typo'].includes(res.kind);
+    if (!correct) {
+      wrongSnapshotRef.current = {
+        cardId: id,
+        record: state.records[id] ? { ...state.records[id] } : undefined,
+        combo: state.combo || 0,
+      };
+    } else {
+      wrongSnapshotRef.current = null;
+    }
     answerCard(
       correct ? 0 : 1,
       response,
@@ -119,6 +138,8 @@ export function TranslationCard({
     if (!isTranslationMode(practiceMode) || val !== 1 || !entered) return;
     const aliasKey = `${reverse ? 'en:' : 'ru:'}${id}`;
     const norm = normalizeTranslation(entered);
+    const snap = wrongSnapshotRef.current?.cardId === id ? wrongSnapshotRef.current : null;
+    wrongSnapshotRef.current = null;
     updateState((prev) => {
       const isDaily = route[0] === 'practice' && route[1] === 'review' && Boolean(prev.dailyReview);
       const wKey = workoutKey(prev);
@@ -130,8 +151,13 @@ export function TranslationCard({
       };
       const nextRecords = { ...prev.records };
       if (nextRecords[id]) {
-        const rec = { ...nextRecords[id], ok: Math.min(nextRecords[id].n, (nextRecords[id].ok || 0) + 1) };
-        rec.reviewDue = calendarDay();
+        const baseRec = snap?.record ? { ...snap.record } : { ...nextRecords[id] };
+        const rec: WordRecord = {
+          ...baseRec,
+          n: nextRecords[id].n,
+          ok: Math.min(nextRecords[id].n, (snap?.record?.ok ?? nextRecords[id].ok ?? 0) + 1),
+          updatedAt: Date.now(),
+        };
         scheduleReview(rec, true, calendarDay());
         nextRecords[id] = rec;
       }
@@ -141,8 +167,9 @@ export function TranslationCard({
           ? { ...prev.customAliases, [aliasKey]: [...list.slice(-4), entered.trim()] }
           : prev.customAliases;
 
+      const restoredCombo = snap ? snap.combo : prev.combo;
       const gam = applyLearningProgress(
-        { ...prev, records: nextRecords },
+        { ...prev, combo: restoredCombo, records: nextRecords },
         { correct: true, todayCountAfter: 0, bank }
       );
       const gamFields = {
@@ -308,13 +335,15 @@ export function TranslationCard({
           })}
         </div>
       ) : !answered ? (
-        <form className={styles.answerForm} id="translation-answer-form" onSubmit={handleSubmitTyped}>
+        <form className={styles.answerForm} id="translation-answer-form" noValidate onSubmit={handleSubmitTyped}>
           <input
+            ref={typedInputRef}
             className={styles.answerInput}
             name="answer"
             type="text"
             lang={language}
             aria-labelledby="translation-question"
+            aria-invalid={Boolean(typedError) || undefined}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
@@ -322,13 +351,20 @@ export function TranslationCard({
             spellCheck={false}
             maxLength={160}
             placeholder="Твой перевод"
-            required
             value={typedValue}
-            onChange={(e) => setTypedValue(e.target.value)}
+            onChange={(e) => {
+              setTypedValue(e.target.value);
+              if (typedError) setTypedError('');
+            }}
           />
           <button type="submit" className={buttonStyles.primary}>
             Проверить
           </button>
+          {typedError && (
+            <small role="alert" style={{ color: 'var(--bad-ink)', gridColumn: '1 / -1' }}>
+              {typedError}
+            </small>
+          )}
         </form>
       ) : null}
 
@@ -407,7 +443,10 @@ export function TranslationCard({
         {answered ? (
           <>
             <span className={panelStyles.meta}>
-              {card.word} · {card.right}
+              {card.word}
+              {ipa ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', opacity: 0.85 }}> {ipa}</span> : null}
+              {' · '}
+              {card.right}
             </span>
             <button type="button" className={buttonStyles.primary} onClick={onNext}>
               {endsWorkout ? 'Итоги' : 'Дальше'}

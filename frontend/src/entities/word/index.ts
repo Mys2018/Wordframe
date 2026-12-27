@@ -12,6 +12,7 @@ export const modeLabels = new Map<PracticeMode, string>([
   ['flash', 'Карточки'],
   ['listen', 'Аудирование'],
   ['speak', 'Произношение'],
+  ['scramble', 'Сборка фразы'],
 ]);
 
 export const partLabels = new Map<string, string>([

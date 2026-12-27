@@ -68,6 +68,18 @@
   border-color: var(--accent-border);
 }
 
+.flashIpa {
+  font: 500 14px/1.2 var(--font-mono);
+  color: var(--muted);
+}
+
+.flashMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .flashContext {
   margin: 4px 0 0;
   font-size: 15px;

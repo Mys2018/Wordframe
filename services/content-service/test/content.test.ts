@@ -204,6 +204,17 @@ describe('content-service', () => {
     assert.equal(serializedParams.includes('sender-alpha'), false);
     assert.equal(serializedParams.includes('10.0.0.1'), false);
 
+    // Legitimate '&' (e.g. R&D, Q&A) is accepted
+    const ampRes = await fetch(`${baseUrl}/api/card-report`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-report-sender': 'sender-amp' },
+      body: JSON.stringify({
+        ...validPayload,
+        sentence: 'Our [R&D] team finished Q&A testing.'
+      })
+    });
+    assert.equal(ampRes.status, 201);
+
     // Cooldown within 5 seconds for same sender -> 429
     currentTime += 3000;
     const rateLimitedRes = await fetch(`${baseUrl}/api/card-report`, {

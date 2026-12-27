@@ -31,6 +31,8 @@ const QUOTA_LIMIT = 500;
 const QUOTA_WINDOW_MS = 5 * 60 * 60 * 1000;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX = 12;
+const REGISTER_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const REGISTER_LIMIT_MAX = 3;
 const SESSION_TTL_MS = 30 * 86400 * 1000;
 const SESSION_TTL_SEC = 30 * 86400;
 
@@ -68,6 +70,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
   const internalToken = options.internalToken ?? '';
   const nowFn = options.now ?? (() => Date.now());
   const attempts = new Map<string, RateLimitEntry>();
+  const registerAttempts = new Map<string, RateLimitEntry>();
 
   const formatCookie = (token: string, age: number): string =>
     `wf_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secureCookie ? '; Secure' : ''}`;
@@ -101,21 +104,35 @@ export function createAuthApp(options: AuthAppOptions = {}) {
     return remote;
   }
 
-  function checkRateLimit(addr: string, now: number): boolean {
-    let item = attempts.get(addr);
-    if (!item || now - item.start > RATE_LIMIT_WINDOW_MS) {
+  function checkBucket(
+    map: Map<string, RateLimitEntry>,
+    addr: string,
+    now: number,
+    windowMs: number,
+    max: number
+  ): boolean {
+    let item = map.get(addr);
+    if (!item || now - item.start > windowMs) {
       item = { start: now, n: 0 };
     }
-    if (item.n >= RATE_LIMIT_MAX) {
+    if (item.n >= max) {
       return false;
     }
     item.n++;
-    attempts.set(addr, item);
-    if (attempts.size > 1000) {
-      const oldestKey = attempts.keys().next().value;
-      if (oldestKey !== undefined) attempts.delete(oldestKey);
+    map.set(addr, item);
+    if (map.size > 1000) {
+      const oldestKey = map.keys().next().value;
+      if (oldestKey !== undefined) map.delete(oldestKey);
     }
     return true;
+  }
+
+  function checkRateLimit(addr: string, now: number): boolean {
+    return checkBucket(attempts, addr, now, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX);
+  }
+
+  function checkRegisterRateLimit(addr: string, now: number): boolean {
+    return checkBucket(registerAttempts, addr, now, REGISTER_LIMIT_WINDOW_MS, REGISTER_LIMIT_MAX);
   }
 
   const app = express();
@@ -230,16 +247,22 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         res.status(400).json({ error: 'Новый пароль должен содержать от 10 до 128 символов.' });
         return;
       }
+      const addr = resolveClientIp(req);
+      if (!checkRateLimit(addr, nowFn())) {
+        res.status(429).json({ error: 'Слишком много попыток. Подожди 15 минут.' });
+        return;
+      }
       const found = await pool.query<{ id: number; salt: string; hash: string }>(
         'SELECT id, salt, hash FROM users WHERE id = $1',
         [user.id]
       );
       const row = found.rows[0];
-      if (!row || !verifyPassword(currentPassword, row.salt, row.hash)) {
+      if (!row || !(await verifyPassword(currentPassword, row.salt, row.hash))) {
         res.status(401).json({ error: 'Неверный текущий пароль.' });
         return;
       }
-      const { salt, hash } = hashPassword(newPassword);
+      attempts.delete(addr);
+      const { salt, hash } = await hashPassword(newPassword);
       await pool.query('UPDATE users SET salt = $1, hash = $2, updated_at = NOW() WHERE id = $3', [
         salt,
         hash,
@@ -268,15 +291,21 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         res.status(400).json({ error: 'Введи пароль для подтверждения.' });
         return;
       }
+      const addr = resolveClientIp(req);
+      if (!checkRateLimit(addr, nowFn())) {
+        res.status(429).json({ error: 'Слишком много попыток. Подожди 15 минут.' });
+        return;
+      }
       const found = await pool.query<{ id: number; salt: string; hash: string }>(
         'SELECT id, salt, hash FROM users WHERE id = $1',
         [user.id]
       );
       const row = found.rows[0];
-      if (!row || !verifyPassword(password, row.salt, row.hash)) {
+      if (!row || !(await verifyPassword(password, row.salt, row.hash))) {
         res.status(401).json({ error: 'Неверный пароль.' });
         return;
       }
+      attempts.delete(addr);
       await pool.query('DELETE FROM users WHERE id = $1', [user.id]);
       res.setHeader('Set-Cookie', formatCookie('', 0));
       res.status(200).json({ ok: true });
@@ -341,7 +370,12 @@ export function createAuthApp(options: AuthAppOptions = {}) {
     try {
       const now = nowFn();
       const addr = resolveClientIp(req);
-      if (!checkRateLimit(addr, now)) {
+      if (isRegister) {
+        if (!checkRegisterRateLimit(addr, now)) {
+          res.status(429).json({ error: 'Слишком много регистраций с этого адреса. Попробуй позже.' });
+          return;
+        }
+      } else if (!checkRateLimit(addr, now)) {
         res.status(429).json({ error: 'Слишком много попыток. Подожди 15 минут.' });
         return;
       }
@@ -369,7 +403,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
           res.status(409).json({ error: 'Этот логин уже занят.' });
           return;
         }
-        const { salt, hash } = hashPassword(password);
+        const { salt, hash } = await hashPassword(password);
         const inserted = await pool.query<{ id: number; name: string }>(
           'INSERT INTO users (name, salt, hash) VALUES ($1, $2, $3) RETURNING id, name',
           [name, salt, hash]
@@ -377,7 +411,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         userId = Number(inserted.rows[0].id);
         userName = inserted.rows[0].name;
       } else {
-        if (!userRow || !verifyPassword(password, userRow.salt, userRow.hash)) {
+        if (!userRow || !(await verifyPassword(password, userRow.salt, userRow.hash))) {
           res.status(401).json({ error: 'Неверный логин или пароль.' });
           return;
         }
@@ -394,7 +428,9 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         userId,
         now + SESSION_TTL_MS
       ]);
-      attempts.delete(addr);
+      if (!isRegister) {
+        attempts.delete(addr);
+      }
       res.setHeader('Set-Cookie', formatCookie(token, SESSION_TTL_SEC));
       res.status(200).json({ user: { id: userId, name: userName }, progress: userProgress, progressVersion: userProgressVersion });
     } catch (err) {
@@ -458,7 +494,7 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         res.status(400).json({ error: 'Invalid user id' });
         return;
       }
-      const { source, apiKey, model } = req.body ?? {};
+      const { source, apiKey, model, clearPersonalKey } = req.body ?? {};
       if (source !== 'shared' && source !== 'personal') {
         res.status(400).json({ error: 'Invalid source' });
         return;
@@ -472,7 +508,9 @@ export function createAuthApp(options: AuthAppOptions = {}) {
         tag: null,
         ciphertext: null
       };
-      if (typeof apiKey === 'string' && apiKey.length > 0) {
+      if (source === 'shared' && clearPersonalKey === true) {
+        row = { iv: null, tag: null, ciphertext: null };
+      } else if (typeof apiKey === 'string' && apiKey.length > 0) {
         if (!secretKey) {
           res.status(500).json({ error: 'Ключ шифрования сервера не настроен.' });
           return;

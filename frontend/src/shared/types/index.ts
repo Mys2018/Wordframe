@@ -1,13 +1,14 @@
 export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 export type ThinkingLevelFilter = 'all-levels' | 'A2' | 'B1' | 'B2' | 'C1';
-export type PracticeMode = 'en-ru' | 'ru-en' | 'gap' | 'flash' | 'listen' | 'speak';
+export type PracticeMode = 'en-ru' | 'ru-en' | 'gap' | 'flash' | 'listen' | 'speak' | 'scramble';
 export type TranslationDirection = 'en-ru' | 'ru-en';
 export type AnswerFormat = 'choice' | 'typed';
 export type SentenceStyle = 'standard' | 'complex';
-export type ThinkingMode = 'en2en' | 'situation' | 'frame';
+export type ThinkingMode = 'en2en' | 'situation' | 'frame' | 'dialogue';
 export type ThemeId = 'light' | 'sepia' | 'dark' | 'midnight' | 'ocean' | 'amethyst';
-export type PageId = 'practice' | 'dictionary' | 'grammar' | 'thinking' | 'stats' | 'settings';
+export type PageId = 'practice' | 'dictionary' | 'grammar' | 'thinking' | 'reading' | 'stats' | 'settings';
 export type SpeechAccent = 'en-US' | 'en-GB';
+export type ListeningSubMode = 'full' | 'cloze';
 
 export interface DailyMeta {
   date: string;
@@ -28,6 +29,7 @@ export interface WordCard {
   level: string;
   part: string;
   word: string;
+  ipa?: string;
   right: string;
   options: string[];
   legacyOptions?: string[];
@@ -122,6 +124,13 @@ export interface ThinkingData {
   frames: ThinkingFrame[];
 }
 
+export interface ChunkDetail {
+  phrase: string;
+  translationRu: string;
+  example: string;
+  exampleRu: string;
+}
+
 export interface ThinkingEvalResult {
   score: number;
   verdict: string;
@@ -129,6 +138,56 @@ export interface ThinkingEvalResult {
   native?: string;
   calque?: string;
   chunks?: string[];
+  chunkDetails?: ChunkDetail[];
+  quotaCharged?: number | null;
+}
+
+export interface SavedCalque {
+  id: string;
+  date: string;
+  prompt: string;
+  userAnswer: string;
+  calque: string;
+  native: string;
+  resolved?: boolean;
+}
+
+export interface DialogueMessage {
+  role: 'assistant' | 'user';
+  text: string;
+  textRu?: string;
+  quickCorrection?: string;
+}
+
+export interface DialogueTurnResponse {
+  reply: string;
+  replyRu: string;
+  nudge: string;
+  quickCorrection: string;
+  done: boolean;
+  quotaCharged?: number | null;
+}
+
+export interface DialogueSummaryResult {
+  score: number;
+  verdict: string;
+  highlights: string[];
+  improvements: Array<{ original: string; better: string; noteRu: string }>;
+  calques: string[];
+  chunks: ChunkDetail[];
+  quotaCharged?: number | null;
+}
+
+export interface ReadingStoryResult {
+  title: string;
+  titleRu: string;
+  paragraphs: Array<{ en: string; ru: string }>;
+  wordGlosses: Record<string, string>;
+  questions: Array<{
+    question: string;
+    options: string[];
+    explanationRu: string;
+  }>;
   quotaCharged?: number | null;
 }
 
@@ -139,6 +198,7 @@ export interface WordRecord {
   reviewDue?: number;
   ease?: number;
   interval?: number;
+  updatedAt?: number;
 }
 
 export interface Assessment {
@@ -222,6 +282,11 @@ export interface AppState {
   thinkingLevel: ThinkingLevelFilter;
   thinkingEnFormat: AnswerFormat;
   thinkingAiItems: Record<ThinkingMode, (ThinkingEn2En | ThinkingSituation | ThinkingFrame)[]>;
+  savedCalques: SavedCalque[];
+  streakFreezes: number;
+  frozenDays: string[];
+  placementDone: boolean;
+  listeningMode: ListeningSubMode;
 }
 
 export interface AppConfig {
@@ -236,6 +301,8 @@ export interface AppConfig {
   customAi: boolean;
   cardReport: boolean;
   thinkingAi: boolean;
+  thinkingDialogue?: boolean;
+  readingStory?: boolean;
 }
 
 export interface AccountUser {
@@ -259,6 +326,7 @@ export interface AiQuotaInfo {
 export interface AiSettings {
   configured: boolean;
   keySource?: 'shared' | 'personal';
+  hasPersonalKey?: boolean;
   model: string;
   models: AiModelInfo[];
   quota?: AiQuotaInfo | null;

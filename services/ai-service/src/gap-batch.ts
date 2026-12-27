@@ -17,11 +17,11 @@ export function gapBatchSpec(
   if (typeof count !== 'number' || !Number.isInteger(count) || count < 1 || count > 20) return undefined;
   if (typeof body.topic !== 'string' || (body.topic !== 'all-topics' && !topics.has(body.topic))) return undefined;
   if (!Array.isArray(body.history) || body.history.length > 100
-    || !body.history.every(s => typeof s === 'string' && s.length <= 280 && !/[<>&\x00-\x1f\p{Script=Cyrillic}]/u.test(s))) {
+    || !body.history.every(s => typeof s === 'string' && s.length <= 280 && !/[<>\x00-\x1f\p{Script=Cyrillic}]/u.test(s))) {
     return undefined;
   }
   const theme = typeof body.theme === 'string' ? body.theme.trim() : '';
-  if (theme && (theme.length > 200 || /[<>&\x00-\x1f]/.test(theme))) return undefined;
+  if (theme && (theme.length > 200 || /[<>\x00-\x1f]/.test(theme))) return undefined;
 
   const choices = body.topic === 'all-topics'
     ? [...topics.values()]

@@ -119,7 +119,9 @@ test('GET /api/config reflects accounts, localSettings, and aiEnabled flags', as
     aiGapBatch: true,
     customAi: true,
     cardReport: true,
-    thinkingAi: true
+    thinkingAi: true,
+    thinkingDialogue: true,
+    readingStory: true
   });
 
   const gwSingle = await startGateway({
@@ -145,7 +147,9 @@ test('GET /api/config reflects accounts, localSettings, and aiEnabled flags', as
     aiGapBatch: true,
     customAi: true,
     cardReport: true,
-    thinkingAi: true
+    thinkingAi: true,
+    thinkingDialogue: true,
+    readingStory: true
   });
 });
 
@@ -271,7 +275,9 @@ test('gateway proxies account, content, AI routes and enforces /api/card-report 
     '/api/settings/test',
     '/api/generate',
     '/api/thinking/evaluate',
-    '/api/thinking/generate'
+    '/api/thinking/generate',
+    '/api/thinking/dialogue',
+    '/api/reading/story'
   ]) {
     const r = await fetch(`${gw.base}${aiPath}`, { method: 'POST', body: '{}' });
     assert.equal(r.status, 200);
