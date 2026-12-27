@@ -74,11 +74,12 @@ jobs:
           test -f .env.prod
           echo "--- Disk before deploy ---"
           df -h /
-          # Reclaim build cache before peak disk spike during build on 10GB VPS
-          docker builder prune -af || true
           git fetch origin main
           git reset --hard origin/main
-          docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml up -d --build --remove-orphans
+          for svc in auth-service content-service ai-service api-gateway frontend; do
+            docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml build "$svc"
+          done
+          docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans
           for i in $(seq 1 45); do
             if docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml exec -T frontend wget -qO- http://127.0.0.1:80/healthz 2>/dev/null | grep -q '"ok":true'; then
               break
@@ -87,8 +88,8 @@ jobs:
           done
           docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml exec -T frontend wget -qO- http://127.0.0.1:80/healthz | grep -q '"ok":true'
           docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml ps
-          docker image prune -af || true
-          docker builder prune -af || true
+          docker image prune -f || true
+          docker builder prune -f --keep-storage=3GB || true
           if [ -d /opt/wordframe/backups ]; then
             ls -1t /opt/wordframe/backups/*.dump 2>/dev/null | tail -n +8 | xargs -r rm -f || true
           fi

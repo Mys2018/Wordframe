@@ -1,12 +1,12 @@
 {
 	admin off
-	default_sni {$WORDFRAME_DOMAIN:34.63.233.219}
+	default_sni {$WORDFRAME_DOMAIN:35.224.154.235}
 	servers {
 		protocols h1 h2
 	}
 }
 
-https://{$WORDFRAME_DOMAIN:34.63.233.219}:2222 {
+https://{$WORDFRAME_DOMAIN:35.224.154.235}:2222 {
 	encode zstd gzip
 	tls {
 		issuer acme {
