@@ -74,17 +74,11 @@ export function TranslationCard({
   const hasHint = !reverse && contextIndex(card, session) !== 'ai' && Boolean(card.hint);
   const assessment = session.assessments?.[id];
 
-  // Resolve options (including legacy phrasal repair)
+  // Resolve options (use normalized options by default; apply legacy AI phrasal repair if needed)
   const repaired = legacyPhrasalOptions.get(id);
-  const useLegacy = Boolean(card.legacyOptions && !session.repairedPhrasal?.[id]);
-  let resolvedCard = card;
-  if (useLegacy) {
-    resolvedCard = { ...card, options: card.legacyOptions!, optionTranslations: undefined };
-  } else if (repaired && session.repairedPhrasal?.[id]) {
-    resolvedCard = { ...card, ...repaired };
-  }
+  const resolvedCard = repaired ? { ...card, ...repaired } : card;
   const options = reverse
-    ? resolvedCard.reverseOptions ?? reverseChoices(id, useLegacy) ?? [card.word]
+    ? resolvedCard.reverseOptions ?? reverseChoices(id, false) ?? [card.word]
     : resolvedCard.options;
   const layout = session.layouts?.[id] ?? [0, 1, 2, 3];
 
