@@ -130,6 +130,14 @@ export function normalizeAppState(
     }
   }
 
+  const cleanSessions: AppState['sessions'] = {};
+  for (const [key, sess] of Object.entries(next.sessions)) {
+    if (sess && typeof sess === 'object' && Array.isArray(sess.ids) && sess.ids.length > 0) {
+      cleanSessions[key] = sess;
+    }
+  }
+  next.sessions = cleanSessions;
+
   if (input.xp === undefined || !Number.isFinite(input.xp) || input.xp < 0) {
     next.xp = estimateBaselineXp(next);
   } else {

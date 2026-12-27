@@ -418,7 +418,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     if (dailySession) return dailySession;
     if (state.review) return state.review;
     const id = workoutKey(state);
-    if (state.sessions[id]) return state.sessions[id];
+    const savedSession = state.sessions[id];
+    if (savedSession && savedSession.ids.length > 0) return savedSession;
     const matches =
       state.aiDeckFilter?.level === state.level && state.aiDeckFilter?.part === state.part;
     if (id.startsWith('ai-deck:')) {

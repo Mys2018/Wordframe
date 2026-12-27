@@ -105,6 +105,11 @@
   display: none;
 }
 
+.quotaSlot {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
 .settingsLink {
   margin-left: auto;
 }
@@ -114,17 +119,9 @@
   margin-left: auto;
 }
 
-.logoutBtn + .settingsLink {
-  margin-left: 0;
-}
-
-.quotaSlot {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.quotaSlot + .settingsLink,
-.quotaSlot + .logoutBtn {
+.quotaSlot ~ .settingsLink,
+.quotaSlot ~ .logoutBtn,
+.settingsLink ~ .logoutBtn {
   margin-left: 0;
 }
 
