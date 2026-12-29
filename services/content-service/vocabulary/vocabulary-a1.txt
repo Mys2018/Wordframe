@@ -122,3 +122,34 @@ a|That [old=старый] clock=часы still=всё ещё works=работа�
 d|I [sometimes=иногда] read=читаю short=короткие stories=рассказы before sleep=сном.|Я иногда читаю короткие рассказы перед сном.
 d|We walked=гуляли along=вдоль the lake=озера [yesterday=вчера].|Вчера мы гуляли вдоль озера.
 p|Please [write down=запиши] the phone=телефона number=номер in your notebook=блокноте.|Пожалуйста, запиши номер телефона в свой блокнот.
+
+n|She puts=кладёт her warm=тёплый scarf=шарф inside the [bag=сумка].|Она кладёт свой тёплый шарф внутрь сумки.
+n|My cat=кот sleeps=спит under the soft=мягкая [bed=кровать] every night=ночь.|Мой кот спит под мягкой кроватью каждую ночь.
+n|A blue=синяя [car=машина] stopped=остановилась near our quiet=тихий house=дом.|Синяя машина остановилась возле нашего тихого дома.
+n|He keeps=хранит a clean=чистую lamp=лампу on his wooden=деревянный [desk=письменный стол].|Он держит чистую лампу на своём деревянном письменном столе.
+n|Our small=маленький [hotel=отель] is near the main=главная station=станция.|Наш маленький отель находится возле главной станции.
+n|Children=дети play=играют in the green=зелёный [park=парк] after school=школы.|Дети играют в зелёном парке после школы.
+n|This sunny=солнечная [room=комната] has two tall=высоких windows=окна.|В этой солнечной комнате два высоких окна.
+n|The corner=угловой [shop=магазин] opens=открывается at eight=восемь every morning=утро.|Угловой магазин открывается в восемь каждое утро.
+v|Our first=первый lesson=урок will [begin=начаться] in ten minutes=минут.|Наш первый урок начнётся через десять минут.
+v|Please [bring=принести] a fresh=свежую bottle=бутылку of cold=холодной water=воды.|Пожалуйста, принеси свежую бутылку холодной воды.
+v|We want to [buy=купить] warm=тёплый bread=хлеб and milk=молоко today=сегодня.|Мы хотим купить тёплый хлеб и молоко сегодня.
+v|My friends=друзья love=любят to [dance=танцевать] to fast=быструю music=музыку.|Мои друзья любят танцевать под быструю музыку.
+v|You can [pay=заплатить] by card=картой at the front=передней door=двери.|Вы можете заплатить картой у входной двери.
+v|Please [sit=сесть] by the open=открытого window=окна and relax=отдыхай.|Пожалуйста, сядь у открытого окна и отдохни.
+v|I [study=учиться] simple=простые words=слова every evening=вечер.|Я учу простые слова каждый вечер.
+v|They [wear=носить] thick=толстые coats=пальто in cold=холодную winter=зиму.|Они носят толстые пальто холодной зимой.
+a|He feels=чувствует себя [angry=злой] when someone=кто-то is late=опаздывает.|Он злится, когда кто-то опаздывает.
+a|That short=короткий film=фильм is really=действительно [funny=смешной] and light=лёгкий.|Тот короткий фильм действительно смешной и лёгкий.
+a|The village=деревня was [poor=бедный] before the new=новая road=дорога opened=открылась.|Деревня была бедной до открытия новой дороги.
+a|The city=город became=стал [rich=богатый] because of local=местная trade=торговля.|Город стал богатым благодаря местной торговле.
+a|She looks=выглядит [sad=грустный] after reading=прочтения that letter=письма.|Она выглядит грустной после прочтения того письма.
+a|This quiet=тихая street=улица is very [safe=безопасный] at night=ночью.|Эта тихая улица очень безопасна ночью.
+a|A [strong=сильный] wind=ветер moved=двигал the old=старые trees=деревья.|Сильный ветер качал старые деревья.
+a|We love=любим a bright=яркий [sunny=солнечный] day=день by the river=реки.|Мы любим яркий солнечный день у реки.
+d|Please wait=подожди [here=здесь] until I find=найду my keys=ключи.|Пожалуйста, подожди здесь, пока я найду свои ключи.
+d|We are cooking=готовим warm=тёплый soup=суп at home=дома [tonight=сегодня вечером].|Сегодня вечером мы готовим тёплый суп дома.
+d|She speaks=говорит English=по-английски very [well=хорошо] for a beginner=новичка.|Она очень хорошо говорит по-английски для новичка.
+p|Please [hurry up=поторопиться] because the train=поезд leaves=отходит soon.|Пожалуйста, поторопись, потому что поезд скоро отходит.
+p|I always [put away=убирать на место] my shoes=обувь inside the hall=прихожей.|Я всегда убираю обувь на место в прихожей.
+p|Always [switch off=выключать] the light=свет before you sleep=ложишься спать.|Всегда выключай свет перед сном.

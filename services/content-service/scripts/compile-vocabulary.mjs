@@ -10,6 +10,66 @@ const dataDir = path.join(serviceDir, 'data');
 const expandedParts = { v: 'verb', n: 'noun', a: 'adj', d: 'adv', p: 'phrasal', pr: 'prep', c: 'conj', dt: 'det' };
 const partMetadata = part => (part === 'phrasal' ? { part: 'verb', phrasal: true } : { part });
 
+const RU_VERB_INFINITIVE = {
+  'бросил': 'бросить', 'в итоге': 'в итоге оказаться', 'вернёшься': 'вернуться',
+  'вложили средства': 'вложить средства', 'возьмёт на себя': 'взять на себя',
+  'воплощают': 'воплощать', 'встают': 'вставать', 'входи': 'входить',
+  'выделяет': 'выделять', 'вызывают': 'вызывать', 'выключи': 'выключить',
+  'вырастают': 'вырастать', 'выходим куда-то': 'выходить куда-то',
+  'давай обещание': 'давать обещание', 'даёт': 'давать',
+  'ждём с нетерпением': 'ждать с нетерпением', 'живут': 'жить',
+  'заберём': 'забрать', 'загрузи': 'загрузить', 'закончил': 'закончить',
+  'заметил': 'заметить', 'заполни': 'заполнить', 'знаю': 'знать',
+  'израсходовали всё': 'израсходовать всё', 'исключают': 'исключать',
+  'ладят': 'ладить', 'любит': 'любить', 'навестили': 'навестить',
+  'надень': 'надеть', 'наняли': 'нанять', 'напиши': 'написать',
+  'настраивают': 'настраивать', 'наталкиваюсь на': 'наталкиваться на',
+  'не забудь': 'не забыть', 'обещаю': 'обещать',
+  'обменяемся новостями': 'обменяться новостями', 'обнаружили': 'обнаружить',
+  'объясняют': 'объяснять', 'ответь на': 'ответить на', 'ответь': 'ответить',
+  'отличают': 'отличать', 'отправились': 'отправиться', 'охватывает': 'охватывать',
+  'передай выше': 'передать выше', 'передают': 'передавать',
+  'перезвони': 'перезвонить', 'перерабатывают': 'перерабатывать',
+  'переработал': 'переработать', 'пересчитай': 'пересчитать',
+  'повесь': 'повесить', 'подбадривают': 'подбадривать', 'подкрепляют': 'подкреплять',
+  'подняли': 'поднять', 'подожди': 'подождать', 'подразумевают': 'подразумевать',
+  'подрывают': 'подрывать', 'подтверждает': 'подтверждать',
+  'подтверждают': 'подтверждать', 'покажи': 'показать', 'покрасим': 'покрасить',
+  'положи': 'положить', 'поэтапно запустит': 'поэтапно запустить',
+  'предложил': 'предложить', 'предполагай': 'предполагать',
+  'предпочитаю': 'предпочитать', 'предупредил': 'предупредить',
+  'прибывает': 'прибывать', 'признала': 'признать', 'признали': 'признать',
+  'принесёт пользу': 'принести пользу', 'продолжай': 'продолжать',
+  'проистекают из': 'проистекать из', 'просыпаюсь': 'просыпаться',
+  'пьём': 'пить', 'распространяют': 'распространять',
+  'распространяются': 'распространяться', 'с трудом пыталась': 'с трудом пытаться',
+  'садись': 'садиться', 'сводятся к': 'сводиться к',
+  'сделай резервную копию': 'сделать резервную копию', 'сломалась': 'сломаться',
+  'случайно встретил': 'случайно встретить', 'слушаю': 'слушать',
+  'собрали': 'собрать', 'собрались': 'собраться', 'согласились': 'согласиться',
+  'создала': 'создать', 'сосредоточиваются на': 'сосредоточиться на',
+  'сотрудничали': 'сотрудничать', 'сохрани': 'сохранить',
+  'способствуют': 'способствовать', 'справляешься с': 'справляться с',
+  'спроси': 'спросить', 'столкнулись': 'столкнуться',
+  'тренировалась': 'тренироваться', 'укрепляют': 'укреплять',
+  'упрощают': 'упрощать', 'устраняет': 'устранять',
+  'встаю': 'вставать', 'готовим': 'готовить', 'готовлю': 'готовить',
+  'дай': 'дать', 'делегируют': 'делегировать', 'доставит': 'доставить',
+  'едим': 'есть', 'зависят': 'зависеть', 'запиши': 'записать',
+  'звоню': 'звонить', 'играем': 'играть', 'извинился': 'извиниться',
+  'начнётся': 'начаться', 'нужно': 'нуждаться', 'останови': 'остановить',
+  'отклонил': 'отклонить', 'перенесли': 'перенести', 'посмотри на': 'посмотреть на',
+  'постучи': 'постучать', 'принадлежит': 'принадлежать', 'работают': 'работать',
+  'решили': 'решить', 'снимают': 'снимать', 'сплю': 'спать',
+  'сумел': 'суметь', 'указывают': 'указывать', 'улыбаются': 'улыбаться',
+  'хочу': 'хотеть'
+};
+const EN_PHRASAL_LEMMA = {
+  'backs up': 'back up', 'broke down': 'break down', 'gave up': 'give up',
+  'ran into': 'run into', 'ran out of': 'run out of'
+};
+const normalizeRuVerb = value => RU_VERB_INFINITIVE[value] ?? value;
+
 const common = {
   a: 'неопределённый артикль', an: 'неопределённый артикль', the: 'определённый артикль',
   i: 'я', you: 'ты / вы', he: 'он', she: 'она', it: 'это / он / она', we: 'мы', they: 'они',
@@ -86,13 +146,17 @@ function phrasalOptions(target, cards) {
   const en = [target.word];
   const ru = [target.right];
   for (const { card } of peers) {
+    const enVal = EN_PHRASAL_LEMMA[card.word] ?? card.word;
+    const ruVal = normalizeRuVerb(card.right);
     const english = family(card.word);
-    const russian = meanings(card.right);
-    if (seenEn.has(english) || russian.some(value => seenRu.has(value)) ||
-      inContext('sentence', card.word) || russian.some(value => inContext('translation', value))) continue;
-    en.push(card.word);
-    ru.push(card.right);
+    const normalizedEnglish = family(enVal);
+    const russian = [...new Set([...meanings(card.right), ...meanings(ruVal)])];
+    if (seenEn.has(english) || seenEn.has(normalizedEnglish) || russian.some(value => seenRu.has(value)) ||
+      inContext('sentence', card.word) || inContext('sentence', enVal) || russian.some(value => inContext('translation', value))) continue;
+    en.push(enVal);
+    ru.push(ruVal);
     seenEn.add(english);
+    seenEn.add(normalizedEnglish);
     for (const value of russian) seenRu.add(value);
     if (en.length === 4) return { options: ru, reverseOptions: en, optionTranslations: en, reverseTranslations: ru };
   }
@@ -150,12 +214,16 @@ if (missing.size) {
 }
 
 for (const card of additions) {
+  const isVerbLike = card.part === 'verb' || card.phrasal;
   const alternatives = additions.filter(candidate => candidate.level === card.level && candidate.part === card.part
     && candidate.right !== card.right && !card.translation.toLowerCase().includes(candidate.right.toLowerCase()));
   const start = [...card.word].reduce((total, char) => (total * 31 + char.charCodeAt(0)) >>> 0, 7) % alternatives.length;
   const options = new Set([card.right]);
   for (let i = 0; options.size < 4 && i < alternatives.length; i++) {
-    options.add(alternatives[(start + i) % alternatives.length].right);
+    const candidate = alternatives[(start + i) % alternatives.length];
+    const value = isVerbLike ? normalizeRuVerb(candidate.right) : candidate.right;
+    if (value === card.right || options.has(value) || card.translation.toLowerCase().includes(value.toLowerCase())) continue;
+    options.add(value);
   }
   if (options.size !== 4) throw new Error('Insufficient choices: ' + card.word);
   card.options = [...options];
@@ -251,7 +319,10 @@ const phrasalCards = allCards.filter(card => card.phrasal);
 for (const card of phrasalCards) {
   const pairs = phrasalOptions(card, phrasalCards);
   if (!pairs) throw new Error('Insufficient phrasal verbs for ' + card.word);
-  const legacyOptions = card.legacyOptions ?? card.options;
+  const rawLegacy = card.legacyOptions ?? card.options;
+  const legacyOptions = Array.isArray(rawLegacy)
+    ? rawLegacy.map((opt, idx) => (idx === 0 ? opt : normalizeRuVerb(opt)))
+    : rawLegacy;
   Object.assign(card, { legacyOptions, options: pairs.options, optionTranslations: pairs.optionTranslations });
 }
 

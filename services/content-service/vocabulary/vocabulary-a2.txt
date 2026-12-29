@@ -184,3 +184,34 @@ a|The library=библиотека moved=переехала into a [modern=со�
 d|She plans=планирует to study=учиться [abroad=за границей] next autumn=осенью.|Она планирует учиться за границей следующей осенью.
 p|Please [hang up=повесь] your wet=мокрую jacket=куртку by the door=двери.|Пожалуйста, повесь свою мокрую куртку у двери.
 p|Help me [pick out=выбрать] a warm=тёплый gift=подарок for my sister=сестры.|Помоги мне выбрать тёплый подарок для сестры.
+
+n|My morning=утренний [alarm=будильник] rang=прозвенел much=гораздо too early today=сегодня.|Мой утренний будильник прозвенел сегодня слишком рано.
+n|We rested=отдохнули on a wooden=деревянной [bench=скамейка] beside the lake=озера.|Мы отдохнули на деревянной скамейке у озера.
+n|I left my phone=телефона [charger=зарядное устройство] at the hotel=отеле yesterday=вчера.|Вчера я оставил зарядное устройство от телефона в отеле.
+n|He visited=посетил the friendly=дружелюбного [dentist=стоматолог] for a checkup=осмотра.|Он сходил к дружелюбному стоматологу на осмотр.
+n|Our evening=вечерний [flight=рейс] arrived=прибыл twenty=двадцать minutes=минут early.|Наш вечерний рейс прибыл на двадцать минут раньше.
+n|Take a light=лёгкую [jacket=куртка] because it gets chilly=прохладно later=позже.|Возьми лёгкую куртку, потому что позже станет прохладно.
+n|The local=местная [pharmacy=аптека] stays=остаётся open=открытой until ten.|Местная аптека открыта до десяти.
+n|Thousands=тысячи cheered=ликовали inside the huge=огромный [stadium=стадион] last night=ночью.|Прошлой ночью тысячи людей ликовали на огромном стадионе.
+n|The [subway=метро] is faster=быстрее than any bus=автобус during rush=пиковый hour=час.|Метро быстрее любого автобуса в час пик.
+v|My brothers=братья rarely=редко [argue=спорить] about small=маленьких things=вещах.|Мои братья редко спорят из-за мелочей.
+v|Please cover=прикрывай your mouth=рот whenever=когда you [cough=кашлять].|Пожалуйста, прикрывай рот, когда кашляешь.
+v|You cannot [park=парковаться] your car=машину right beside this gate=ворот.|Нельзя парковать машину прямо возле этих ворот.
+v|Could you [print=распечатать] two copies=копии of the travel=дорожного plan=плана?|Можете распечатать две копии плана поездки?
+v|We need to [search=искать] every drawer=ящик for the missing=пропавшего passport=паспорта.|Нам нужно обыскать каждый ящик в поисках пропавшего паспорта.
+v|People=люди often [shake=пожимать] hands=руки when they meet=встречаются first.|Люди часто пожимают руки при первой встрече.
+v|I will [sweep=подметать] the kitchen=кухонный floor=пол before guests=гости arrive=придут.|Я подмету пол на кухне до прихода гостей.
+v|They started=начали to [whisper=шептать] quietly=тихо inside the library=библиотеке.|Они начали тихо шептаться в библиотеке.
+a|That tiny=крошечный cafe=кафе is surprisingly=удивительно [expensive=дорогой] for lunch=обеда.|То крошечное кафе на удивление дорогое для обеда.
+a|A [famous=знаменитый] painter=художник lived=жил in this quiet=тихой village=деревне.|В этой тихой деревне жил знаменитый художник.
+a|Our [lazy=ленивый] dog=пёс sleeps=спит in the sun=солнце all afternoon=день.|Наш ленивый пёс спит на солнце весь день.
+a|The street=улица outside=снаружи stays=остаётся [noisy=шумный] until midnight=полуночи.|Улица снаружи остаётся шумной до полуночи.
+a|Her parents=родители felt=чувствовали себя very [proud=гордый] after the concert=концерта.|Её родители очень гордились после концерта.
+a|The [shy=застенчивый] boy=мальчик smiled=улыбнулся and stood=стоял behind his mother=мамы.|Застенчивый мальчик улыбнулся и встал за мамой.
+d|Please bring=принеси the empty=пустые boxes=коробки [downstairs=вниз по лестнице] carefully=осторожно.|Пожалуйста, осторожно снеси пустые коробки вниз.
+d|We looked=искали [everywhere=везде] around the house=дома for that ring=кольца.|Мы искали то кольцо по всему дому.
+d|She checks=проверяет her mail=почту [twice=дважды] a day=в день at work=на работе.|Она проверяет почту дважды в день на работе.
+p|Guests=гости must [check out=выезжать из отеля] before noon=полудня on Sunday=воскресенье.|Гости должны выехать из отеля до полудня в воскресенье.
+p|Hurry=поторопись so we can [get on=садиться в транспорт] the next train=поезд.|Поторопись, чтобы мы успели сесть на следующий поезд.
+p|I will [look up=искать в словаре] that strange=странное word=слово online=в сети.|Я поищу это странное слово в сети.
+p|Do not [throw away=выбрасывать] glass=стеклянные jars=банки after cooking=готовки.|Не выбрасывай стеклянные банки после готовки.
