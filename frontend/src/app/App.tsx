@@ -43,7 +43,7 @@ function AppShell() {
   if (contentError || authError) {
     return (
       <main className="wf-main">
-        <div className={`${panelStyles.panel} ${panelStyles.sidebox}`}>
+        <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${panelStyles.loadingBox}`}>
           <p>{contentError ?? authError}</p>
           <button
             type="button"
@@ -60,7 +60,7 @@ function AppShell() {
   if (contentLoading || authLoading) {
     return (
       <main className="wf-main">
-        <div className={`${panelStyles.panel} ${panelStyles.sidebox}`}>Загрузка Wordframe…</div>
+        <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${panelStyles.loadingBox}`}>Загрузка Wordframe…</div>
       </main>
     );
   }
@@ -97,10 +97,10 @@ function AppShell() {
       <main className="wf-main">
         <Hero />
         <div id="view">
-          <ErrorBoundary>
+          <ErrorBoundary inline>
             <Suspense
               fallback={
-                <div className={`${panelStyles.panel} ${panelStyles.sidebox}`}>Загрузка раздела…</div>
+                <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${panelStyles.loadingBox}`}>Загрузка раздела…</div>
               }
             >
               {page === 'practice' && <PracticePage />}

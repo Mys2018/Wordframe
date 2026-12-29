@@ -5,7 +5,7 @@
 
 .navwrap {
   max-width: 1200px;
-  padding-inline: 36px;
+  padding-inline: var(--page-gutter);
   margin: auto;
   height: 68px;
   display: flex;
@@ -146,7 +146,6 @@
 @media (max-width: 1200px) and (min-width: 1041px) {
   .navwrap {
     gap: 14px;
-    padding-inline: 22px;
   }
   .navLink {
     font-size: 14px;
@@ -165,7 +164,7 @@
     flex-wrap: nowrap;
     justify-content: space-between;
     gap: 8px;
-    padding-inline: clamp(14px, 3.6vw, 24px);
+    padding-inline: var(--page-gutter);
     padding-block: 7px;
   }
   .brand {

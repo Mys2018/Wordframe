@@ -61,62 +61,64 @@ export function CustomAiForm() {
         <Icon name="settings" /> Свой API
       </summary>
       <form id="custom-ai-form" onSubmit={handleSubmit}>
-        <label>
-          Формат
-          <select
-            className={`${styles.answerInput} ${styles.selectInput}`}
-            name="format"
-            value={format}
-            onChange={(e) => setFormat(e.target.value as 'openai' | 'anthropic')}
-          >
-            <option value="openai">OpenAI</option>
-            <option value="anthropic">Anthropic</option>
-          </select>
-        </label>
-        <label>
-          Адрес API
-          <input
-            className={styles.answerInput}
-            name="endpoint"
-            type="url"
-            maxLength={400}
-            placeholder="https://api.example.com/v1"
-            required
-            value={endpoint}
-            onChange={(e) => setEndpoint(e.target.value)}
-          />
-        </label>
-        <label>
-          Модель
-          <input
-            className={styles.answerInput}
-            name="model"
-            maxLength={160}
-            required
-            placeholder="ID модели"
-            value={model}
-            onChange={(e) => setModel(e.target.value)}
-          />
-        </label>
-        <label>
-          Ключ API
-          <input
-            className={styles.answerInput}
-            name="key"
-            type="password"
-            maxLength={512}
-            autoComplete="off"
-            placeholder={
-              customAi?.key
-                ? customAi.persist
-                  ? 'Ключ сохранён в этом браузере'
-                  : 'Ключ сохранён в этой вкладке'
-                : 'Если требуется'
-            }
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-          />
-        </label>
+        <div className={styles.customAiGrid}>
+          <label>
+            Формат
+            <select
+              className={`${styles.answerInput} ${styles.selectInput}`}
+              name="format"
+              value={format}
+              onChange={(e) => setFormat(e.target.value as 'openai' | 'anthropic')}
+            >
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+            </select>
+          </label>
+          <label>
+            Адрес API
+            <input
+              className={styles.answerInput}
+              name="endpoint"
+              type="url"
+              maxLength={400}
+              placeholder="https://api.example.com/v1"
+              required
+              value={endpoint}
+              onChange={(e) => setEndpoint(e.target.value)}
+            />
+          </label>
+          <label>
+            Модель
+            <input
+              className={styles.answerInput}
+              name="model"
+              maxLength={160}
+              required
+              placeholder="ID модели"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+            />
+          </label>
+          <label>
+            Ключ API
+            <input
+              className={styles.answerInput}
+              name="key"
+              type="password"
+              maxLength={512}
+              autoComplete="off"
+              placeholder={
+                customAi?.key
+                  ? customAi.persist
+                    ? 'Ключ сохранён в этом браузере'
+                    : 'Ключ сохранён в этой вкладке'
+                  : 'Если требуется'
+              }
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+            />
+          </label>
+        </div>
         <label className={styles.rememberCheck}>
           <input
             type="checkbox"

@@ -1,3 +1,7 @@
+:root {
+  --page-gutter: 36px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -7,9 +11,13 @@
 }
 
 html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: none;
   overflow-x: clip;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -19,6 +27,7 @@ body {
   font: 15.5px/1.5 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  scrollbar-width: none;
 }
 
 button,
@@ -76,14 +85,14 @@ svg {
 
 .wf-main {
   max-width: 1200px;
-  padding-inline: 36px;
+  padding-inline: var(--page-gutter);
   margin: auto;
   padding-top: 20px;
 }
 
 .wf-footer {
   max-width: 1200px;
-  padding-inline: 36px;
+  padding-inline: var(--page-gutter);
   margin: auto;
   display: flex;
   justify-content: space-between;
@@ -115,17 +124,15 @@ svg {
   }
 }
 
-@media (max-width: 850px) {
-  .wf-main,
-  .wf-footer {
-    padding-inline: 22px;
+@media (max-width: 1200px) {
+  :root {
+    --page-gutter: 22px;
   }
 }
 
 @media (max-width: 680px) {
-  .wf-main,
-  .wf-footer {
-    padding-inline: 16px;
+  :root {
+    --page-gutter: 16px;
   }
   .wf-main {
     padding-top: 0;

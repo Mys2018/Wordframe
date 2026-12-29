@@ -1,5 +1,5 @@
 .status {
-  margin-bottom: 14px;
+  min-width: 0;
 }
 
 .status:empty {

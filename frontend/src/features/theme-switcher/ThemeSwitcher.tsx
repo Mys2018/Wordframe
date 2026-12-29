@@ -31,7 +31,7 @@ export function ThemeSwitcher() {
   };
 
   return (
-    <section className={`${panelStyles.panel} ${styles.themePanel}`}>
+    <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.themePanel}`}>
       <div className={styles.themeHeading}>
         <span className={styles.themeIcon}>
           <Icon name="moon" />

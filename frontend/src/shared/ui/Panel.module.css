@@ -9,6 +9,13 @@
   padding: 21px;
 }
 
+.loadingBox {
+  margin: 19px 0 14px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
 .tint {
   background: var(--accent-soft);
   border-color: var(--accent-border);
@@ -148,6 +155,9 @@
   }
   .sidebox {
     padding: 14px;
+  }
+  .loadingBox {
+    margin: 16px 0 12px;
   }
 }
 

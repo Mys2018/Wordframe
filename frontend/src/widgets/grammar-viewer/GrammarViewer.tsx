@@ -208,27 +208,34 @@ export function GrammarViewer() {
                     <div key={tid} className={styles.miniTimelineCard}>
                       <h4>{t.title}</h4>
                       {vis?.timeline && (
-                        <div className={styles.grammarTimeline} aria-hidden="true">
-                          <div className={styles.grammarTimelineTrack} />
-                          {vis.timeline.bars.map(([start, end], i) => (
+                        <>
+                          <div className={styles.grammarTimeline} aria-hidden="true">
+                            <div className={styles.grammarTimelineTrack} />
+                            {vis.timeline.bars.map(([start, end], i) => (
+                              <span
+                                key={i}
+                                className={styles.grammarTimelineRange}
+                                style={{ left: `${start}%`, width: `${end - start}%` }}
+                              />
+                            ))}
+                            {vis.timeline.dots.map((pt, i) => (
+                              <span
+                                key={i}
+                                className={styles.grammarTimelinePoint}
+                                style={{ left: `${pt}%` }}
+                              />
+                            ))}
                             <span
-                              key={i}
-                              className={styles.grammarTimelineRange}
-                              style={{ left: `${start}%`, width: `${end - start}%` }}
+                              className={styles.grammarTimelineNow}
+                              style={{ left: `${vis.timeline.reference}%` }}
                             />
-                          ))}
-                          {vis.timeline.dots.map((pt, i) => (
-                            <span
-                              key={i}
-                              className={styles.grammarTimelinePoint}
-                              style={{ left: `${pt}%` }}
-                            />
-                          ))}
-                          <span
-                            className={styles.grammarTimelineNow}
-                            style={{ left: `${vis.timeline.reference}%` }}
-                          />
-                        </div>
+                          </div>
+                          <div className={styles.grammarTimelineLabels} aria-hidden="true">
+                            <span>Прошлое</span>
+                            <span style={{ left: `${vis.timeline.reference}%` }}>Сейчас</span>
+                            <span>Будущее</span>
+                          </div>
+                        </>
                       )}
                       <p className={panelStyles.desc}>{vis?.timeline?.description ?? t.rule}</p>
                     </div>
@@ -401,7 +408,7 @@ export function GrammarViewer() {
                 </div>
                 <div className={styles.grammarTimelineLabels} aria-hidden="true">
                   <span>Прошлое</span>
-                  <span>Сейчас</span>
+                  <span style={{ left: `${timeline.reference}%` }}>Сейчас</span>
                   <span>Будущее</span>
                 </div>
               </section>

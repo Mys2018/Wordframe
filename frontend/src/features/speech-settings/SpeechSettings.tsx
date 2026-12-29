@@ -21,7 +21,7 @@ export function SpeechSettings() {
   const { note } = useNotice();
 
   return (
-    <section className={`${panelStyles.panel} ${styles.speechPanel}`}>
+    <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.speechPanel}`}>
       <div className={styles.speechHeading}>
         <span className={styles.speechIcon}>
           <Icon name="volume" />
@@ -32,51 +32,53 @@ export function SpeechSettings() {
         </div>
       </div>
 
-      <div className={styles.speechGroup}>
-        <span className={styles.speechLabel}>Акцент</span>
-        <div className={styles.speechOptions} role="group" aria-label="Акцент озвучки">
-          {ACCENTS.map(([value, label]) => (
+      <div className={styles.speechGroups}>
+        <div className={styles.speechGroup}>
+          <span className={styles.speechLabel}>Акцент</span>
+          <div className={styles.speechOptions} role="group" aria-label="Акцент озвучки">
+            {ACCENTS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={buttonStyles.quietbtn}
+                aria-pressed={state.speechAccent === value}
+                onClick={() => updateState((prev) => ({ ...prev, speechAccent: value }))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.speechGroup}>
+          <span className={styles.speechLabel}>Скорость речи</span>
+          <div className={styles.speechOptions} role="group" aria-label="Скорость речи">
+            {SPEEDS.map(([rate, label]) => (
+              <button
+                key={rate}
+                type="button"
+                className={buttonStyles.quietbtn}
+                aria-pressed={state.speechRate === rate}
+                onClick={() => updateState((prev) => ({ ...prev, speechRate: rate }))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.speechGroup}>
+          <span className={styles.speechLabel}>Авто-озвучка</span>
+          <div className={styles.speechOptions} role="group" aria-label="Авто-озвучка новой карточки">
             <button
-              key={value}
               type="button"
               className={buttonStyles.quietbtn}
-              aria-pressed={state.speechAccent === value}
-              onClick={() => updateState((prev) => ({ ...prev, speechAccent: value }))}
+              aria-pressed={Boolean(state.autoSpeak)}
+              onClick={() => updateState((prev) => ({ ...prev, autoSpeak: !prev.autoSpeak }))}
             >
-              {label}
+              {state.autoSpeak ? 'Включена для новых карточек' : 'Выключена'}
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.speechGroup}>
-        <span className={styles.speechLabel}>Скорость речи</span>
-        <div className={styles.speechOptions} role="group" aria-label="Скорость речи">
-          {SPEEDS.map(([rate, label]) => (
-            <button
-              key={rate}
-              type="button"
-              className={buttonStyles.quietbtn}
-              aria-pressed={state.speechRate === rate}
-              onClick={() => updateState((prev) => ({ ...prev, speechRate: rate }))}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.speechGroup}>
-        <span className={styles.speechLabel}>Авто-озвучка</span>
-        <div className={styles.speechOptions} role="group" aria-label="Авто-озвучка новой карточки">
-          <button
-            type="button"
-            className={buttonStyles.quietbtn}
-            aria-pressed={Boolean(state.autoSpeak)}
-            onClick={() => updateState((prev) => ({ ...prev, autoSpeak: !prev.autoSpeak }))}
-          >
-            {state.autoSpeak ? 'Включена для новых карточек' : 'Выключена'}
-          </button>
+          </div>
         </div>
       </div>
 

@@ -67,47 +67,49 @@ export function AccountSecurity() {
   };
 
   return (
-    <section className={`${panelStyles.panel} ${styles.panel}`} aria-label="Аккаунт и безопасность">
+    <section className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.panel}`} aria-label="Аккаунт и безопасность">
       <div className={styles.heading}>
         <h3>Аккаунт ({user.name})</h3>
         <p>Смена пароля, завершение всех сессий и удаление профиля.</p>
       </div>
 
       <form className={styles.form} onSubmit={handlePasswordSubmit}>
-        <label className={styles.field}>
-          Текущий пароль
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-          />
-        </label>
-        <label className={styles.field}>
-          Новый пароль (от 10 символов)
-          <input
-            type="password"
-            autoComplete="new-password"
-            minLength={10}
-            maxLength={128}
-            required
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-          />
-        </label>
-        <label className={styles.field}>
-          Повтори новый пароль
-          <input
-            type="password"
-            autoComplete="new-password"
-            minLength={10}
-            maxLength={128}
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-        </label>
+        <div className={styles.fieldsGrid}>
+          <label className={styles.field}>
+            Текущий пароль
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
+          </label>
+          <label className={styles.field}>
+            Новый пароль (от 10 символов)
+            <input
+              type="password"
+              autoComplete="new-password"
+              minLength={10}
+              maxLength={128}
+              required
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+          </label>
+          <label className={styles.field}>
+            Повтори новый пароль
+            <input
+              type="password"
+              autoComplete="new-password"
+              minLength={10}
+              maxLength={128}
+              required
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </label>
+        </div>
         <div className={styles.actions}>
           <button type="submit" className={buttonStyles.primary} disabled={pwBusy}>
             {pwBusy ? 'Сохраняем…' : 'Сменить пароль'}
@@ -134,7 +136,7 @@ export function AccountSecurity() {
             </button>
           </div>
         ) : (
-          <form className={styles.form} onSubmit={handleDeleteAccount}>
+          <form className={styles.deleteForm} onSubmit={handleDeleteAccount}>
             <label className={styles.field}>
               Подтверди паролем
               <input

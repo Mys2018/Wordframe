@@ -39,16 +39,15 @@ export function PlusVibeSettings() {
 
   if (!aiSettings) {
     return (
-      <div className={`${panelStyles.panel} ${panelStyles.sidebox}`}>
-        {settingsMessage || 'Загрузка…'}
-        {settingsMessage && (
-          <>
-            {' '}
+      <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${styles.aiSettings}`}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+          <span>{settingsMessage || 'Загрузка…'}</span>
+          {settingsMessage && (
             <button type="button" className={buttonStyles.quietbtn} onClick={() => void loadSettings()}>
               Повторить
             </button>
-          </>
-        )}
+          )}
+        </div>
       </div>
     );
   }

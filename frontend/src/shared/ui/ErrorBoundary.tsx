@@ -4,6 +4,7 @@ import panelStyles from './Panel.module.css';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  inline?: boolean;
 }
 
 interface ErrorBoundaryState {
@@ -29,19 +30,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.hasError) {
-      return (
-        <main className="wf-main">
-          <div className={`${panelStyles.panel} ${panelStyles.sidebox}`}>
-            <h2>Что-то пошло не так</h2>
-            <p className={panelStyles.desc}>{this.state.message}</p>
-            <div className={panelStyles.finishActions}>
-              <button type="button" className={buttonStyles.primary} onClick={this.handleReload}>
-                Вернуться к тренировке
-              </button>
-            </div>
+      const panel = (
+        <div className={`${panelStyles.panel} ${panelStyles.sidebox} ${panelStyles.loadingBox}`}>
+          <h2>Что-то пошло не так</h2>
+          <p className={panelStyles.desc}>{this.state.message}</p>
+          <div className={panelStyles.finishActions}>
+            <button type="button" className={buttonStyles.primary} onClick={this.handleReload}>
+              Вернуться к тренировке
+            </button>
           </div>
-        </main>
+        </div>
       );
+      return this.props.inline ? panel : <main className="wf-main">{panel}</main>;
     }
     return this.props.children;
   }

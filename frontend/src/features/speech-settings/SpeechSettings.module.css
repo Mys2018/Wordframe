@@ -1,9 +1,13 @@
 .speechPanel {
-  max-width: 760px;
-  padding: 20px 22px;
-  margin-bottom: 14px;
   display: grid;
   gap: 16px;
+}
+
+.speechGroups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 16px 28px;
 }
 
 .speechHeading {
@@ -52,10 +56,4 @@
 
 .speechTest {
   display: flex;
-}
-
-@media (max-width: 680px) {
-  .speechPanel {
-    padding: 16px;
-  }
 }

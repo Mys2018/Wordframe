@@ -1,9 +1,6 @@
 .themePanel {
   display: grid;
   gap: 16px;
-  max-width: 760px;
-  padding: 19px 21px;
-  margin-bottom: 14px;
 }
 
 .themeHeading {
@@ -13,12 +10,12 @@
 }
 
 .themeHeading h3 {
-  font-size: 17px;
+  font-size: 18px;
   letter-spacing: -0.2px;
 }
 
 .themeHeading p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -170,10 +167,6 @@
 }
 
 @media (max-width: 680px) {
-  .themePanel {
-    padding: 16px;
-  }
-
   .themeCard {
     min-height: 44px;
   }
